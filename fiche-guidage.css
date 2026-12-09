@@ -385,3 +385,5 @@ body.sans-animations #networks.appel .chip{box-shadow:0 0 0 3px rgba(0,168,154,.
 #insituCard tr[data-famille] .condConv{color:var(--fam-ic)}
 /* Turbidité : les 3 mesures à la même taille que les autres valeurs in situ */
 #insituCard .elTurbGrid input,#insituCard .turbMeas input{font-size:16px!important;min-height:40px;padding:8px 10px}
+/* Code sonde : libellé répété inutile, la colonne porte déjà ce titre */
+#insituCard .elProbeLabel{display:none}
