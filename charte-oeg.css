@@ -260,7 +260,7 @@ body>.card{max-width:calc(var(--largeur) - 24px);margin:0 auto 16px}
 .field.filled input[readonly],.field.filled input.readonly{
   background:transparent!important;border:0!important;border-bottom:1px dashed var(--filet)!important;border-radius:0!important;
   box-shadow:none!important;padding-inline:0!important;min-height:36px;color:var(--oeg-bleu);font-weight:700;cursor:default}
-.table input[readonly],.insituTable input[readonly]{padding-inline:4px!important;font-weight:400;color:var(--encre)}
+.table input[readonly],.insituTable input[readonly],.elTable input[readonly]{padding-inline:4px!important;font-weight:400;color:var(--encre)}
 .field:has(input[readonly])>label::after{content:"automatique";margin-left:8px;padding:1px 8px;border-radius:99px;
   background:var(--fond-case);color:var(--discret);font-size:var(--t-meta);font-weight:400;vertical-align:1px}
 input[readonly]:focus{outline:none}
@@ -301,4 +301,7 @@ input[readonly]:focus{outline:none}
 .card .card>h2,.card .card>h3:first-child{margin-top:0}
 /* Téléphone : les informations automatiques de la station restent sur deux colonnes (valeurs courtes). */
 @media(max-width:520px){#autoCard .grid2,#autoCard .grid3{grid-template-columns:1fr 1fr}}
+/* EL : niveaux de mesure calculés depuis la profondeur totale (lecture seule). */
+.elTable td.elDepth{background:transparent!important}
+.elTable td.elDepth input[readonly]{color:var(--oeg-bleu);font-weight:700}
 }

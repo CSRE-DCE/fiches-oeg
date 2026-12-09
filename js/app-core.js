@@ -826,9 +826,9 @@ function buildELInsitu(){
   ];
   h.innerHTML=`<div class="elHead"><div><b>MESURE IN SITU — EL</b><div class="hint" style="color:#fff">Niveaux réels mesurés à chaque profondeur · code appareil associé à chaque paramètre · turbidité sur 3 mesures</div></div><span class="elBadge">${escapeHTML(elStationType())}</span></div>
   <div class="field"><label>Boîtier / appareil multiparamètre</label>${eqSelect('insituBoitier','boitier')}</div>
-  <div class="field"><label>Profondeur totale (m)</label><input id="elDepth" type="number" step="any" value="${elStationType()==='MEC'?'10':''}"><div class="hint">Renseigner ici calcule automatiquement les niveaux ci-dessous : surface 0,5 m · intermédiaire = profondeur totale / 2 · fond = profondeur totale − 1 m. Les valeurs restent modifiables ensuite.</div></div>
+  <div class="field"><label>Profondeur totale (m)</label><input id="elDepth" type="number" step="any" inputmode="decimal" value="${elStationType()==='MEC'?'10':''}"><div class="hint">Les niveaux de mesure ci-dessous en sont calculés automatiquement : surface 0,5 m · intermédiaire = profondeur totale / 2 · fond = profondeur totale − 1 m.</div></div>
   <table class="elTable"><thead><tr><th>Paramètre</th><th>Surface<br><span class="hint">Niveau (m)</span></th><th>Mesure intermédiaire<br><span class="hint">Niveau (m)</span></th><th>Fond -1 m<br><span class="hint">Niveau (m)</span></th><th>Code sonde / appareil</th></tr></thead><tbody>
-  <tr><td><b>Niveaux</b><div class="hint">Profondeur relevée sur le terrain</div></td>${['surf','inter','fond'].map(d=>`<td class="elDepth"><input id="el_depth_${d}" type="number" step="any" inputmode="decimal" placeholder="m"></td>`).join('')}<td class="hint">Chaque valeur est enregistrée séparément.</td></tr>
+  <tr><td><b>Niveaux</b><div class="hint">Calculés depuis la profondeur totale</div></td>${['surf','inter','fond'].map(d=>`<td class="elDepth"><input id="el_depth_${d}" type="number" step="any" placeholder="m" readonly tabindex="-1" aria-label="Niveau calculé (m)"></td>`).join('')}<td class="hint">Chaque valeur est enregistrée séparément.</td></tr>
   ${params.map(p=>`<tr><td>${p[1]}<div class="hint">${p[2]}</div></td>${['surf','inter','fond'].map(d=>`<td><input id="el_${p[0]}_${d}" type="number" step="any" inputmode="decimal"></td>`).join('')}<td>${elProbeSelect(p[0])}</td></tr>`).join('')}
   <tr><td>Turb. (NTU)<div class="hint">3 mesures / profondeur · seule la moyenne est reprise dans le CRT</div></td>${['surf','inter','fond'].map(d=>`<td><div class="elTurbGrid">${[1,2,3].map(n=>`<input id="el_turb_${d}_${n}" type="number" step="any" inputmode="decimal" placeholder="M${n}">`).join('')}</div><div class="elTurbAvg" id="el_turb_avg_${d}">Moyenne : —</div></td>`).join('')}<td>${elProbeSelect('turb')}</td></tr>
   </tbody></table>`;
@@ -842,7 +842,8 @@ function refreshELTurb(d){
 }
 function refreshELDepthLevels(){
   const total=Number(val('elDepth'));
-  if(!Number.isFinite(total)||total<=0)return;
+  // Niveaux en lecture seule : sans profondeur totale valable, ils sont vidés plutôt que laissés sur un ancien calcul.
+  if(String(val('elDepth')).trim()===''||!Number.isFinite(total)||total<=0){['surf','inter','fond'].forEach(d=>{if($('el_depth_'+d))$('el_depth_'+d).value=''});return}
   if($('el_depth_surf'))$('el_depth_surf').value=0.5;
   if($('el_depth_inter'))$('el_depth_inter').value=(total/2).toFixed(2);
   if($('el_depth_fond'))$('el_depth_fond').value=(total-1).toFixed(2);
