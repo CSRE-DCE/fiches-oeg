@@ -54,7 +54,7 @@ html,body{background:var(--fond-page);color:var(--encre);font-family:var(--polic
 .tabs{top:72px;background:var(--fond-page);border-bottom:0;padding:8px 0;gap:4px}
 .tabs button{border:0;background:#fff;color:var(--oeg-bleu);border-radius:var(--rayon-bouton);padding:8px 6px;font-size:12px;line-height:1.2;font-weight:700;
   box-shadow:0 1px 2px rgba(0,30,70,.06)}
-.tabs button:hover{background:var(--survol)}
+@media(hover:hover) and (pointer:fine){.tabs button:hover{background:var(--survol)}}
 .tabs button.active{background:var(--oeg-bleu);color:#fff;box-shadow:0 4px 12px rgba(0,61,122,.25)}
 
 /* --- Cartes blanches arrondies --- */
@@ -82,7 +82,7 @@ input,select,textarea{border:1px solid transparent;border-radius:var(--rayon-cas
   min-height:44px;font-size:16px;transition:none}
 textarea{min-height:80px}
 input[type=checkbox],input[type=radio]{min-height:0}
-input:hover,select:hover,textarea:hover{background:var(--survol)}
+@media(hover:hover) and (pointer:fine){input:hover,select:hover,textarea:hover{background:var(--survol)}}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--oeg-turquoise);box-shadow:var(--contour-case);background:#fff}
 input.readonly{background:var(--fond-ok);border-color:transparent;color:var(--oeg-bleu);font-weight:700}
 /* Case remplie : simple teinte turquoise claire, libellé bleu marine (plus de vert) */
@@ -99,7 +99,7 @@ input.valueWarn{border-color:var(--alerte)!important;background:var(--fond-alert
 
 /* --- Choix (pastilles, cases à cocher, boutons radio) --- */
 .chip{border:0;background:var(--fond-case);color:var(--oeg-bleu);border-radius:99px;padding:10px 16px;font-size:13px;font-weight:700;min-height:40px}
-.chip:hover{background:var(--survol)}
+@media(hover:hover) and (pointer:fine){.chip:hover{background:var(--survol)}}
 .chip.sel{background:var(--oeg-bleu);color:#fff}
 .check,.radio{border:0;background:var(--fond-case);border-radius:var(--rayon-case);color:var(--encre);font-size:13px;min-height:44px}
 .check:has(input:checked),.radio:has(input:checked){background:var(--fond-ok);box-shadow:inset 0 0 0 1px var(--oeg-turquoise);color:var(--oeg-bleu)}
@@ -108,9 +108,9 @@ input.valueWarn{border-color:var(--alerte)!important;background:var(--fond-alert
 /* --- Boutons : principal en dégradé de la charte, secondaires blancs, cyan seulement au survol --- */
 .btn{border-radius:var(--rayon-bouton);padding:12px 16px;font-size:14px;font-weight:700;min-height:44px}
 .primary{background:var(--oeg-bleu);background-image:var(--degrade);color:#fff;box-shadow:0 6px 16px rgba(0,61,122,.22)}
-.primary:hover{background:var(--oeg-bleu)}
+@media(hover:hover) and (pointer:fine){.primary:hover{background:var(--oeg-bleu)}}
 .ghost{background:#fff;border:1px solid var(--filet);color:var(--oeg-bleu)}
-.ghost:hover{border-color:var(--oeg-cyan)}
+@media(hover:hover) and (pointer:fine){.ghost:hover{border-color:var(--oeg-cyan)}}
 .danger{background:var(--fond-erreur);color:var(--erreur);border:0}
 .small{padding:8px 12px;font-size:12px;min-height:36px}
 .btnbar{background:rgba(255,255,255,.92);border-top:1px solid rgba(255,255,255,.8);box-shadow:0 -8px 24px rgba(0,30,70,.08);gap:8px}
@@ -305,4 +305,38 @@ input[readonly]:focus{outline:none}
 /* EL : niveaux de mesure calculés depuis la profondeur totale (lecture seule). */
 .elTable td.elDepth{background:transparent!important}
 .elTable td.elDepth input[readonly]{color:var(--oeg-bleu);font-weight:700}
+/* ==========================================================================================================
+   Mobile natif (09/12/2026) : ce qui distingue une appli installée d'un site ouvert dans un navigateur
+   ========================================================================================================== */
+/* Pas de voile gris au toucher (chaque commande a son propre retour à l'appui) ; pas de « tirer pour
+   actualiser » en remontant vite la fiche : la page se rechargerait en pleine saisie. Les marges de défilement
+   gardent le champ atteint (clavier, bouton « Reste N champs ») hors de l'en-tête collant et de la barre du
+   bas, dont les hauteurs sont mesurées par js/fiche-guidage.js (les onglets, eux, défilent avec la fiche). */
+html{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;
+  scroll-padding-top:calc(var(--haut-chrome,90px) + 12px);scroll-padding-bottom:calc(var(--haut-barre,80px) + 12px)}
+/* Réponse immédiate au toucher (pas d'attente d'un double appui) ; un appui long sur une commande ne
+   sélectionne pas son libellé. Le texte des fiches et des listes reste sélectionnable. */
+button,a,label,select,summary,[role=button],.chip,.radio,.check{touch-action:manipulation}
+button,[role=button],.btn,.chip,.tabs button,label.radio,label.check,.backupPill{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* Écran tactile : cases en 16 px au moins, sinon iOS zoome sur la case touchée et ne dézoome pas */
+@media(pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{font-size:16px!important}}
+/* Encoche et coins arrondis (téléphone en paysage, appli installée) : le contenu s'en écarte */
+.top{padding-top:env(safe-area-inset-top,0px)}
+body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.btnbar{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+/* Téléphone : en-tête sur une ligne (« Fiches terrain », pastille de sauvegarde sur 2 lignes au plus) — il
+   occupait jusqu'à 90 px de hauteur, onglets en plus, sur chaque écran de la fiche */
+@media(max-width:520px){
+  .h1Suite{display:none}
+  .top h1{font-size:17px;white-space:nowrap}
+  .topin>div{flex:none}
+  .backupPill{max-width:none;flex:0 1 auto;min-width:0;margin-left:auto}
+  .backupPill .bpSub{display:none}
+  .backupPill .bpMain{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
+/* Clavier ouvert sur un petit écran (la page rétrécit : interactive-widget=resizes-content) : la barre du bas
+   s'efface le temps de la saisie pour laisser voir la case */
+@media(pointer:coarse) and (max-height:560px){
+  body:has(:is(input:not([type=checkbox]):not([type=radio]):not([type=date]):not([type=time]):not([type=datetime-local]):not([type=file]),textarea):focus) .btnbar{display:none}
+}
 }

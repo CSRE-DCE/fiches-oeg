@@ -30,9 +30,12 @@
 .choixMasque{position:absolute!important;inset:auto!important;width:1px!important;height:1px!important;min-height:0!important;
   margin:0!important;padding:0!important;border:0!important;opacity:0!important;overflow:hidden;clip-path:inset(50%);pointer-events:none}
 .choixRapides{display:flex;flex-wrap:wrap;gap:8px}
-.choixRapides .choix{min-height:44px;padding:8px 16px;border:0;border-radius:var(--rayon-case);background:var(--fond-case);
-  color:var(--encre);font:inherit;font-size:var(--t-texte);line-height:1.25;text-align:left;cursor:pointer;touch-action:manipulation}
-.choixRapides .choix:hover{background:var(--survol)}
+.choixRapides .choix{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px 8px 12px;border:0;border-radius:var(--rayon-case);background:var(--fond-case);
+  color:var(--encre);font:inherit;font-size:var(--t-texte);line-height:1.25;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+/* Repère rond des boutons radio : un seul choix possible (les cases carrées restent pour les choix multiples) */
+.choixRapides .choix::before{content:"";flex:none;width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:2px solid var(--discret);background:#fff}
+.choixRapides .choix.on::before{border-color:var(--oeg-bleu);background:radial-gradient(circle,var(--oeg-bleu) 0 4px,#fff 4.5px)}
+@media(hover:hover) and (pointer:fine){.choixRapides .choix:hover{background:var(--survol)}}
 .choixRapides .choix.on{background:var(--fond-ok);box-shadow:inset 0 0 0 1px var(--oeg-turquoise);color:var(--oeg-bleu);font-weight:700}
 .choixRapides .choix:focus-visible{outline:3px solid var(--oeg-cyan,#00B0EA);outline-offset:2px}
 .choixRapides .choix:active{transform:scale(.97)}
@@ -49,6 +52,7 @@
 /* ---------- Bouton « Reste N champs » ---------- */
 #resteBtn[hidden]{display:none!important}
 #resteBtn{white-space:nowrap}
+@media(max-width:400px){#resteBtn .mot{display:none}}
 #resteBtn.complet{color:var(--oeg-bleu);background:var(--fond-ok);border-color:transparent}
 @media(max-width:520px){.btnbar .btn{padding-inline:8px;font-size:13px}#resteBtn .ic{display:none}}
 /* Champ atteint par le bouton : bref halo turquoise */
@@ -93,14 +97,16 @@
 #missionCard .field:has(>#methodVersion){order:22}
 
 /* ---------- Mesures in situ : une fiche par paramètre au lieu d'un tableau de 8 colonnes ----------
-   Ligne 1 : mode et valeur · ligne 2 : sonde, étalonnage, contrôle · ligne 3 : nom et n° de série (automatiques).
+   Ligne 1 : mode (boutons radio) · ligne 2 : valeur et sonde · ligne 3 : étalonnage et contrôle (Oui / Non) ·
+   ligne 4 : nom et n° de série (automatiques).
    Plus de défilement sur le côté sur tablette. */
 #insituCard .tableWrap:has(>.insituTable){overflow:visible}
 #insituCard .insituTable{display:block;width:100%;min-width:0;border:0}
 #insituCard .insituTable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #insituCard .insituTable tbody{display:block}
 #insituCard .insituTable tbody tr{display:grid;grid-template-columns:minmax(8rem,1fr) repeat(3,minmax(0,1fr));
-  grid-template-areas:"p mode val val" "p sonde etal ctrl" "p nom nom serie";gap:8px 12px;padding:16px 0;border-top:1px solid var(--filet);background:none}
+  grid-template-areas:"p mode mode mode" "p val sonde sonde" "p etal ctrl ctrl" "p nom nom serie";gap:8px 12px;padding:16px 0;border-top:1px solid var(--filet);background:none}
+#insituCard .insituTable td:has(>.choixMasque){position:relative}
 #insituCard .insituTable tbody tr:first-child{border-top:0}
 #insituCard .insituTable td{display:block;padding:0;border:0;background:none;min-width:0;text-align:left}
 #insituCard .insituTable td:nth-child(1){grid-area:p}
@@ -126,5 +132,5 @@
 #insituCard .insituTable tr.nonMesure td:nth-child(n+3){opacity:.35}
 @media(max-width:599px){
   #insituCard .insituTable tbody tr{grid-template-columns:repeat(2,minmax(0,1fr));
-    grid-template-areas:"p p" "mode val" "sonde sonde" "etal ctrl" "nom serie"}
+    grid-template-areas:"p p" "mode mode" "val val" "sonde sonde" "etal etal" "ctrl ctrl" "nom serie"}
 }

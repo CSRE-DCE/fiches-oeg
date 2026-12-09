@@ -1,8 +1,11 @@
 /* Guidage de la saisie d'une fiche terrain, à l'écran seulement (fiche-guidage.css, media="screen") :
  *  - compteur par chapitre dans le titre (« 5/7 », puis « Complet ») et bouton « Reste N champs » dans la barre
  *    du bas, qui amène au prochain champ vide ;
- *  - listes courtes (5 choix au plus) remplacées à l'écran par des boutons à un appui ; la liste reste dans la
- *    page, cachée visuellement, et porte toujours la valeur (enregistrement, brouillon, impression inchangés) ;
+ *  - listes fixes (10 choix au plus, mode et contrôle des mesures in situ compris) affichées en boutons radio à
+ *    un appui ; la liste reste dans la page, cachée visuellement, et porte toujours la valeur (enregistrement,
+ *    brouillon, impression inchangés) ;
+ *  - clavier : pavé décimal sur les nombres, touche « Suivant » qui passe à la case de saisie suivante ;
+ *  - hauteurs de l'en-tête et de la barre du bas mesurées pour les marges de défilement (charte-oeg.css) ;
  *  - champs conditionnels (« Type de contrôle » si contrôle qualité = Oui…) affichés seulement quand la réponse
  *    les demande, ou s'ils contiennent déjà quelque chose ;
  *  - reprise de la fiche précédente du jour pour ce qui ne change pas d'une station à l'autre (organisme,
@@ -39,9 +42,12 @@
     });
   }
 
-  // ---------- Boutons à un appui pour les listes courtes ----------
-  const CHOIX_CARDS=['missionCard','sampleCard','specificCard','siteCard'];
-  const CHOIX_EXCLUS=/^(station|session|activity|bioOperation|org|signName|photoGroup|insituBoitier|ig_|imode_|iq_|el_probe_)/;
+  // ---------- Boutons radio pour les listes fixes ----------
+  // Listes longues ou propres à la tablette (stations, organismes, codes GMAO, opérateurs) : liste déroulante gardée
+  const CHOIX_CARDS=['missionCard','sampleCard','specificCard','siteCard','insituCard'];
+  const CHOIX_MAX=10; // au-delà (teinte de l'eau : 12), la liste déroulante reste plus courte à parcourir
+  const CHOIX_EXCLUS=/^(station|session|activity|bioOperation|org|signName|photoGroup|insituBoitier|ig_|el_probe_)/;
+  const CHOIX_TABLEAU=/^(imode_|iq_)/; // dans le tableau des mesures in situ : mode et contrôle seulement
   const texteChoix=t=>String(t||'').replace(/^\s*\[\d+\]\s*/,'').trim(); // « [1] Ensoleillé » → « Ensoleillé »
   function syncChoix(sel){
     const box=sel._choix;if(!box)return;
@@ -50,15 +56,17 @@
   }
   function choixRapides(){
     document.querySelectorAll(CHOIX_CARDS.map(c=>'#'+c+' select').join(',')).forEach(sel=>{
-      if(!sel.id||sel.multiple||CHOIX_EXCLUS.test(sel.id)||sel.closest('table,.guide'))return;
+      if(!sel.id||sel.multiple||CHOIX_EXCLUS.test(sel.id)||sel.closest('.guide')||(sel.closest('table')&&!CHOIX_TABLEAU.test(sel.id)))return;
       const opts=[...sel.options].filter(o=>o.value!=='');
       const sig=opts.map(o=>o.value+'\u0001'+o.text).join('\u0002');
-      if(opts.length<2||opts.length>5){if(sel._choix){sel._choix.remove();sel._choix=null;sel.classList.remove('choixMasque');sel.removeAttribute('tabindex');sel.removeAttribute('aria-hidden')}return}
+      if(opts.length<2||opts.length>CHOIX_MAX){if(sel._choix){sel._choix.remove();sel._choix=null;sel.classList.remove('choixMasque');sel.removeAttribute('tabindex');sel.removeAttribute('aria-hidden')}return}
       if(!sel._choix||sel._choix._sig!==sig||!sel._choix.isConnected){
         sel._choix?.remove();
         const box=document.createElement('div');box.className='guide choixRapides';box.setAttribute('role','radiogroup');box._sig=sig;
         const lab=sel.closest('.field')?.querySelector(':scope > label');
+        const ligne=sel.closest('tr')?.querySelector('td b')?.textContent;
         if(lab)box.setAttribute('aria-label',texteChoix(lab.childNodes[0]?.textContent||lab.textContent));
+        else if(ligne)box.setAttribute('aria-label',ligne+' — '+(sel.id.startsWith('imode_')?'mode de mesure':'contrôle'));
         opts.forEach(o=>{
           const b=document.createElement('button');b.type='button';b.className='choix';b.dataset.v=o.value;b.setAttribute('role','radio');
           b.textContent=texteChoix(o.text);
@@ -100,8 +108,8 @@
       const mode=tr.querySelector('select[id^="imode_"]');
       tr.classList.toggle('nonMesure',!!mode&&mode.value==='non mesuré');
       if(!shown(tr))return;
-      if(mode&&mode.value==='non mesuré'){out.push({el:mode,ok:true});return}
-      tr.querySelectorAll('input,select').forEach(e=>{if(saisissable(e))out.push({el:e,ok:rempli(e)})});
+      if(mode&&mode.value==='non mesuré'){out.push({el:cible(mode),ok:true});return}
+      tr.querySelectorAll('input,select').forEach(e=>{if(saisissable(e))out.push({el:cible(e),ok:rempli(e),id:e.id})});
     });
     const radios=new Set();
     card.querySelectorAll('input,select,textarea').forEach(e=>{
@@ -166,7 +174,7 @@
     const reste=b.reduce((n,c)=>n+c.total-c.ok,0),total=b.reduce((n,c)=>n+c.total,0);
     btn.hidden=!ficheOuverte()||!total;
     btn.classList.toggle('complet',!reste);
-    btn.innerHTML=reste?(typeof icone==='function'?icone('loupe'):'')+'<span>Reste '+reste+' champ'+(reste>1?'s':'')+'</span>':(typeof icone==='function'?icone('coche'):'')+'<span>Fiche complète</span>';
+    btn.innerHTML=reste?(typeof icone==='function'?icone('loupe'):'')+'<span>Reste '+reste+'<span class="mot"> champ'+(reste>1?'s':'')+'</span></span>':(typeof icone==='function'?icone('coche'):'')+'<span>Fiche complète</span>';
     btn.setAttribute('aria-label',reste?'Aller au prochain champ à remplir ('+reste+' restant'+(reste>1?'s':'')+')':'Tous les champs à remplir le sont');
   }
 
@@ -233,6 +241,51 @@
   }
   const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+  // ---------- Clavier ----------
+  // Pavé décimal sur les nombres, sauf valeurs qui peuvent être négatives (potentiel redox, températures de la
+  // glacière) : le pavé décimal d'iOS n'a pas de signe moins ;
+  // touche « Suivant » : passe à la case de saisie suivante dans l'ordre affiché, « OK » sur la dernière
+  const TEXTE=new Set(['text','number','search','tel','email','url']);
+  const NEGATIF=/redox|^temp(Departure|Reception)$/i;
+  const caseTexte=e=>e.tagName==='TEXTAREA'||(e.tagName==='INPUT'&&TEXTE.has(e.type));
+  function casesTexte(){
+    const l=CARDS.map($).filter(c=>c&&shown(c)).flatMap(c=>[...c.querySelectorAll('input,textarea')])
+      .filter(e=>caseTexte(e)&&!e.readOnly&&!e.disabled&&!e.closest('.guide')&&shown(e))
+      .map(e=>({e,r:e.getBoundingClientRect()}));
+    l.sort((a,b)=>Math.abs(a.r.top-b.r.top)>4?a.r.top-b.r.top:a.r.left-b.r.left);
+    return l.map(x=>x.e);
+  }
+  function clavier(){
+    const l=casesTexte();
+    l.forEach((e,i)=>{
+      if(e.type==='number'&&!e.hasAttribute('inputmode')&&!NEGATIF.test(e.id))e.setAttribute('inputmode','decimal');
+      if(e.tagName==='INPUT')e.setAttribute('enterkeyhint',i<l.length-1?'next':'done');
+    });
+  }
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Enter'||e.isComposing||e.defaultPrevented||e.shiftKey||e.altKey||e.ctrlKey||e.metaKey)return;
+    const t=e.target;if(!(t instanceof HTMLInputElement)||!caseTexte(t)||!t.closest(CARDS.map(c=>'#'+c).join(',')))return;
+    const l=casesTexte(),i=l.indexOf(t);if(i<0)return;
+    e.preventDefault();
+    if(l[i+1])l[i+1].focus();else t.blur(); // dernière case : le clavier se ferme
+  });
+
+  // ---------- En-tête et barre du bas ----------
+  // Onglets collés juste sous l'en-tête, quelle que soit sa hauteur (elle change avec la largeur et la pastille
+  // de sauvegarde) ; hauteurs reprises par les marges de défilement de la page
+  function mesurerChrome(){
+    const top=document.querySelector('.top'),tabs=document.querySelector('.tabs'),bar=$('bar');if(!top)return;
+    const ht=top.offsetHeight,collants=tabs&&getComputedStyle(tabs).position==='sticky';
+    if(collants&&tabs.style.top!==ht+'px')tabs.style.top=ht+'px';
+    const r=document.documentElement.style;
+    r.setProperty('--haut-chrome',ht+'px'); // les onglets ne restent collés que sur les listes, pas sur la fiche
+    r.setProperty('--haut-barre',(bar&&shown(bar)?bar.offsetHeight:0)+'px');
+  }
+  if(window.ResizeObserver)document.addEventListener('DOMContentLoaded',()=>{
+    const ro=new ResizeObserver(mesurerChrome);['.top','.tabs','#bar'].forEach(q=>{const el=document.querySelector(q);if(el)ro.observe(el)});
+  });
+  window.addEventListener('resize',mesurerChrome);
+
   // ---------- Rafraîchissement ----------
   let prevu=0;
   function rafraichir(){
@@ -241,7 +294,7 @@
     prevu=setTimeout(()=>{
       prevu=0;
       if(!st().station&&reprise)finReprise();
-      intertitres();conditions();choixRapides();
+      intertitres();conditions();choixRapides();clavier();mesurerChrome();
       dernierBilan=bilan();compteurs(dernierBilan);majBouton(dernierBilan);
     },30);
   }
