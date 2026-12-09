@@ -1966,6 +1966,7 @@ function showTab(v){
   if(v==='quality'&&typeof renderQuality==='function')run(renderQuality);
   if(v==='data'&&typeof renderAdmin==='function')run(renderAdmin);
   if(v==='stations'&&typeof window.mapStations==='function')run(window.mapStations);
+  if(v==='reglages'&&typeof window.renderReglages==='function')run(window.renderReglages);
 }
 window.showTab=showTab;
 document.querySelectorAll('.tab[data-tab]').forEach(b=>{b.onclick=()=>showTab(b.dataset.tab)});

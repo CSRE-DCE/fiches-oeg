@@ -5,7 +5,7 @@
   const reduit=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
   const CIBLES='.btn,.chip,.tabs button,.choixRapides .choix,.backupPill,.photoGroup .btn';
   document.addEventListener('pointerdown',e=>{
-    if(reduit.matches||e.button>0)return;
+    if(reduit.matches||document.body.classList.contains('sans-animations')||e.button>0)return;
     const b=e.target.closest&&e.target.closest(CIBLES);if(!b||b.disabled)return;
     const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2;
     const o=document.createElement('span');o.className='onde';o.setAttribute('aria-hidden','true');
@@ -18,7 +18,7 @@
  * éléments qui apparaissent en douceur en entrant à l'écran pendant le défilement. */
 (function(){
   const reduit=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
-  const rejoue=(el,cls,ms)=>{if(reduit.matches||!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);clearTimeout(el['_t'+cls]);el['_t'+cls]=setTimeout(()=>el.classList.remove(cls),ms)};
+  const rejoue=(el,cls,ms)=>{if(reduit.matches||document.body.classList.contains('sans-animations')||!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);clearTimeout(el['_t'+cls]);el['_t'+cls]=setTimeout(()=>el.classList.remove(cls),ms)};
 
   // Compteur d'un chapitre (« 5/7 », « Complet ») et bouton « Reste N champs »
   new MutationObserver(ms=>ms.forEach(m=>{
@@ -41,7 +41,7 @@
     if(e.isIntersecting){if(el.classList.contains('attente')){el.classList.remove('attente');el.classList.add('apparu');setTimeout(()=>el.classList.remove('apparu'),700)}io.unobserve(el)}
     else if(!el.classList.contains('apparu')&&el.getClientRects().length&&e.boundingClientRect.top>innerHeight)el.classList.add('attente');
   }),{rootMargin:'0px 0px -6% 0px'});
-  const scan=()=>{if(reduit.matches)return;document.querySelectorAll(CIBLES).forEach(el=>{if(!suivis.has(el)){suivis.add(el);io.observe(el)}})};
+  const scan=()=>{if(reduit.matches||document.body.classList.contains('sans-animations'))return;document.querySelectorAll(CIBLES).forEach(el=>{if(!suivis.has(el)){suivis.add(el);io.observe(el)}})};
   scan();setInterval(scan,1500);
   // Avant une impression : tout est rendu visible
   window.addEventListener('beforeprint',()=>document.querySelectorAll('.attente').forEach(el=>el.classList.remove('attente')));
