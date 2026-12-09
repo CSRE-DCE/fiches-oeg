@@ -9,7 +9,8 @@ on:
 
 jobs:
   verifications:
-    runs-on: ubuntu-latest
+    # Ubuntu fixé : Playwright 1.56 ne sait pas installer Chromium sur ubuntu-latest (26.04)
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
