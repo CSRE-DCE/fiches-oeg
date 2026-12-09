@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 104 140" width="104" height="140">
+<!-- Motif de fond : goutte du fichier « Fond gouttes OEG.svg » (communication OEG), répétée en quinconce sans raccord visible -->
+<defs><path id="g" transform="translate(-626 -471.4)" d="M657.74,546c-5.57,1-11.66,1-17.24,0-8.78-1.57-14.06-8.6-14.51-17.45.47-19.96,11.68-40.06,23.13-57.13,11.46,17.38,22.57,36.9,23.12,57.12-.48,8.85-5.72,15.88-14.5,17.46Z"/></defs>
+<g fill="#0B5CA8" fill-opacity=".055"><use href="#g" xlink:href="#g" x="3" y="0"/><use href="#g" xlink:href="#g" x="55" y="0"/><use href="#g" xlink:href="#g" x="107" y="0"/><use href="#g" xlink:href="#g" x="29" y="70"/><use href="#g" xlink:href="#g" x="81" y="70"/><use href="#g" xlink:href="#g" x="-23" y="70"/><use href="#g" xlink:href="#g" x="29" y="-70"/><use href="#g" xlink:href="#g" x="81" y="-70"/><use href="#g" xlink:href="#g" x="-23" y="-70"/></g>
+</svg>

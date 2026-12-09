@@ -463,3 +463,14 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   *,*::before,*::after{animation:none!important;transition:none!important}
   .onde{display:none}
 }
+
+/* ===================== Fond de l'application : motif de gouttes OEG (écran seulement) =====================
+   Motif de la communication (img/fond-gouttes.svg) en bleu très léger, fixé à l'écran : il ne défile pas
+   avec la page. La barre d'onglets, collée en haut, laisse voir le motif à travers un voile flouté. */
+@media screen{
+  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:url("img/fond-gouttes.svg") 0 0/52px 70px repeat}
+  body{position:relative;isolation:isolate}
+  .tabs{background:rgba(230,236,242,.86)}
+  @supports (backdrop-filter:blur(1px)){.tabs{background:rgba(230,236,242,.7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}}
+}
