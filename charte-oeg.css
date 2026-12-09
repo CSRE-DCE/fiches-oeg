@@ -439,7 +439,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     /* Lignes de tableau et options : surlignage doux */
     .table tbody tr,.elTable tbody tr{transition:background-color .2s ease}
     .table tbody tr:hover>td{background-color:#F6FAFD}
-    #insituCard tr[data-famille]:hover .picParamBox{transform:scale(1.12) rotate(-5deg);box-shadow:0 4px 10px rgba(8,71,126,.15)}
+    #insituCard tr[data-famille]:hover .picParamBox{transform:scale(1.12) rotate(-5deg)}
     /* Tuiles photo, cartes de liste : pictogramme qui s'anime */
     .photoGroup:hover .picVue,.photoGroup:hover .vueTete svg{animation:goutteBalance 1s ease-in-out infinite}
     .picTitre{transition:transform .3s var(--ease-ressort),background-color .2s ease}

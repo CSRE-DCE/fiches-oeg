@@ -324,3 +324,29 @@ html.avecStation{scroll-padding-top:calc(var(--haut-chrome,90px) + 64px)}
 .stationCollante .svSous{font-size:15px}
 @media(max-width:599px){.stationCollante{padding:10px 14px}.stationCollante .svNom{font-size:19px}.stationCollante .svSous{font-size:13px}}
 html.avecStation{scroll-padding-top:calc(var(--haut-chrome,90px) + 80px)}
+
+/* ---------- In situ : pictogrammes sans pastille blanche, unités et moyennes plus lisibles ---------- */
+#insituCard tr[data-famille] .picParamBox{background:none;box-shadow:none;border-radius:0}
+#insituCard .uniteParam{font-size:15px;font-weight:600;color:var(--fam-ic,var(--discret));margin-top:2px}
+#insituCard .moyOrig{display:none}
+#insituCard .moyTurb{margin-top:6px;padding-top:6px;border-top:1px dashed var(--filet,#E3E8EE);line-height:1.2}
+#insituCard .moyTurb .mtLib{display:block;font-size:12px;font-weight:600;color:var(--discret)}
+#insituCard .moyTurb .mtVal{display:block;font-size:17px;font-weight:800;color:var(--oeg-bleu);white-space:nowrap}
+#insituCard .moyTurb .mtVal small{font-size:13px;font-weight:600;color:var(--discret)}
+#insituCard .moyTurb.vide .mtVal{color:var(--discret);font-weight:600}
+
+/* ---------- Station avant réseau : appel vers le choix du réseau / marché ---------- */
+.appelReseau{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:10px 12px;border-radius:12px;
+  background:#E6F6F4;color:#00695F;font-size:14px;font-weight:600}
+.appelReseau .ic{width:20px;height:20px;flex:none}
+.appelReseau[hidden]{display:none}
+.appelReseau.entre{animation:appelEntre .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes appelEntre{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#networks.appel{animation:appelSecoue .5s cubic-bezier(.36,.07,.19,.97)}
+#networks.appel .chip{animation:appelHalo 1.2s ease-out 2;box-shadow:0 0 0 0 rgba(0,168,154,.55)}
+#networks.appel .chip:nth-child(2){animation-delay:.08s}#networks.appel .chip:nth-child(3){animation-delay:.16s}
+#networks.appel .chip:nth-child(4){animation-delay:.24s}#networks.appel .chip:nth-child(5){animation-delay:.32s}
+@keyframes appelSecoue{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
+@keyframes appelHalo{0%{box-shadow:0 0 0 0 rgba(0,168,154,.55)}100%{box-shadow:0 0 0 12px rgba(0,168,154,0)}}
+@media(prefers-reduced-motion:reduce){#networks.appel,#networks.appel .chip{animation:none}#networks.appel .chip{box-shadow:0 0 0 3px rgba(0,168,154,.6)}}
+body.sans-animations #networks.appel .chip{box-shadow:0 0 0 3px rgba(0,168,154,.6)}

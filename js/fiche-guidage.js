@@ -251,6 +251,19 @@
   const FAMILLES={ph:'jaune',temp:'jaune',air:'jaune',sal:'vert',cond:'vert',condus:'vert',condms:'vert',o2mg:'bleu',o2pc:'bleu',turb:'gris',redox:'gris'};
   const NOMS_ENTIERS={temp:'Température',ph:'pH',condus:'Conductivité',condms:'Conductivité',o2mg:'Oxygène dissous',o2pc:'Saturation en oxygène',turb:'Turbidité'};
 
+  // ---------- Turbidité : moyenne des 3 mesures affichée en grand (petit libellé, valeur à la taille des mesures) ----------
+  // Le texte d'origine (« Moyenne des 3 mesures : … NTU ») reste dans le formulaire pour la fiche imprimée.
+  function moyennesTurbidite(){
+    document.querySelectorAll('#insituCard .elTurbAvg,#insituCard .turbAvg').forEach(a=>{
+      if(a._moy)return;a._moy=true;a.classList.add('moyOrig');
+      const g=document.createElement('div');g.className='guide moyTurb';g.setAttribute('aria-live','polite');a.after(g);
+      const maj=()=>{const m=a.textContent.match(/:\s*(.+)$/),v=m?m[1].trim():'—',n=v.match(/^([\d.,-]+)\s*(.*)$/);
+        g.innerHTML='<span class="mtLib">Moyenne</span><span class="mtVal">'+(n?escapeHTML(n[1].replace('.',','))+' <small>'+escapeHTML(n[2])+'</small>':'—')+'</span>';
+        g.classList.toggle('vide',!n)};
+      new MutationObserver(maj).observe(a,{childList:true,characterData:true,subtree:true});maj();
+    });
+  }
+
   // ---------- EL : conductivité sur une seule ligne, unité au choix ----------
   // Le formulaire garde ses deux lignes (µS/cm et mS/cm, enregistrées et imprimées comme avant) ; à l'écran une
   // seule est montrée, celle de l'unité choisie. Changer d'unité reporte les valeurs déjà tapées dans l'autre ligne.
@@ -347,6 +360,27 @@
       inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();const f=res.querySelector('.srItem');if(f)f.click()}else if(e.key==='Escape'){inp.value='';res.innerHTML=''}});
     }
     box.hidden=sel.options.length<=1;
+    // Station touchée avant d'avoir choisi le réseau / marché : on montre où commencer
+    if(!field._appelReseau){
+      field._appelReseau=true;
+      const msg=document.createElement('div');msg.className='guide appelReseau';msg.setAttribute('role','status');msg.hidden=true;
+      msg.innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-alerte"/></svg><span>Choisissez d’abord le <b>réseau / marché</b> ci-dessus.</span>';
+      lab?lab.after(msg):field.prepend(msg);
+      let t=0;
+      const appel=e=>{
+        if(st().network)return;
+        e.preventDefault();sel.blur();
+        const n=$('networks');if(!n)return;
+        msg.hidden=false;msg.classList.remove('entre');void msg.offsetWidth;msg.classList.add('entre');
+        n.classList.remove('appel');void n.offsetWidth;n.classList.add('appel');
+        const r=n.getBoundingClientRect(),haut=document.querySelector('.top')?.getBoundingClientRect().bottom||0;
+        if(r.top<haut||r.bottom>innerHeight)n.scrollIntoView({behavior:'smooth',block:'center'});
+        clearTimeout(t);t=setTimeout(()=>{n.classList.remove('appel');msg.hidden=true},3200);
+      };
+      sel.addEventListener('mousedown',appel);sel.addEventListener('touchstart',appel,{passive:false});
+      sel.addEventListener('keydown',e=>{if([' ','Enter','ArrowDown','ArrowUp'].includes(e.key))appel(e)});
+      $('networks')?.addEventListener('click',()=>{clearTimeout(t);$('networks').classList.remove('appel');msg.hidden=true});
+    }
   }
 
   // ---------- Informations station : nom de la station en grand, campagne / session dessous ----------
@@ -408,6 +442,8 @@
       const k=m[1],svg=pictoParam(k);if(!svg)return;
       td.insertAdjacentHTML('afterbegin','<span class="guide picParamBox">'+svg+'</span>');td.classList.add('tdParam');
       tr.dataset.famille=FAMILLES[k]||'autre';
+      // Unité sous le nom (« °C », « u.pH »…) : repérée pour être affichée plus grande à l'écran
+      td.querySelectorAll('.hint,.paramUnit').forEach(h=>{if(h.textContent.trim().length<=14)h.classList.add('uniteParam')});
       // Tableau EL : libellé abrégé « T (°C) » remplacé à l'écran par le nom entier (l'unité est déjà dessous) ;
       // le libellé d'origine reste dans le formulaire pour la fiche imprimée
       const t=[...td.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());
@@ -502,7 +538,7 @@
     prevu=setTimeout(()=>{
       prevu=0;
       if(!st().station&&reprise)finReprise();
-      intertitres();conditions();choixRapides();pictosParametres();stationVedette();titresIllustres();sessionBoutons();rechercheStation();conductiviteUnique();legende();clavier();mesurerChrome();
+      intertitres();conditions();choixRapides();pictosParametres();stationVedette();titresIllustres();sessionBoutons();rechercheStation();conductiviteUnique();moyennesTurbidite();legende();clavier();mesurerChrome();
       dernierBilan=bilan();compteurs(dernierBilan);majBouton(dernierBilan);
     },30);
   }
