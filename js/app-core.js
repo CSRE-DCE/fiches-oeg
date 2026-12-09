@@ -93,7 +93,7 @@ function saveLS(key,valeur){
   }
 }
 function escapeHTML(v){return String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;')}
-function toast(t){let x=document.createElement('div');x.textContent=t;x.style.cssText='position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#08477e;color:#fff;padding:10px 16px;border-radius:24px;z-index:9999;font-weight:800;font-size:13px';document.body.appendChild(x);setTimeout(()=>x.remove(),2200)}
+function toast(t){let x=document.createElement('div');x.className='toastOeg';x.setAttribute('role','status');x.textContent=t;x.style.cssText='position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#08477e;color:#fff;padding:10px 16px;border-radius:24px;z-index:9999;font-weight:800;font-size:13px';document.body.appendChild(x);setTimeout(()=>x.classList.add('sort'),1950);setTimeout(()=>x.remove(),2200)}
 
 // ---- Impression fidèle de la fiche terrain ----
 // Un champ <input>/<select>/<textarea> imprimé est rogné à sa largeur/hauteur visible : une valeur
@@ -265,7 +265,7 @@ function accessKey(x){const c=x&&x.code;return (c&&c!=='Non défini')?String(c):
   if(nc.length===1&&!a[nc[0].nom]){a[nc[0].nom]=a['Non défini'];delete a['Non défini']}})(); // une seule station sans code : sa fiche d'accès lui est rendue
 custom.equipements=custom.equipements||[];
 
-let state={network:null,activity:null,bioOperation:null,session:null,station:null,editing:null,preleveurs:[],photos:[],draw:null,signature:null};
+let state={network:null,activity:null,bioOperation:null,session:null,station:null,editing:null,preleveurs:[],photos:[],draw:null,signature:null,signature2:null};
 
 const NETWORKS=[
   ['RCO','RCO'],
@@ -291,16 +291,17 @@ window.ficheFileBase=ficheFileBase;
 
 /* Icônes des moyens de transport, partagées par la carte, l'itinéraire, l'éditeur d'accès et le CRT. */
 const TRANSPORT_ICONS={
-  'Voiture':'🚗',
-  '4x4':'🚙',
-  'À pied':'🥾',
-  'Bateau motorisé':'🚤',
-  'Bateau motorisé / pirogue':'🛶',
-  'Canoë / kayak':'🛶',
-  'Avion':'✈️',
-  'Autre':'📍'
+  'Voiture':'voiture',
+  '4x4':'toutterrain',
+  'Véhicule tout-terrain':'toutterrain',
+  'À pied':'pied',
+  'Bateau motorisé':'bateau',
+  'Bateau motorisé / pirogue':'pirogue',
+  'Canoë / kayak':'pirogue',
+  'Avion':'avion',
+  'Autre':'repere'
 };
-function transportIcon(mode){return TRANSPORT_ICONS[mode]||'📍'}
+function transportIcon(mode){return icone(TRANSPORT_ICONS[mode]||'repere')}
 function transportLabel(mode){return transportIcon(mode)+' '+mode}
 
 const RCO_SESSION_IA = 'S1 - Octobre 2026';
@@ -446,7 +447,7 @@ function setupMarketImport(){
       return `<div class="miDiffRow"><label class="check"><input type="checkbox" class="miDiffCheck" checked data-code="${escapeHTML(String(o[key]))}"><span><b>${escapeHTML(String(o.nom||o[key]))}</b> (${escapeHTML(String(o[key]))}) ${badge}</span></label><div class="miDiffDetail">${detail}</div></div>`;
     }).join('');
     const missing=current.filter(s=>!imported.some(o=>String(o[key])===String(s[key]||s.code||s.nom)));
-    const missingHtml=missing.length?`<div class="banner warn">⚠️ ${missing.length} station(s) du référentiel actuel absente(s) du fichier importé — elles ne sont pas supprimées automatiquement : ${missing.map(s=>escapeHTML(s.nom)).join(', ')}</div>`:'';
+    const missingHtml=missing.length?`<div class="banner warn">${icone('alerte')} ${missing.length} station(s) du référentiel actuel absente(s) du fichier importé — elles ne sont pas supprimées automatiquement : ${missing.map(s=>escapeHTML(s.nom)).join(', ')}</div>`:'';
     $('miDiff').innerHTML=(rowsHtml||'<div class="hint">Aucune différence détectée : le fichier correspond déjà au référentiel actuel.</div>')+missingHtml;
     window.__miImportedRows=imported;window.__miGroupKey=key;
     $('miApply').disabled=!rowsHtml;
@@ -561,8 +562,7 @@ function selectNetwork(n){
     RCO:'CCTP RCO 2026-27 : 4 sessions — octobre 2026, décembre 2026, février 2027 et avril 2027. Eau + Sédiments + IA + Diatomées constituent un prélèvement commun ; les 12 stations IA/Diat sont disponibles uniquement en S1.',
     BIO:'Type de suivi / opération : Eau dans le cours d’eau ou Poissons. Pour Eau dans le cours d’eau : PC+IA (stations uniquement PC+IA), PC+IA+ADNe ou PC+IA+Phyto.',
     ESO:'Onglet ESO calé sur la fiche terrain ESO transmise : ouvrage, purge, prélèvement, mesures in situ, filtration et remise.',
-    Chimie:'Fiche terrain Chimie transmise : prélèvement, filtration, conservation, caractérisation du site et mesures in situ.',
-    EL:'Réseau EL repris de l’application terrain OEG transmise.'
+    Chimie:'Fiche terrain Chimie transmise : prélèvement, filtration, conservation, caractérisation du site et mesures in situ.'
   };
   $('cctpNote').textContent=notes[n]||'';$('cctpNote').classList.toggle('hide',!notes[n]);
   fillStations();refreshSiteFields();hideForm();
@@ -825,9 +825,9 @@ function buildELInsitu(){
   ];
   h.innerHTML=`<div class="elHead"><div><b>MESURE IN SITU — EL</b><div class="hint" style="color:#fff">Niveaux réels mesurés à chaque profondeur · code appareil associé à chaque paramètre · turbidité sur 3 mesures</div></div><span class="elBadge">${escapeHTML(elStationType())}</span></div>
   <div class="field"><label>Boîtier / appareil multiparamètre</label>${eqSelect('insituBoitier','boitier')}</div>
-  <div class="field"><label>Profondeur totale (m)</label><input id="elDepth" type="number" step="any" value="${elStationType()==='MEC'?'10':''}"><div class="hint">Renseigner ici calcule automatiquement les niveaux ci-dessous : surface 0,5 m · intermédiaire = profondeur totale / 2 · fond = profondeur totale − 1 m. Les valeurs restent modifiables ensuite.</div></div>
+  <div class="field"><label>Profondeur totale (m)</label><input id="elDepth" type="number" step="any" inputmode="decimal" value="${elStationType()==='MEC'?'10':''}"><div class="hint">Les niveaux de mesure ci-dessous en sont calculés automatiquement : surface 0,5 m · intermédiaire = profondeur totale / 2 · fond = profondeur totale − 1 m.</div></div>
   <table class="elTable"><thead><tr><th>Paramètre</th><th>Surface<br><span class="hint">Niveau (m)</span></th><th>Mesure intermédiaire<br><span class="hint">Niveau (m)</span></th><th>Fond -1 m<br><span class="hint">Niveau (m)</span></th><th>Code sonde / appareil</th></tr></thead><tbody>
-  <tr><td><b>Niveaux</b><div class="hint">Profondeur relevée sur le terrain</div></td>${['surf','inter','fond'].map(d=>`<td class="elDepth"><input id="el_depth_${d}" type="number" step="any" inputmode="decimal" placeholder="m"></td>`).join('')}<td class="hint">Chaque valeur est enregistrée séparément.</td></tr>
+  <tr><td><b>Niveaux</b><div class="hint">Calculés depuis la profondeur totale</div></td>${['surf','inter','fond'].map(d=>`<td class="elDepth"><input id="el_depth_${d}" type="number" step="any" placeholder="m" readonly tabindex="-1" aria-label="Niveau calculé (m)"></td>`).join('')}<td class="hint">Chaque valeur est enregistrée séparément.</td></tr>
   ${params.map(p=>`<tr><td>${p[1]}<div class="hint">${p[2]}</div></td>${['surf','inter','fond'].map(d=>`<td><input id="el_${p[0]}_${d}" type="number" step="any" inputmode="decimal"></td>`).join('')}<td>${elProbeSelect(p[0])}</td></tr>`).join('')}
   <tr><td>Turb. (NTU)<div class="hint">3 mesures / profondeur · seule la moyenne est reprise dans le CRT</div></td>${['surf','inter','fond'].map(d=>`<td><div class="elTurbGrid">${[1,2,3].map(n=>`<input id="el_turb_${d}_${n}" type="number" step="any" inputmode="decimal" placeholder="M${n}">`).join('')}</div><div class="elTurbAvg" id="el_turb_avg_${d}">Moyenne : —</div></td>`).join('')}<td>${elProbeSelect('turb')}</td></tr>
   </tbody></table>`;
@@ -841,7 +841,8 @@ function refreshELTurb(d){
 }
 function refreshELDepthLevels(){
   const total=Number(val('elDepth'));
-  if(!Number.isFinite(total)||total<=0)return;
+  // Niveaux en lecture seule : sans profondeur totale valable, ils sont vidés plutôt que laissés sur un ancien calcul.
+  if(String(val('elDepth')).trim()===''||!Number.isFinite(total)||total<=0){['surf','inter','fond'].forEach(d=>{if($('el_depth_'+d))$('el_depth_'+d).value=''});return}
   if($('el_depth_surf'))$('el_depth_surf').value=0.5;
   if($('el_depth_inter'))$('el_depth_inter').value=(total/2).toFixed(2);
   if($('el_depth_fond'))$('el_depth_fond').value=(total-1).toFixed(2);
@@ -981,8 +982,10 @@ function buildInsitu(){
     sel._renderBadge=render;sel.addEventListener('change',render);render();
   });
   /* Colonne "Mode" (in-situ / seau) par sonde, ajoutée après coup (ancien correctif) */
+  /* « non mesuré » : une case vide n'est plus ambiguë (oubli ou paramètre non mesuré). Pas pour la turbidité,
+     dont les 3 mesures restent obligatoires à l'enregistrement. */
   setTimeout(()=>{
-    document.querySelectorAll('#insitu table').forEach(t=>{const th=t.querySelector('thead tr');if(th&&!th.querySelector('.modeHead')){const x=document.createElement('th');x.className='modeHead';x.textContent='Mode';th.insertBefore(x,th.children[1]);t.querySelectorAll('tbody tr').forEach(tr=>{const ig=tr.querySelector('select[id^="ig_"]');const key=ig?.id.slice(3);if(!key)return;const td=document.createElement('td');td.innerHTML='<select id="imode_'+key+'"><option value="">—</option><option value="in-situ">in-situ</option><option value="seau">seau / intermédiaire</option></select>';tr.insertBefore(td,tr.children[1]);const old=state.editing&&records.find(r=>r.id===state.editing)?.insitu?.[key]?.mode;if(old)td.firstElementChild.value=old})}});
+    document.querySelectorAll('#insitu table').forEach(t=>{const th=t.querySelector('thead tr');if(th&&!th.querySelector('.modeHead')){const x=document.createElement('th');x.className='modeHead';x.textContent='Mode';th.insertBefore(x,th.children[1]);t.querySelectorAll('tbody tr').forEach(tr=>{const ig=tr.querySelector('select[id^="ig_"]');const key=ig?.id.slice(3);if(!key)return;const td=document.createElement('td');td.innerHTML='<select id="imode_'+key+'"><option value="">—</option><option value="in-situ">in-situ</option><option value="seau">seau / intermédiaire</option>'+(key==='turb'?'':'<option value="non mesuré">non mesuré</option>')+'</select>';tr.insertBefore(td,tr.children[1]);const old=state.editing&&records.find(r=>r.id===state.editing)?.insitu?.[key]?.mode;if(old)td.firstElementChild.value=old})}});
   },0);
   /* Turbidité : trois mesures obligatoires par station + moyenne calculée automatiquement */
   (function buildInsituTurbCore(){
@@ -1139,7 +1142,7 @@ function buildSample(){
 function sedimentPanel(prefix,title='Échantillonnage de sédiments'){
   const p=prefix;
   return `<div class="sedimentPanel">
-    <div class="sedimentTitle">🪣 ${title}</div>
+    <div class="sedimentTitle">${icone('flacon')} ${title}</div>
     <div class="sedimentRow"><div class="sedimentLabel">Prélèvement de sédiments réalisé ?</div><div class="sedimentValue">${yesNo(p+'Sed')}</div></div>
     <div id="${p}SedDetails" class="hide">
       <div class="sedimentRow"><div class="sedimentLabel">Port de gants nitriles à usage unique ?</div><div class="sedimentValue">${yesNo(p+'SedGants')}</div></div>
@@ -1180,12 +1183,12 @@ function buildSpecific(){
     const s=getStation();
     const isFishStation=(DATA.BIO_FISH||[]).some(x=>(x.code||x.code_bss||x.nom)===(s?.code||s?.code_bss||s?.nom));
     const species=['Chevaine','Barbeau fluviatile','Gardon','Brème commune','Perche','Truite (pour les lacs)'];
-    const ceModule=`<div class="bioModuleTitle">🌊 Module Cours d’eau</div>
+    const ceModule=`<div class="bioModuleTitle">${icone('vague')} Module Cours d’eau</div>
       <div class="banner info"><b>Fiche BIO par station.</b> Opération sélectionnée : <b>${escapeHTML(state.bioOperation||'—')}</b>.</div>
       <div class="grid2"><div class="field"><label>Référence opération Eau / Cours d’eau</label><input id="bioSemaine"></div><div class="field"><label>Lecture échelle / information hydrométrique (m)</label><input id="bioEchelle"></div>
       ${state.bioOperation==='PC+IA+ADNe'?'<div class="field"><label>Référence prélèvement ADNe</label><input id="adneRef"></div><div class="field"><label>Observation ADNe</label><input id="adneObs"></div>':''}
-      ${state.bioOperation==='PC+IA+Phyto'?'<div class="field"><label>Référence prélèvement Phytoplancton</label><input id="phytoRef"></div><div class="field"><label>Observation Phytoplancton</label><input id="phytoObs"></div></div><div class="banner info">🔬 <b>Consignes ONEMA — fixation et conservation du phytoplancton.</b> Fixation au Lugol alcalin : environ 0,5&nbsp;% dans l’échantillon (≈ 8 gouttes / 100 mL, teinte brun clair « whisky »). Conservation : 3 semaines maximum à l’obscurité à température ambiante, ou 12 mois si maintenu au froid et à l’obscurité (1 à 4&nbsp;°C). Pour une conservation plus longue (2 ans minimum requis), une double fixation au glutaraldéhyde (0,5&nbsp;%) ou au formol (5&nbsp;%) est indispensable. Filtration chlorophylle : privilégier un filtrat exempt de lumière, jusqu’au dosage (norme NF T90-117).</div><div class="grid2"><div class="field"><label>Fixateur utilisé</label><select id="phytoFixateur"><option value="">— sélectionner —</option><option>Lugol alcalin</option><option>Glutaraldéhyde</option><option>Formol</option><option>Lugol + double fixation</option></select></div><div class="field"><label>Volume de fixateur ajouté (mL)</label><input id="phytoFixateurVol" type="number" step="any"></div><div class="field"><label>Volume filtré pour la chlorophylle (mL)</label><input id="phytoChloroVol" type="number" step="any"></div><div class="field"><label>Transparence — disque de Secchi (m)</label><input id="phytoSecchi" type="number" step="any"></div>':''}</div>`;
-    const bioteModule=isFishStation?`<div class="bioModuleTitle">🐟 Module Biote (poissons)</div>
+      ${state.bioOperation==='PC+IA+Phyto'?'<div class="field"><label>Référence prélèvement Phytoplancton</label><input id="phytoRef"></div><div class="field"><label>Observation Phytoplancton</label><input id="phytoObs"></div></div><div class="banner info">'+icone('loupe')+' <b>Consignes ONEMA — fixation et conservation du phytoplancton.</b> Fixation au Lugol alcalin : environ 0,5&nbsp;% dans l’échantillon (≈ 8 gouttes / 100 mL, teinte brun clair « whisky »). Conservation : 3 semaines maximum à l’obscurité à température ambiante, ou 12 mois si maintenu au froid et à l’obscurité (1 à 4&nbsp;°C). Pour une conservation plus longue (2 ans minimum requis), une double fixation au glutaraldéhyde (0,5&nbsp;%) ou au formol (5&nbsp;%) est indispensable. Filtration chlorophylle : privilégier un filtrat exempt de lumière, jusqu’au dosage (norme NF T90-117).</div><div class="grid2"><div class="field"><label>Fixateur utilisé</label><select id="phytoFixateur"><option value="">— sélectionner —</option><option>Lugol alcalin</option><option>Glutaraldéhyde</option><option>Formol</option><option>Lugol + double fixation</option></select></div><div class="field"><label>Volume de fixateur ajouté (mL)</label><input id="phytoFixateurVol" type="number" step="any"></div><div class="field"><label>Volume filtré pour la chlorophylle (mL)</label><input id="phytoChloroVol" type="number" step="any"></div><div class="field"><label>Transparence — disque de Secchi (m)</label><input id="phytoSecchi" type="number" step="any"></div>':''}</div>`;
+    const bioteModule=isFishStation?`<div class="bioModuleTitle">${icone('poisson')} Module Biote (poissons)</div>
       <div class="banner info">Station rattachée au suivi biote (poissons) — opération de pêche, conditionnement et transport à compléter en plus du module Cours d’eau.</div>
       <div class="grid2">
         <div class="field"><label>Identification du lot (référence unique)</label><input id="fishLot"></div>
@@ -1378,12 +1381,14 @@ function updateDistance(){
   if(s22&&conv&&typeof ecartGPS==='function'){
     const d=ecartGPS(s22[0],s22[1],conv[0],conv[1]);
     $('distance').textContent=d.toFixed(1)+' m';
+    if(window.ecartIllustre)window.ecartIllustre(s22,conv,d); // schéma de l'écart (js/fiche-guidage.js, écran seulement)
     if(convEl){
       if(/21/.test(proj))convEl.textContent='Converti en RGFG95 / UTM22N pour le calcul : X='+conv[0].toFixed(2)+' · Y='+conv[1].toFixed(2);
       else convEl.textContent='';
     }
   }else{
     $('distance').textContent='—';
+    if(window.ecartIllustre)window.ecartIllustre(null);
     if(convEl)convEl.textContent='';
   }
 }
@@ -1394,7 +1399,7 @@ $('projection')?.addEventListener('change',updateDistance);
    après chaque trait. Le canevas n'est dimensionné que lorsqu'il est réellement visible : si la fiche est
    ouverte depuis un autre onglet (modification), il est masqué et mesure 0×0 — il est alors redimensionné
    au premier affichage / au premier trait, et le dessin existant est redessiné (jamais effacé). */
-function canvasKey(c){return c.id==='signature'?'signature':'draw'}
+function canvasKey(c){return c.id==='signature'||c.id==='signature2'?c.id:'draw'}
 function applyPen(c){
   const ctx=c.getContext('2d'),pen=c._pen||{color:'#17212b',eraser:false};
   ctx.lineCap='round';ctx.lineJoin='round';
@@ -1413,7 +1418,7 @@ function fitCanvas(c){
   if(prev)restoreCanvas(c,prev);
   return true;
 }
-function fitCanvases(){['draw','signature'].forEach(id=>{const c=$(id);if(c)fitCanvas(c)})}
+function fitCanvases(){['draw','signature','signature2'].forEach(id=>{const c=$(id);if(c)fitCanvas(c)})}
 function setupCanvas(c){
   const key=canvasKey(c);
   fitCanvas(c);applyPen(c);
@@ -1490,7 +1495,7 @@ function isCanvasBlank(c){
 }
 function restoreCanvas(c,data){setCanvasContent(c,data)}
 // Aligne les deux canevas sur la fiche en cours (state.draw / state.signature).
-function syncCanvases(){setCanvasContent($('draw'),state.draw);setCanvasContent($('signature'),state.signature)}
+function syncCanvases(){setCanvasContent($('draw'),state.draw);setCanvasContent($('signature'),state.signature);setCanvasContent($('signature2'),state.signature2)}
 window.syncCanvases=syncCanvases;
 // Contenu à enregistrer : le canevas s'il contient un tracé ou une image chargée, sinon le
 // contenu mémorisé, sinon rien. Un canevas vierge n'est plus enregistré comme une image
@@ -1503,7 +1508,7 @@ function initCanvases(){
   const dEl=$('draw'),sEl=$('signature');
   /* Le contenu de référence est state.draw / state.signature (mis à jour après chaque trait) :
      on remplace toujours le canevas par ce contenu, vide compris, sans jamais superposer. */
-  setupCanvas(dEl);setupCanvas(sEl);setupDrawTools(dEl);
+  setupCanvas(dEl);setupCanvas(sEl);if($('signature2'))setupCanvas($('signature2'));setupDrawTools(dEl);
   syncCanvases();
 }
 $('clearDraw').onclick=()=>{
@@ -1514,7 +1519,7 @@ $('clearDraw').onclick=()=>{
   $('drawEraser')?.classList.remove('sel');
   if(window.markDraftDirty)window.markDraftDirty();
 };
-$('clearSig').onclick=()=>{const c=$('signature'),x=c.getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.restore();state.signature=null;c._hasContent=false;if(window.markDraftDirty)window.markDraftDirty()};
+['','2'].forEach(n=>{if($('clearSig'+n))$('clearSig'+n).onclick=()=>{const c=$('signature'+n),x=c.getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.restore();state['signature'+n]=null;c._hasContent=false;if(window.markDraftDirty)window.markDraftDirty()}});
 $('printBtn').onclick=()=>{preparePrint();if(window.printFiche)window.printFiche();else window.print()}; // fiche mise en page : js/fiche-print.js
 
 function compress(file){
@@ -1533,7 +1538,7 @@ function collectRecord(){
     date:val('date'),heureDebut:val('start'),heureFin:val('end'),heurePassage:val('passage'),photoAnnexeObs:val('photoAnnexeObs'),organisme:val('org'),preleveurs:state.preleveurs,
     xTheorique:(stationXY22(s)?.[0]??s?.x)??'',yTheorique:(stationXY22(s)?.[1]??s?.y)??'',xTerrain:val('xT'),yTerrain:val('yT'),ecartM:$('distance').textContent,
     conditions:collectConditions(),insitu:collectInsitu(),sample:collectSample(),specific:collectSpecific(),
-    photos:(state.photos||[]).map(p=>typeof p==='string'?{data:p,group:'Amont'}:p),projection:val('projection'),schemaLegend:{ecoulement:!!$('legendeEcoulement')?.checked,prelevement:!!$('legendePrelevement')?.checked,berges:!!$('legendeBerges')?.checked,acces:!!$('legendeAcces')?.checked,autre:val('legendeAutre')},dessin:canvasData('draw'),signature:canvasData('signature'),signName:val('signName'),
+    photos:(state.photos||[]).map(p=>typeof p==='string'?{data:p,group:'Amont'}:p),projection:val('projection'),schemaLegend:{ecoulement:!!$('legendeEcoulement')?.checked,prelevement:!!$('legendePrelevement')?.checked,berges:!!$('legendeBerges')?.checked,acces:!!$('legendeAcces')?.checked,autre:val('legendeAutre')},dessin:canvasData('draw'),signature:canvasData('signature'),signName:val('signName'),signature2:$('signature2')?canvasData('signature2'):'',signName2:val('signName2'),
     prelevementRealise:radioValue('prelevementRealise')||'Oui',
     qc:radioValue('qc'),qcType:val('qcType'),obs:val('obs'),comment:val('comment'),insituBoitier:val('insituBoitier'),formValues:snapshotForm(),savedAt:new Date().toISOString(),
     appBuild:window.APP_BUILD||''
@@ -1559,11 +1564,11 @@ function collectRecord(){
 function clearForm(){
   if(!confirm('Effacer le formulaire en cours ?'))return;
   if(typeof window.clearFormNoConfirm==='function'){window.clearFormNoConfirm();renderPhotos();return}
-  state={network:null,activity:null,bioOperation:null,session:null,station:null,editing:null,preleveurs:[],photos:[],draw:null,signature:null};
+  state={network:null,activity:null,bioOperation:null,session:null,station:null,editing:null,preleveurs:[],photos:[],draw:null,signature:null,signature2:null};
   document.querySelectorAll('input,textarea').forEach(e=>{if(e.type!=='file'&&e.type!=='radio'&&e.type!=='checkbox')e.value=''});
   document.querySelectorAll('select').forEach(e=>e.value='');document.querySelectorAll('input[type=radio],input[type=checkbox]').forEach(e=>e.checked=false);
   document.querySelectorAll('#networks .chip').forEach(c=>c.classList.remove('sel'));fill('station',[]);
-  $('activityWrap').classList.add('hide');$('sessionWrap').classList.add('hide');hideForm();renderPre();renderPhotos();if(window.drawPhotoGroups)drawPhotoGroups();if(window.clearDraft)window.clearDraft();$('save').textContent='💾 Enregistrer la fiche';
+  $('activityWrap').classList.add('hide');$('sessionWrap').classList.add('hide');hideForm();renderPre();renderPhotos();if(window.drawPhotoGroups)drawPhotoGroups();if(window.clearDraft)window.clearDraft();$('save').textContent='Enregistrer la fiche';
   syncCanvases(); // efface schéma et signature de la fiche précédente
 }
 $('clearForm').onclick=clearForm;
@@ -1575,7 +1580,7 @@ function loadRecord(id){
   (function loadRecordCore(id){
   const f=records.find(x=>x.id===id);if(!f)return;
   clearFicheFields(); // rien de la fiche précédemment affichée ne doit rester (champs absents de f)
-  state.editing=id;state.network=f.network;state.activity=f.activity;state.bioOperation=f.bioOperation||'';state.session=f.session;state.station=f.station;state.preleveurs=[...(f.preleveurs||[])];state.photos=(f.photos||[]).map(p=>p&&typeof p==='object'?{...p}:p);state.draw=f.dessin||null;state.signature=f.signature||null;
+  state.editing=id;state.network=f.network;state.activity=f.activity;state.bioOperation=f.bioOperation||'';state.session=f.session;state.station=f.station;state.preleveurs=[...(f.preleveurs||[])];state.photos=(f.photos||[]).map(p=>p&&typeof p==='object'?{...p}:p);state.draw=f.dessin||null;state.signature=f.signature||null;state.signature2=f.signature2||null;
   selectNetwork(f.network);
   state.activity=f.activity;state.preleveurs=[...(f.preleveurs||[])];state.bioOperation=f.bioOperation||'';
   // Legacy activity names
@@ -1668,7 +1673,7 @@ function loadRecord(id){
   // Signataire : la liste est reconstruite d'après l'organisme ; un signataire hors liste
   // (HYDRECO, DGTM, opérateur supprimé…) était effacé, puis perdu à l'enregistrement.
   {const sn=$('signName');if(sn&&f.signName){if(![...sn.options].some(o=>o.value===f.signName))sn.add(new Option(f.signName,f.signName));sn.value=f.signName}}
-  renderPhotos();if(window.drawPhotoGroups)drawPhotoGroups();updateDistance();$('save').textContent='💾 Mettre à jour la fiche';window.scrollTo(0,0);
+  renderPhotos();if(window.drawPhotoGroups)drawPhotoGroups();updateDistance();$('save').textContent='Mettre à jour la fiche';window.scrollTo(0,0);
   if(f._archived)toast('⚠️ Fiche allégée : '+(f._archivedPhotoCount||0)+' photo(s) retirée(s) du stockage local (déjà sauvegardés ailleurs). Réimportez le fichier original pour les revoir/modifier.');
   })(id);
   /* Restaure les champs qualité / traçabilité étendus (ancien correctif) */
@@ -1944,6 +1949,10 @@ const FICHE_CARDS=['autoCard','missionCard','siteCard','insituCard','sampleCard'
 function showTab(v){
   const view=$(v);if(!view)return;
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===v));
+  // Téléphone : les onglets forment une bande qui défile ; on y garde l'onglet ouvert visible.
+  const activeTab=document.querySelector('.tabs .tab.active'),strip=activeTab?.parentElement;
+  // (après le rendu de l'onglet : un défilement lancé pendant ce rendu était annulé)
+  if(strip)setTimeout(()=>{if(strip.scrollWidth>strip.clientWidth)strip.scrollTo({left:activeTab.offsetLeft-12,behavior:'smooth'})},0);
   document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));view.classList.add('active');
   // Les cartes de la fiche sont hors de #new (enfants directs de <body>) : sans cela, une fiche
   // en cours de saisie restait affichée sous les autres onglets (Données, Qualité...).
@@ -1957,6 +1966,7 @@ function showTab(v){
   if(v==='quality'&&typeof renderQuality==='function')run(renderQuality);
   if(v==='data'&&typeof renderAdmin==='function')run(renderAdmin);
   if(v==='stations'&&typeof window.mapStations==='function')run(window.mapStations);
+  if(v==='reglages'&&typeof window.renderReglages==='function')run(window.renderReglages);
 }
 window.showTab=showTab;
 document.querySelectorAll('.tab[data-tab]').forEach(b=>{b.onclick=()=>showTab(b.dataset.tab)});

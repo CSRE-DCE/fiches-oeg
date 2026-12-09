@@ -13,6 +13,13 @@ const ROOT=path.join(__dirname,'..');
 const TYPES={'.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.html':'text/html','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const OVERRIDES={}; // contenu servi à la place d'un fichier (simulation d'une nouvelle version publiée)
 const srv=http.createServer((q,s)=>{const u=decodeURIComponent(q.url.split('?')[0]);if(OVERRIDES[u]!=null){s.writeHead(200,{'Content-Type':TYPES[path.extname(u)]||'application/octet-stream'});return s.end(OVERRIDES[u])}let p=path.join(ROOT,u);if(p.endsWith('/'))p+='index.html';fs.readFile(p,(e,d)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'Content-Type':TYPES[path.extname(p)]||'application/octet-stream'});s.end(d)})}).listen(8765);
+// Amène un élément (schéma, graphe) juste sous l'en-tête fixe (onglets, bandeau station) et renvoie sa boîte :
+// sans cela, son haut peut rester sous l'en-tête et la souris atteint l'onglet au lieu du dessin.
+const sousEntete=async(p,sel)=>{
+  await p.evaluate(sel=>document.querySelector(sel).scrollIntoView({block:'start'}),sel);await p.waitForTimeout(450);
+  await p.evaluate(sel=>{const el=document.querySelector(sel),r=el.getBoundingClientRect(),x=r.left+Math.min(40,r.width/2);let y=Math.max(0,r.top);
+    while(y<r.bottom&&document.elementFromPoint(x,y)!==el)y+=4;scrollBy(0,-(y-r.top+16))},sel);await p.waitForTimeout(450);
+  return p.locator(sel).boundingBox()};
 const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)process.exitCode=1};
 const rec=(id,upd,extra={})=>({id,network:'RCO',station:'ST'+id,date:'2026-10-01',savedAt:upd,lifecycle:{status:'À contrôler',version:1,createdAt:upd,updatedAt:upd},auditRefs:[],photos:[],...extra});
 (async()=>{
@@ -207,8 +214,7 @@ const rec=(id,upd,extra={})=>({id,network:'RCO',station:'ST'+id,date:'2026-10-01
     await p.waitForTimeout(500);
     ok(await pix('draw')==='vide/vide'&&await pix('signature')==='vide/vide','nouvelle fiche : schéma et signature vierges');
     // Un vrai tracé à la souris est bien conservé
-    await p.locator('#draw').scrollIntoViewIfNeeded();
-    const box=await p.locator('#draw').boundingBox();
+    const box=await sousEntete(p,'#draw');
     await p.mouse.move(box.x+40,box.y+40);await p.mouse.down();await p.mouse.move(box.x+200,box.y+150,{steps:8});await p.mouse.up();
     ok(await p.evaluate(()=>canvasData('draw').length>500&&!!state.draw),'tracé à la souris : enregistré dans la fiche');
     // Modifier A sans toucher au schéma : A garde son schéma
@@ -282,6 +288,8 @@ const rec=(id,upd,extra={})=>({id,network:'RCO',station:'ST'+id,date:'2026-10-01
       for(const id of ['session','activity'])await p.evaluate(id=>{const s=$(id);s.value=[...s.options].find(o=>o.value).value;s.dispatchEvent(new Event('change',{bubbles:true}))},id);
       await p.evaluate(i=>{const s=$('station');s.value=[...s.options].filter(o=>o.value)[i].value;s.dispatchEvent(new Event('change',{bubbles:true}))},i)};
     const fillA=async()=>{await p.fill('#date','2026-10-08');for(const n of [1,2,3])await p.fill('#iv_turb_'+n,'4');
+      // « Type de contrôle qualité » n'apparaît qu'une fois « Contrôle qualité : Oui » coché (guidage de la saisie)
+      await p.evaluate(()=>{const r=document.querySelector('input[name="qc"][value="Oui"]');r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))});await p.waitForTimeout(150);
       await p.fill('#obs','OBS A');await p.fill('#comment','COMMENT A');await p.fill('#qcType','QC A');await p.fill('#siteObs','SITE A');
       await p.evaluate(()=>{$('meteo').selectedIndex=1;$('signName').selectedIndex=1;document.querySelector('input[name="qc"][value="Oui"]').checked=true;document.querySelector('input[name="representative"][value="Oui"]').checked=true})};
     const leftovers=()=>p.evaluate(()=>({obs:$('obs').value,comment:$('comment').value,qcType:$('qcType').value,siteObs:$('siteObs').value,signName:$('signName').value,meteo:$('meteo').value,qc:radioValue('qc'),rep:radioValue('representative')}));
@@ -826,7 +834,7 @@ const rec=(id,upd,extra={})=>({id,network:'RCO',station:'ST'+id,date:'2026-10-01
     const px=await p.evaluate(()=>{const c=document.querySelector('.suiviParamCard[data-param="temp"] canvas'),g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height).data;const want={surf:[0xeb,0x68,0x34],inter:[0x1b,0xaf,0x7a],fond:[0x2a,0x78,0xd6]},found={};
       for(let i=0;i<d.length;i+=4)for(const [k,[r,gg,b]] of Object.entries(want))if(Math.abs(d[i]-r)<12&&Math.abs(d[i+1]-gg)<12&&Math.abs(d[i+2]-b)<12)found[k]=(found[k]||0)+1;return found});
     ok(px.surf>20&&px.inter>20&&px.fond>20,'suivi EL : surface, intermédiaire et fond tracés sur le même graphe, chacun dans sa couleur '+JSON.stringify(px));
-    const box=await (await p.$('.suiviParamCard[data-param="temp"] canvas')).boundingBox();
+    const box=await sousEntete(p,'.suiviParamCard[data-param="temp"] canvas');
     await p.mouse.move(box.x+box.width/2-4,box.y+60);await p.waitForTimeout(100);
     const tip=await p.textContent('.suiviParamCard[data-param="temp"] .suiviTip');
     ok(/Surface : 28\.60/.test(tip)&&/Intermédiaire : —/.test(tip)&&/Fond : 26\.90/.test(tip),'suivi EL : info-bulle avec les trois profondeurs de la session pointée');
@@ -1000,7 +1008,7 @@ const rec=(id,upd,extra={})=>({id,network:'RCO',station:'ST'+id,date:'2026-10-01
     await p.click('#networks .chip[data-n="RCO"]');
     for(const id of ['session','activity','station'])await p.evaluate(id=>{const s=$(id);s.value=[...s.options].find(o=>o.value).value;s.dispatchEvent(new Event('change',{bubbles:true}))},id);
     await p.waitForTimeout(3200); // brouillon déclenché par le choix de la station déjà écrit : seul le dessin reste à sauvegarder
-    const cv=await p.$('#draw');await cv.scrollIntoViewIfNeeded();const b=await cv.boundingBox();
+    const b=await sousEntete(p,'#draw');
     await p.mouse.move(b.x+40,b.y+40);await p.mouse.down();await p.mouse.move(b.x+160,b.y+90,{steps:6});await p.mouse.up();await p.waitForTimeout(3200);
     const dr=await p.evaluate(()=>OEGStore.get('oeg_draft_v1'));
     ok((dr?.record?.dessin||'').length>500,'schéma dessiné : brouillon enregistré (auparavant perdu si l’appli s’arrêtait)');

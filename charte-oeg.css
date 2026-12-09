@@ -1,0 +1,583 @@
+/* Charte graphique OEG (« Blanc givré », kit du 08/12/2026), adaptée à l'usage sur tablette, en extérieur :
+   fond clair uni (pas de photo floutée animée), grandes cases tactiles. Chargée APRÈS styles.css, ÉCRAN SEULEMENT :
+   la fiche imprimée et le CRT ne changent pas (leur refonte viendra plus tard). */
+@media screen{:root{
+  /* Illustrations des parties, au trait (icônes du kit charte OEG), utilisées en masque */
+  --illus-reseau:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-6.5-5.8-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 15.2 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.8' r='2.4'/%3E%3C/g%3E%3C/svg%3E");
+  --illus-info:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v6M12 7.5v.01' stroke-width='2.4'/%3E%3C/g%3E%3C/svg%3E");
+  --illus-station:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20.5V9l8-5.5L20 9v11.5M3 20.5h18'/%3E%3Cpath d='M9.5 20.5v-5.5h5v5.5M8 11h.01M12 11h.01M16 11h.01'/%3E%3C/g%3E%3C/svg%3E");
+  --illus-mission:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5.5' width='16' height='15' rx='3'/%3E%3Cpath d='M4 10.5h16M8.5 3.5v4M15.5 3.5v4'/%3E%3C/g%3E%3C/svg%3E");
+  --illus-photo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5h3l1.5-2.5h7L17 8.5h3v11H4z'/%3E%3Ccircle cx='12' cy='13.5' r='3.3'/%3E%3C/g%3E%3C/svg%3E");
+  --illus-flacon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 3.5h5M10.5 3.5v5L6 18a2 2 0 0 0 1.8 2.5h8.4A2 2 0 0 0 18 18l-4.5-9.5v-5'/%3E%3Cpath d='M7.5 15h9'/%3E%3C/g%3E%3C/svg%3E");
+  --illus-liste:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01'/%3E%3C/g%3E%3C/svg%3E");
+  --illus-site:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0'/%3E%3Cpath d='M3 12.5c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0'/%3E%3Cpath d='M12 8.5c0-2.5 1.5-4.5 4-5'/%3E%3C/g%3E%3C/svg%3E");
+  --illus-mesure:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5H6.5v17h5M12 3.5l5 5v2M12 3.5v5h5M9 12.5h2.5M9 16h1.5'/%3E%3Ccircle cx='16' cy='16' r='3.5'/%3E%3Cpath d='m18.5 18.5 2 2'/%3E%3C/g%3E%3C/svg%3E");
+  --illus-controle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5 4.5 6.5v5c0 4.6 3.2 8 7.5 9 4.3-1 7.5-4.4 7.5-9v-5zM9 11.5l2.5 2.5L16 9.5'/%3E%3C/g%3E%3C/svg%3E");
+  --illus-signature:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5zM13.5 7l3 3'/%3E%3Cpath d='M13 20.5c1.5-1.5 3-1.5 4 0s2.5 1.5 3.5 0'/%3E%3C/g%3E%3C/svg%3E");
+  --illus-document:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.5 3.5h-7v17h11V7.5zM13.5 3.5v4h4M9 12h6M9 15.5h6'/%3E%3C/g%3E%3C/svg%3E");
+}}
+
+@media screen{:root{--pic-enregistrer:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h11l3 3v13H5z'/%3E%3Cpath d='M8 4v5h7V4M8 20v-6h8v6'/%3E%3C/g%3E%3C/svg%3E");--pic-coche:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5 10 17.5 19.5 7'/%3E%3C/g%3E%3C/svg%3E");--pic-alerte:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4 2.8 19.5h18.4z'/%3E%3Cpath d='M12 10v4.5M12 17v.1'/%3E%3C/g%3E%3C/svg%3E");--pic-croix:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11'/%3E%3C/g%3E%3C/svg%3E");}}
+/* Police de l'interface. Brandon Text (charte OEG) remplacera Barlow quand le service communication aura confirmé
+   que sa licence autorise la diffusion dans ce dépôt public : il suffira d'ajouter son @font-face et de la mettre en
+   tête de --police. */
+@media screen{
+:root{
+  /* Les six couleurs de la charte (Pantone 654 C, 326 C, 290 C, 563 C, 2995 C, 583 C) */
+  --oeg-bleu:#003D7A;--oeg-turquoise:#00AC9F;--oeg-ciel:#AFDDF0;--oeg-vert-eau:#60BDB2;--oeg-cyan:#00B0EA;--oeg-lime:#A1BF1A;
+  --degrade:linear-gradient(135deg,#003D7A,#00AC9F);
+  /* Teintes (couleur de la charte mêlée de blanc) */
+  --fond-page:#E6ECF2;--fond-case:#EEF2F6;--survol:#D9E2EB;--filet:#C7D4E2;--fond-ciel:#EBF6FB;--fond-ok:#D6F2F0;--fond-info:#D7EEF8;
+  /* Hors charte, gardés pour la lisibilité (texte, alertes) */
+  --encre:#3C3C3B;--discret:#586570;--alerte:#9A5A00;--fond-alerte:#FCEFD9;--erreur:#B63629;--fond-erreur:#FCE8E6;
+  --contour-case:0 0 0 1px var(--oeg-turquoise);
+  --rayon-carte:24px;--rayon-case:10px;--rayon-bouton:14px;
+  --ombre-carte:0 1px 2px rgba(0,30,70,.05),0 12px 40px rgba(0,30,70,.08);
+  --police:Barlow,"Segoe UI",Roboto,Arial,sans-serif;
+  /* Variables existantes de l'appli, ramenées à la charte (écran seulement : l'impression garde les siennes) */
+  --ink:var(--encre);--paper:var(--fond-page);--line:var(--filet);--brand:var(--oeg-bleu);--brand2:var(--oeg-bleu);
+  --soft:var(--fond-ciel);--ok:var(--fond-ok);--red:var(--erreur);--muted:var(--discret);
+}
+html,body{background:var(--fond-page);color:var(--encre);font-family:var(--police)}
+
+/* --- Bandeau du haut : verre blanc, textes bleu marine, logo pour fond clair --- */
+.top{background:rgba(255,255,255,.9);color:var(--oeg-bleu);border-bottom:1px solid rgba(255,255,255,.8);
+  box-shadow:0 1px 0 rgba(255,255,255,.8),0 8px 24px rgba(0,30,70,.06);padding:8px 16px}
+@supports (backdrop-filter:blur(1px)){.top{background:rgba(255,255,255,.72);backdrop-filter:blur(20px) saturate(1.5)}}
+.top h1{font-size:18px;font-weight:700;color:var(--oeg-bleu)}
+.top small{font-size:12px;color:var(--discret);opacity:1}
+.logo{width:56px;height:56px;background:none;box-shadow:none;padding:0;border-radius:0}
+.backupPill{border:1px solid var(--filet);background:#fff;color:var(--oeg-bleu)}
+.backupPill[data-level="ok"]{background:var(--fond-ok);color:var(--oeg-bleu);border-color:transparent}
+.backupPill[data-level="warn"]{background:var(--fond-alerte);color:var(--alerte);border-color:transparent}
+
+/* --- Onglets : pilules, l'onglet ouvert en bleu marine --- */
+.tabs{top:72px;background:var(--fond-page);border-bottom:0;padding:8px 0;gap:4px}
+.tabs button{border:0;background:#fff;color:var(--oeg-bleu);border-radius:var(--rayon-bouton);padding:8px 6px;font-size:12px;line-height:1.2;font-weight:700;
+  box-shadow:0 1px 2px rgba(0,30,70,.06)}
+@media(hover:hover) and (pointer:fine){.tabs button:hover{background:var(--survol)}}
+.tabs button.active{background:var(--oeg-bleu);color:#fff;box-shadow:0 4px 12px rgba(0,61,122,.25)}
+
+/* --- Cartes blanches arrondies --- */
+.card{background:#fff;border:0;border-radius:var(--rayon-carte);padding:16px;margin-bottom:16px;box-shadow:var(--ombre-carte)}
+.listcard,.suiviParamCard,.suiviChartWrap,.stationMap,.labBlock,.filterTable,.receiverRow,.miDiffRow{border-color:var(--filet);border-radius:14px}
+
+/* --- Titres des parties : grands, bleu marine, illustration turquoise au trait à gauche --- */
+.card>h2{display:flex;align-items:center;gap:12px;font-size:20px;line-height:1.2;text-transform:none;letter-spacing:0;font-weight:700;
+  color:var(--oeg-bleu);border-bottom:0;padding-bottom:0;margin:0 0 16px}
+.card>h2::before{content:none;flex:none;width:32px;height:32px;background:var(--oeg-turquoise);
+  -webkit-mask:var(--illus,var(--illus-document)) center/contain no-repeat;mask:var(--illus,var(--illus-document)) center/contain no-repeat}
+#new>.card:has(#networks){--illus:var(--illus-reseau)}
+#autoCard{--illus:var(--illus-info)}#missionCard{--illus:var(--illus-mission)}#mediaCard{--illus:var(--illus-photo)}
+#sampleCard{--illus:var(--illus-flacon)}#specificCard{--illus:var(--illus-liste)}#siteCard{--illus:var(--illus-site)}
+#insituCard{--illus:var(--illus-mesure)}#obsCard{--illus:var(--illus-controle)}#signCard{--illus:var(--illus-signature)}
+/* Illustration seulement sur les dix parties de la fiche ; les autres cartes gardent leur titre seul. */
+:is(#new>.card:has(#networks),#autoCard,#missionCard,#mediaCard,#sampleCard,#specificCard,#siteCard,#insituCard,#obsCard,#signCard)>h2::before{content:""}
+h3{font-size:15px;color:var(--oeg-bleu);font-weight:700}
+.elSectionTitle,.bioModuleTitle{color:var(--oeg-bleu);border-left-color:var(--oeg-turquoise)}
+
+/* --- Cases : sans bord au repos, gris bleuté très clair ; contour turquoise posé d'un coup quand on écrit --- */
+label{font-size:13px;font-weight:700;color:var(--oeg-bleu)}
+.hint,.note,.paramUnit,.meta{color:var(--discret)}
+input,select,textarea{border:1px solid transparent;border-radius:var(--rayon-case);background:var(--fond-case);color:var(--encre);
+  min-height:44px;font-size:16px;transition:none}
+textarea{min-height:80px}
+input[type=checkbox],input[type=radio]{min-height:0}
+@media(hover:hover) and (pointer:fine){input:hover,select:hover,textarea:hover{background:var(--survol)}}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--oeg-turquoise);box-shadow:var(--contour-case);background:#fff}
+input.readonly{background:var(--fond-ok);border-color:transparent;color:var(--oeg-bleu);font-weight:700}
+/* Case remplie : simple teinte turquoise claire, libellé bleu marine (plus de vert) */
+.field.filled>label,.field.filled label{color:var(--oeg-bleu)}
+.field.filled>input,.field.filled>select,.field.filled>textarea,.field.filled input,.field.filled select,.field.filled textarea{
+  border-color:transparent;background:var(--fond-ok)}
+.field.filled input:focus,.field.filled select:focus,.field.filled textarea:focus{border-color:var(--oeg-turquoise);box-shadow:var(--contour-case);background:#fff}
+.table input,.labInput{background:transparent;min-height:0}
+.field:focus-within>label{color:var(--oeg-bleu)}
+/* Case refusée ou à revoir : contour rouge / orange (couleurs d'état, hors charte) */
+input.fieldMissing,select.fieldMissing,div.fieldMissing{outline:none!important;border-color:var(--erreur)!important;box-shadow:0 0 0 1px var(--erreur)!important;background:var(--fond-erreur)}
+input.valueBad{border-color:var(--erreur)!important;background:var(--fond-erreur)!important}
+input.valueWarn{border-color:var(--alerte)!important;background:var(--fond-alerte)!important}
+
+/* --- Choix (pastilles, cases à cocher, boutons radio) --- */
+.chip{border:0;background:var(--fond-case);color:var(--oeg-bleu);border-radius:99px;padding:10px 16px;font-size:13px;font-weight:700;min-height:40px}
+@media(hover:hover) and (pointer:fine){.chip:hover{background:var(--survol)}}
+.chip.sel{background:var(--oeg-bleu);color:#fff}
+.check,.radio{border:0;background:var(--fond-case);border-radius:var(--rayon-case);color:var(--encre);font-size:13px;min-height:44px}
+.check:has(input:checked),.radio:has(input:checked){background:var(--fond-ok);box-shadow:inset 0 0 0 1px var(--oeg-turquoise);color:var(--oeg-bleu)}
+.check input,.radio input{accent-color:var(--oeg-bleu)}
+
+/* --- Boutons : principal en dégradé de la charte, secondaires blancs, cyan seulement au survol --- */
+.btn{border-radius:var(--rayon-bouton);padding:12px 16px;font-size:14px;font-weight:700;min-height:44px}
+.primary{background:var(--oeg-bleu);background-image:var(--degrade);color:#fff;box-shadow:0 6px 16px rgba(0,61,122,.22)}
+@media(hover:hover) and (pointer:fine){.primary:hover{background:var(--oeg-bleu)}}
+.ghost{background:#fff;border:1px solid var(--filet);color:var(--oeg-bleu)}
+@media(hover:hover) and (pointer:fine){.ghost:hover{border-color:var(--oeg-cyan)}}
+.danger{background:var(--fond-erreur);color:var(--erreur);border:0}
+.small{padding:8px 12px;font-size:12px;min-height:36px}
+.btnbar{background:rgba(255,255,255,.92);border-top:1px solid rgba(255,255,255,.8);box-shadow:0 -8px 24px rgba(0,30,70,.08);gap:8px}
+@supports (backdrop-filter:blur(1px)){.btnbar{background:rgba(255,255,255,.75);backdrop-filter:blur(20px) saturate(1.5)}}
+#drawEraser.sel{background:var(--oeg-bleu);border-color:var(--oeg-bleu)}
+.swatch.sel{box-shadow:0 0 0 2.5px var(--oeg-bleu)}
+
+/* --- Bandeaux d'information, badges, états --- */
+.banner{border-radius:14px;font-weight:700}
+.info{background:var(--fond-info);color:var(--oeg-bleu);border:0}
+.badge{background:var(--fond-case);color:var(--oeg-bleu);font-weight:700}
+.valueStatus.ok{background:var(--fond-ok);color:var(--oeg-bleu)}
+.valueStatus.alert{background:var(--fond-erreur);color:var(--erreur)}
+.metric,.listname,.suiviStationTitle,.suiviParamName,.suiviParamValue{color:var(--oeg-bleu)}
+.gpsbox{background:var(--fond-ciel);border:0;border-radius:14px}
+.empty{color:var(--discret)}
+
+/* --- Tableaux --- */
+.table th,.table td{border-color:var(--filet)}
+.table th,.filterBanner,.labTitle,.suiviParamHead,.suiviTrendTable th{background:var(--fond-ciel);color:var(--oeg-bleu)}
+.labTitle,.labInput{color:var(--oeg-bleu)}
+.elTable th{background:var(--fond-ciel);color:var(--oeg-bleu)}
+.elDepth{background:var(--fond-case)}
+
+/* --- Bandeaux colorés existants ramenés au dégradé de la charte --- */
+.elHead{background:var(--oeg-bleu);background-image:var(--degrade);border-radius:14px}
+.suiviStationHead{background:var(--fond-ciel);border:0;border-radius:14px}
+.suiviStationBadge{background:var(--oeg-bleu)}
+.miBadgeNew{background:var(--fond-ok);color:var(--oeg-bleu)}
+.miBadgeChanged{background:var(--fond-alerte);color:var(--alerte)}
+
+@media(max-width:520px){.topin{flex-wrap:nowrap;gap:8px}.top small{display:none}.logo{width:40px;height:40px}.top h1{font-size:14px;line-height:1.2}
+  .tabs{top:56px}.backupPill{flex:none;max-width:42%;padding:4px 8px;font-size:var(--t-meta)}.card{padding:12px;border-radius:18px}.card>h2{font-size:17px}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.top,.btnbar{backdrop-filter:none;background:#fff}}
+
+/* ==========================================================================================================
+   Harmonisation (audit du 08/12/2026) : une seule échelle de texte, des tuiles et des états cohérents,
+   des retours au toucher immédiats et des repères de focus visibles.
+   Échelle : 12 (méta, plancher) · 13 (aides, tableaux) · 14 (texte courant) · 16 (cases) · 20 (titres) · 24 (chiffres)
+   ========================================================================================================== */
+:root{--t-meta:12px;--t-aide:13px;--t-texte:14px;--t-case:16px;--t-titre:20px;--t-chiffre:24px}
+body{font-size:var(--t-texte);line-height:1.45;-webkit-text-size-adjust:100%}
+::selection{background:var(--fond-ok);color:var(--oeg-bleu)}
+input,textarea{caret-color:var(--oeg-turquoise)}
+
+/* Texte : plus rien sous 12 px à l'écran */
+.hint,.note,.paramUnit,.meta,.suiviStationMeta,.suiviLegend,.suiviDepthLegend,.turbMeas,.turbAvg,.miDiffDetail{font-size:var(--t-aide);line-height:1.45}
+.sandreCode,.suiviParamUnit,.backupPill .bpSub,.suiviTip{font-size:var(--t-meta)}
+.badge,.valueStatus,.auditBadge,.metrologyStatus,.suiviStationBadge,.miBadgeNew,.miBadgeChanged{font-size:var(--t-meta);font-weight:700;padding:4px 10px;border-radius:99px}
+.banner{font-size:var(--t-texte);font-weight:400;line-height:1.5;padding:12px 16px}
+.banner b,.banner strong{font-weight:700}
+.empty{font-size:var(--t-texte);padding:32px 16px}
+
+/* Onglets : libellés sur une ligne, rangées qui s'enroulent proprement */
+/* Tablette et ordinateur : grille régulière (4 colonnes, 8 sur grand écran) ; téléphone : bande qui défile au doigt. */
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tabs button{min-height:44px;padding:8px 12px;font-size:var(--t-aide);line-height:1.2;text-wrap:balance}
+@media(min-width:1000px){.tabs{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:599px){
+  .tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;
+    margin:0 -12px;padding:8px 12px;scroll-padding-inline:12px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button,.tabs .tab{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}
+}
+
+/* Tuiles de chiffres (Synthèse, Qualité, Suivi) : un seul modèle */
+.dashKpi,.qualityStat,.suiviStat,.suiviMiniStat{border:0;border-radius:14px;background:var(--fond-ciel);padding:12px}
+.dashKpi .k,.qualityStat .k,.suiviStat .k,.suiviMiniStat .k{font-size:var(--t-meta);font-weight:700;text-transform:none;letter-spacing:0;color:var(--discret)}
+.dashKpi .v,.qualityStat .v,.suiviStat .v{font-size:var(--t-chiffre);font-weight:700;line-height:1.1;margin-top:4px;color:var(--oeg-bleu)}
+.suiviMiniStat .v{font-size:var(--t-texte);font-weight:700}
+.metric,.suiviParamValue,.dashKpi .v,.qualityStat .v,.suiviStat .v,.suiviMiniStat .v,.table td,.suiviTable td,.suiviTrendTable td{font-variant-numeric:tabular-nums}
+.dashProgress{height:6px;background:#fff}
+.dashProgress span{background:var(--degrade)}
+
+/* États : ok = turquoise pâle, à surveiller = orangé, hors délai = rouge pâle (mêmes teintes partout) */
+.qualityCheck{border:0;border-radius:var(--rayon-case);padding:12px;font-size:var(--t-texte);color:var(--encre)}
+.qualityCheck.ok,.auditOK,.metrologyOK{background:var(--fond-ok);color:var(--oeg-bleu)}
+.qualityCheck.warn,.metrologyWarn{background:var(--fond-alerte);color:var(--alerte)}
+.qualityCheck.bad,.auditBad,.metrologyBad{background:var(--fond-erreur);color:var(--erreur)}
+.qualityCheck b{color:inherit}
+.campOk{color:var(--oeg-bleu)}.campNr{color:var(--erreur)}.campTodo{color:var(--alerte)}
+.camp_aFaire td{background:color-mix(in srgb,var(--fond-alerte) 45%,#fff)}
+
+/* Tableaux : en-têtes lisibles, lignes aérées */
+.table,.suiviTable,.suiviTrendTable{font-size:var(--t-aide)}
+.table th,.suiviTable th,.suiviTrendTable th{font-size:var(--t-meta);font-weight:700;padding:8px}
+.table td,.suiviTable td,.suiviTrendTable td{padding:8px}
+.table th,.table td,.suiviTable th,.suiviTable td,.suiviTrendTable th,.suiviTrendTable td{border-color:var(--filet)}
+.tableWrap{border-radius:14px;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* Rythme : plus d'air au-dessus d'un sous-titre qu'en dessous, champs espacés de 12 px */
+.field{margin-bottom:12px}
+h3{margin:24px 0 8px}
+.card>h2+h3{margin-top:0}
+.grid2,.grid3{gap:12px}
+.actions,.photoSourceBtns{gap:8px}
+
+/* Toucher : retour dès l'appui, repère de focus au clavier */
+.btn,.chip,.tabs button,.check,.radio,.backupPill{-webkit-tap-highlight-color:transparent;transition:transform 100ms ease-out,background-color 120ms ease-out}
+.btn:active,.chip:active,.tabs button:active,.backupPill:active{transform:scale(.97)}
+.check:active,.radio:active{transform:scale(.99)}
+:is(button,.btn,.chip,a,summary,[tabindex]):focus-visible{outline:2px solid var(--oeg-turquoise);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.btn,.chip,.tabs button,.check,.radio,.backupPill{transition:none}.btn:active,.chip:active,.tabs button:active,.check:active,.radio:active,.backupPill:active{transform:none}}
+
+@media(max-width:520px){.dashKpi .v,.qualityStat .v,.suiviStat .v{font-size:var(--t-titre)}}
+
+/* ==========================================================================================================
+   Icônes au trait (js/icones.js) à la place des emojis : même trait, même taille, couleur du texte.
+   ========================================================================================================== */
+.ic{display:inline-block;width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;overflow:visible}
+.btn,label.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn .ic{width:18px;height:18px}
+.card>h2 .ic,.bioModuleTitle .ic,.sedimentTitle .ic{width:24px;height:24px;color:var(--oeg-turquoise)}
+.sedimentTitle .ic{color:#fff}
+.banner .ic,.meta .ic{color:currentColor;margin-right:4px}
+.transportChip .ic,.check .ic{width:18px;height:18px;margin-right:4px;color:var(--oeg-bleu)}
+.campOk .ic,.campNr .ic,.campTodo .ic{width:14px;height:14px;margin-right:4px}
+/* Pictogramme posé par la feuille de style quand le texte est réécrit par le script (bouton Enregistrer,
+   indicateur de sauvegarde, résultats de contrôle). */
+:is(#save,.backupPill .bpMain,.qualityCheck)::before{content:"";display:inline-block;width:18px;height:18px;flex:none;
+  margin-right:8px;vertical-align:-3px;background:currentColor;-webkit-mask:var(--pic) center/contain no-repeat;mask:var(--pic) center/contain no-repeat}
+#save{--pic:var(--pic-enregistrer)}
+.backupPill .bpMain::before,.qualityCheck::before{width:14px;height:14px;margin-right:6px;vertical-align:-2px}
+.backupPill[data-level="ok"],.qualityCheck.ok{--pic:var(--pic-coche)}
+.backupPill[data-level="warn"],.qualityCheck.warn{--pic:var(--pic-alerte)}
+.qualityCheck.bad{--pic:var(--pic-croix)}
+.backupPill:not([data-level]) .bpMain::before{content:none}
+/* Libellés-boutons (prise de photo) : le style des libellés de champ ne doit pas les recolorer */
+.field label.btn.primary,label.btn.primary{color:#fff;font-size:14px}
+.field label.btn.ghost,label.btn.ghost{color:var(--oeg-bleu);font-size:14px}
+@media(min-width:521px){.backupPill{max-width:260px;text-align:right}}
+@media(max-width:520px){.backupPill{max-width:44%;text-align:right}}
+
+/* Largeur unique pour toute la page : les chapitres 5 à 10 sont placés hors du conteneur .wrap (directement
+   dans <body>) et s'étalaient sur tout l'écran ; ils reprennent la largeur des autres. */
+:root{--largeur:880px}
+.topin,.wrap{max-width:var(--largeur)}
+body>.card{max-width:calc(var(--largeur) - 24px);margin:0 auto 16px}
+@media(max-width:904px){body>.card{margin-inline:12px}}
+
+/* ==========================================================================================================
+   Fiche : cases calculées, turbidité, dispositions (retours du 08/12/2026)
+   ========================================================================================================== */
+/* Cases calculées ou reprises du référentiel (lecture seule) : elles ne ressemblent plus à une case à remplir.
+   Valeur en texte bleu marine sur un filet pointillé, sans fond ni contour, et aucun contour turquoise au toucher. */
+.field input:read-only:not([type=checkbox]):not([type=radio]),input.readonly,input[readonly],
+.field.filled input[readonly],.field.filled input.readonly{
+  background:transparent!important;border:0!important;border-bottom:1px dashed var(--filet)!important;border-radius:0!important;
+  box-shadow:none!important;padding-inline:0!important;min-height:36px;color:var(--oeg-bleu);font-weight:700;cursor:default}
+.table input[readonly],.insituTable input[readonly],.elTable input[readonly]{padding-inline:4px!important;font-weight:400;color:var(--encre)}
+.field:has(input[readonly])>label::after{content:"automatique";margin-left:8px;padding:1px 8px;border-radius:99px;
+  background:var(--fond-case);color:var(--discret);font-size:var(--t-meta);font-weight:400;vertical-align:1px}
+input[readonly]:focus{outline:none}
+
+/* Turbidité : les trois mesures l'une sous l'autre, puis la moyenne calculée. */
+.turbReplicates,.insituTable .turbReplicates,.elTurbGrid{display:flex!important;flex-direction:column!important;gap:4px!important;max-width:160px}
+.turbReplicates input,.elTurbGrid input{width:100%;min-height:36px!important;font-size:var(--t-texte)!important;text-align:left;padding:6px 8px!important}
+.turbAvg,.elTurbAvg{margin-top:6px!important;padding-top:4px;border-top:1px dashed var(--filet);color:var(--oeg-bleu);font-size:var(--t-meta);font-weight:700}
+
+/* Champs côte à côte : la case est alignée en bas, même quand un libellé porte un code SANDRE sur 2 lignes. */
+/* (alignement par la grille et non en passant les champs en flex : un champ masqué par sa classe, comme
+   « Heure de passage » hors prélèvement non réalisé, doit le rester) */
+.grid2,.grid3{align-items:end;margin-bottom:12px}
+.grid2>.field,.grid3>.field{margin-bottom:0}
+
+/* Oui / Non et choix exclusifs : boutons compacts côte à côte au lieu de grandes tuiles sur toute la largeur. */
+.radioGrid{display:flex;flex-wrap:wrap;gap:8px}
+.radioGrid>.radio{flex:0 1 auto;min-width:104px;padding:8px 16px;margin:0}
+.radioGrid.filterModes{flex-direction:column}
+.radioGrid.filterModes>.radio{min-width:0}
+/* Cases à cocher (préleveurs, paramètres…) : pastilles qui s'enroulent, à la taille de leur texte. */
+.checkGrid{display:flex;flex-wrap:wrap;gap:8px}
+.checkGrid>.check{flex:0 1 auto;min-width:88px;padding:8px 16px;margin:0}
+
+/* Sous-groupes dans un chapitre (sédiments, organismes récepteurs, filtration) : un panneau bleu ciel sans bordure,
+   pas une carte dans la carte ; le brun hors charte des sédiments disparaît. */
+.sedimentPanel,.transportReceivers,.filterTable,.labBlock{border:0!important;border-radius:14px;background:var(--fond-ciel)!important;overflow:hidden}
+.sedimentTitle{background:transparent;color:var(--oeg-bleu);font-size:15px;font-weight:700;padding:12px 16px 4px;display:flex;align-items:center;gap:8px}
+.sedimentTitle .ic{color:var(--oeg-turquoise)}
+.sedimentRow{border-top:1px solid #fff}
+.sedimentLabel{background:transparent;color:var(--oeg-bleu);font-weight:700}
+.transportReceivers{grid-column:1/-1;padding:12px 16px}
+.receiverRow{border:0;border-top:1px solid #fff;background:transparent;border-radius:0;padding:8px 0;margin:0}
+.receiverRow:first-of-type{border-top:0}
+.filterBanner{background:transparent;border-bottom:1px solid #fff}
+.filterBanner>div,.filterCol{border-color:#fff}
+/* Carte dans une carte (traçabilité de l'échantillon…) : simple suite du chapitre, séparée par un filet. */
+.card .card{background:transparent;box-shadow:none;border-radius:0;padding:16px 0 0;margin:16px 0 0;border-top:1px solid var(--filet)}
+.card .card>h2,.card .card>h3:first-child{margin-top:0}
+/* Téléphone : les informations automatiques de la station restent sur deux colonnes (valeurs courtes). */
+@media(max-width:520px){#autoCard .grid2,#autoCard .grid3{grid-template-columns:1fr 1fr}}
+/* EL : niveaux de mesure calculés depuis la profondeur totale (lecture seule). */
+.elTable td.elDepth{background:transparent!important}
+.elTable td.elDepth input[readonly]{color:var(--oeg-bleu);font-weight:700}
+/* ==========================================================================================================
+   Mobile natif (09/12/2026) : ce qui distingue une appli installée d'un site ouvert dans un navigateur
+   ========================================================================================================== */
+/* Pas de voile gris au toucher (chaque commande a son propre retour à l'appui) ; pas de « tirer pour
+   actualiser » en remontant vite la fiche : la page se rechargerait en pleine saisie. Les marges de défilement
+   gardent le champ atteint (clavier, bouton « Reste N champs ») hors de l'en-tête et des onglets collants et
+   de la barre du bas, dont les hauteurs sont mesurées par js/fiche-guidage.js. */
+html{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;
+  scroll-padding-top:calc(var(--haut-chrome,90px) + 12px);scroll-padding-bottom:calc(var(--haut-barre,80px) + 12px)}
+/* Réponse immédiate au toucher (pas d'attente d'un double appui) ; un appui long sur une commande ne
+   sélectionne pas son libellé. Le texte des fiches et des listes reste sélectionnable. */
+button,a,label,select,summary,[role=button],.chip,.radio,.check{touch-action:manipulation}
+button,[role=button],.btn,.chip,.tabs button,label.radio,label.check,.backupPill{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* Écran tactile : cases en 16 px au moins, sinon iOS zoome sur la case touchée et ne dézoome pas */
+@media(pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{font-size:16px!important}}
+/* Encoche et coins arrondis (téléphone en paysage, appli installée) : le contenu s'en écarte */
+.top{padding-top:env(safe-area-inset-top,0px)}
+body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.btnbar{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+/* Téléphone : en-tête sur une ligne (« Fiches terrain », pastille de sauvegarde sur 2 lignes au plus) — il
+   occupait jusqu'à 90 px de hauteur, onglets en plus, sur chaque écran de la fiche */
+@media(max-width:520px){
+  .h1Suite{display:none}
+  .top h1{font-size:17px;white-space:nowrap}
+  .topin>div{flex:none}
+  .backupPill{max-width:none;flex:0 1 auto;min-width:0;margin-left:auto}
+  .backupPill .bpSub{display:none}
+  .backupPill .bpMain{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}
+/* Clavier ouvert sur un petit écran (la page rétrécit : interactive-widget=resizes-content) : la barre du bas
+   s'efface le temps de la saisie pour laisser voir la case */
+@media(pointer:coarse) and (max-height:560px){
+  body:has(:is(input:not([type=checkbox]):not([type=radio]):not([type=date]):not([type=time]):not([type=datetime-local]):not([type=file]),textarea):focus) .btnbar{display:none}
+}
+/* Onglets illustrés : grand pictogramme au-dessus du libellé (à gauche quand les onglets défilent, téléphone) ;
+   il prend la couleur du libellé */
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.tabs .tabIcone{flex:none;display:grid;place-items:center}
+.tabs .tabIcone .ic{width:34px;height:34px;stroke-width:1.75}
+@media(max-width:767px){.tabs button{flex-direction:row;gap:8px}.tabs .tabIcone .ic{width:24px;height:24px}}
+
+/* ===================== Animations (écran seulement) =====================
+   Retour immédiat à l'appui, entrées douces, survol à la souris. Courbe commune : sortie rapide, arrivée douce.
+   Tout est coupé si l'appareil demande moins d'animations. */
+@media screen{
+  :root{--ease-out:cubic-bezier(.2,.8,.2,1);--ease-ressort:cubic-bezier(.34,1.56,.64,1)}
+  /* Onde au point d'appui (js/animations.js) */
+  .btn,.chip,.tabs button,.choixRapides .choix,.backupPill{position:relative;overflow:hidden;isolation:isolate}
+  .onde{position:absolute;border-radius:50%;background:currentColor;opacity:.18;transform:scale(0);pointer-events:none;z-index:-1;
+    animation:onde .6s var(--ease-out) forwards}
+  @keyframes onde{to{transform:scale(1);opacity:0}}
+
+  /* Changement d'onglet : la vue glisse légèrement en arrivant */
+  .view.active{animation:vueEntre .32s var(--ease-out)}
+  @keyframes vueEntre{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  /* Cartes de la fiche : apparition échelonnée quand elles s'affichent */
+  #new>.card{animation:carteEntre .45s var(--ease-out) both}
+  #new>.card:nth-of-type(2){animation-delay:.04s}#new>.card:nth-of-type(3){animation-delay:.08s}
+  #new>.card:nth-of-type(4){animation-delay:.12s}#new>.card:nth-of-type(n+5){animation-delay:.16s}
+  @keyframes carteEntre{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
+  .card>h2::before{transition:transform .35s var(--ease-ressort)}
+
+  /* Onglets : l'icône de l'onglet actif rebondit, soulignement doux */
+  .tabs .tabIcone{transition:transform .35s var(--ease-ressort);transform-origin:50% 100%}
+  .tabs button.active .tabIcone{animation:goutteTombe .6s var(--ease-ressort)}
+  @keyframes goutteBalance{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-7deg) translateY(-2px)}75%{transform:rotate(7deg) translateY(-2px)}}
+  @keyframes reflet{from{transform:translateX(-120%) skewX(-20deg)}to{transform:translateX(220%) skewX(-20deg)}}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,174,234,.35)}50%{box-shadow:0 0 0 6px rgba(0,174,234,0)}}
+  @keyframes goutteTombe{0%{transform:translateY(-8px) scale(.85,1.1)}55%{transform:translateY(0) scale(1.12,.88)}100%{transform:none}}
+  @keyframes icRebond{0%{transform:scale(.7) rotate(-8deg)}60%{transform:scale(1.15)}100%{transform:none}}
+
+  /* Choix : la réponse retenue « se pose » */
+  .choixRapides .choix{transition:background-color .18s ease,box-shadow .18s ease,color .18s ease,transform .1s ease-out}
+  .choixRapides .choix.on{animation:choixPose .32s var(--ease-ressort)}
+  .choixRapides .choix .pic,.choixRapides .choix .pastille{transition:transform .25s var(--ease-ressort)}
+  .choixRapides .choix.on .pic,.choixRapides .choix.on .pastille{transform:scale(1.12)}
+  @keyframes choixPose{0%{transform:scale(.95)}100%{transform:none}}
+  .radio input,.check input{transition:transform .2s var(--ease-ressort)}
+  .radio input:checked,.check input:checked{animation:caseCochee .3s var(--ease-ressort)}
+  @keyframes caseCochee{0%{transform:scale(.6)}100%{transform:none}}
+
+  /* Messages et bandeaux : arrivée glissée */
+  .banner:not(.hide){animation:carteEntre .35s var(--ease-out)}
+  .toastOeg{animation:toastEntre .35s var(--ease-ressort);box-shadow:0 10px 30px rgba(8,71,126,.28)}
+  .toastOeg.sort{transition:opacity .25s ease,translate .25s ease;opacity:0;translate:0 12px}
+  @keyframes toastEntre{from{opacity:0;translate:0 18px;scale:.92}to{opacity:1;translate:0 0;scale:1}}
+
+  /* Champ manquant signalé : léger tremblement */
+  .fieldMissing{animation:secoue .4s ease-in-out}
+  @keyframes secoue{0%,100%{translate:0}20%{translate:-4px}40%{translate:4px}60%{translate:-2px}80%{translate:2px}}
+
+  /* Pictogrammes des paramètres in situ et des titres : petit saut au focus de la ligne */
+  .picParamBox,.picTitre{transition:transform .3s var(--ease-ressort)}
+  #insituCard tr:focus-within .picParamBox{transform:scale(1.12) rotate(-4deg)}
+  .field:focus-within .picTitre{transform:scale(1.1)}
+
+  /* Survol à la souris seulement (pas d'état collé au doigt) */
+  @media(hover:hover) and (pointer:fine){
+    .btn,.chip,.tabs button,.backupPill{transition:transform .18s var(--ease-out),box-shadow .18s var(--ease-out),background-color .15s ease}
+    .btn:hover,.chip:hover,.backupPill:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(8,71,126,.14)}
+    .tabs button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(8,71,126,.12)}
+    .tabs button:hover .tabIcone{animation:goutteBalance .9s ease-in-out infinite}
+    .card:hover>h2::before{transform:scale(1.12) rotate(-6deg)}
+    .choixRapides .choix:hover{transform:translateY(-1px)}
+    .choixRapides .choix:hover .pic{transform:scale(1.12)}
+    .photoGroup,.listcard,.suiviParamCard{transition:transform .2s var(--ease-out),box-shadow .2s var(--ease-out)}
+    .photoGroup:hover,.listcard:hover,.suiviParamCard:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(8,71,126,.12)}
+    #insituCard tr[data-famille]:hover>td{filter:brightness(.98)}
+    /* Reflet qui traverse les boutons principaux et l'onglet survolé */
+    .btn.primary::after,.tabs button::after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;pointer-events:none;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-120%) skewX(-20deg)}
+    .btn.primary:hover::after,.tabs button:hover::after{animation:reflet .7s var(--ease-out)}
+    .tabs button:not(.active):hover{background:#F1F8FC;color:var(--oeg-bleu)}
+    /* Icônes des boutons : petit élan au survol */
+    .btn .ic{transition:transform .3s var(--ease-ressort)}
+    .btn:hover .ic{transform:translateY(-1px) scale(1.15) rotate(-6deg)}
+    /* Pastille réseau (chips) et choix : contour qui s'illumine */
+    .chip:hover,.choixRapides .choix:not(.on):hover{box-shadow:inset 0 0 0 1.5px var(--oeg-turquoise),0 6px 14px rgba(8,71,126,.10)}
+    .choixRapides .choix:hover .pastille{transform:scale(1.2)}
+    /* Cases de saisie : fond qui s'éclaircit et liseré au survol */
+    input:not([readonly]):not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{transition:background-color .2s ease,box-shadow .2s ease}
+    input:not([readonly]):not([type=checkbox]):not([type=radio]):not([type=file]):not(:focus):hover,select:not(:focus):hover,textarea:not(:focus):hover{background-color:#fff;box-shadow:inset 0 0 0 1.5px #BFE3F1}
+    .field label{transition:color .2s ease,transform .25s var(--ease-out);transform-origin:left center}
+    .field:hover>label{color:var(--oeg-turquoise)}
+    /* Cartes de la fiche : ombre qui se creuse, titre qui glisse */
+    .card{transition:box-shadow .3s var(--ease-out)}
+    #new>.card:hover{box-shadow:0 14px 36px rgba(8,71,126,.12)}
+    .card>h2{transition:letter-spacing .3s var(--ease-out)}
+    .card:hover>h2::before{animation:pulseIcone 1.1s ease-in-out infinite}
+    @keyframes pulseIcone{0%,100%{transform:scale(1)}50%{transform:scale(1.15) rotate(-6deg)}}
+    /* Lignes de tableau et options : surlignage doux */
+    .table tbody tr,.elTable tbody tr{transition:background-color .2s ease}
+    .table tbody tr:hover>td{background-color:#F6FAFD}
+    #insituCard tr[data-famille]:hover .picParamBox{transform:scale(1.12) rotate(-5deg)}
+    /* Tuiles photo, cartes de liste : pictogramme qui s'anime */
+    .photoGroup:hover .picVue,.photoGroup:hover .vueTete svg{animation:goutteBalance 1s ease-in-out infinite}
+    .picTitre{transition:transform .3s var(--ease-ressort),background-color .2s ease}
+    .field:hover .picTitre{transform:scale(1.12) rotate(-6deg);background:#D9F0F6}
+    /* Pastille de sauvegarde : halo */
+    .backupPill:hover{animation:pulse 1.4s ease-out infinite}
+    /* Station en vedette */
+    /* Zones de signature et de dessin : contour invitant */
+    canvas.sign,#draw{transition:box-shadow .25s ease}
+    canvas.sign:hover,#draw:hover{box-shadow:0 0 0 2px #BFE3F1,0 8px 20px rgba(8,71,126,.08);cursor:crosshair}
+    a{transition:color .2s ease}
+    .btn:active,.chip:active,.tabs button:active,.backupPill:active,.choixRapides .choix:active{transform:scale(.97)}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .onde{display:none}
+}
+
+/* ===================== Fond de l'application : motif de gouttes OEG (écran seulement) =====================
+   Motif de la communication (img/fond-gouttes.svg) en bleu très léger, fixé à l'écran : il ne défile pas
+   avec la page. La barre d'onglets, collée en haut, laisse voir le motif à travers un voile flouté. */
+@media screen{
+  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:url("img/fond-gouttes.svg") 0 0/52px 70px repeat}
+  body{position:relative;isolation:isolate}
+  .tabs{background:rgba(230,236,242,.86)}
+  @supports (backdrop-filter:blur(1px)){.tabs{background:rgba(230,236,242,.7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}}
+}
+
+/* ===================== Animations d'état (écran seulement) ===================== */
+@media screen{
+  /* Apparition au défilement (js/animations.js) */
+  .attente{opacity:0;transform:translateY(16px)}
+  .apparu{animation:apparait .55s var(--ease-out) both}
+  @keyframes apparait{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .grid2>.apparu:nth-child(2n),.grid3>.apparu:nth-child(3n-1){animation-delay:.06s}
+  .grid3>.apparu:nth-child(3n){animation-delay:.12s}
+
+  /* Compteur de chapitre et « Reste N champs » : petit saut quand la valeur change ; « Complet » fête l'étape */
+  .card>h2.bump::after{animation:compteSaute .45s var(--ease-ressort)}
+  @keyframes compteSaute{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+  .card>h2.complet.bump::after{animation:complete .7s var(--ease-ressort)}
+  @keyframes complete{0%{transform:scale(.6) rotate(-8deg)}50%{transform:scale(1.3) rotate(4deg);background:var(--oeg-turquoise);color:#fff}100%{transform:none}}
+  #resteBtn.bump{animation:compteSaute .45s var(--ease-ressort)}
+  /* Fiche complète : le bouton Enregistrer respire pour inviter à enregistrer */
+  .btnbar:has(#resteBtn.complet) #save{animation:respire 2.4s ease-in-out infinite}
+  @keyframes respire{0%,100%{box-shadow:0 0 0 0 rgba(0,168,154,.45)}50%{box-shadow:0 0 0 10px rgba(0,168,154,0)}}
+
+  /* Champ qui vient d'être rempli : libellé turquoise un instant, case qui s'illumine */
+  .field.vientRempli>label{animation:libRempli .7s ease-out}
+  @keyframes libRempli{0%,40%{color:var(--oeg-turquoise)}100%{color:inherit}}
+  .field.vientRempli>:is(input,select,textarea){animation:caseRemplie .7s ease-out}
+  @keyframes caseRemplie{0%{box-shadow:0 0 0 0 rgba(0,168,154,.5)}100%{box-shadow:0 0 0 8px rgba(0,168,154,0)}}
+
+  /* Saisie : la case s'ouvre en douceur, le libellé passe en turquoise et glisse légèrement */
+  input:not([type=checkbox]):not([type=radio]),select,textarea{transition:background-color .2s ease,box-shadow .25s var(--ease-out),border-color .2s ease}
+  .field:focus-within>label{color:var(--oeg-turquoise);transform:translateX(3px)}
+
+  /* En-tête : le logo s'anime au survol et à l'ouverture */
+  .top img{transition:transform .5s var(--ease-ressort)}
+  .top img{animation:logoArrive .8s var(--ease-ressort) both}
+  @keyframes logoArrive{from{opacity:0;transform:scale(.6) rotate(-12deg)}to{opacity:1;transform:none}}
+
+  /* Station en vedette : le nom arrive quand la station change */
+  .stationVedette .svSur{animation:apparait .4s var(--ease-out) both}
+  .stationVedette .svNom{animation:apparait .5s var(--ease-out) .05s both}
+  .stationVedette .svSous{animation:apparait .5s var(--ease-out) .12s both}
+
+  /* Sessions et résultats de recherche */
+  .sessionBtn{transition:background-color .18s ease,color .18s ease,transform .12s ease-out,box-shadow .2s ease}
+  .sessionBtn.on{animation:choixPose .35s var(--ease-ressort)}
+  .srItem{animation:apparait .3s var(--ease-out) both}
+  .srItem:nth-child(2){animation-delay:.03s}.srItem:nth-child(3){animation-delay:.06s}.srItem:nth-child(4){animation-delay:.09s}.srItem:nth-child(n+5){animation-delay:.12s}
+
+  /* Listes (fiches, suivi) : entrée échelonnée */
+  .listcard{animation:apparait .4s var(--ease-out) both}
+  .listcard:nth-child(2){animation-delay:.04s}.listcard:nth-child(3){animation-delay:.08s}.listcard:nth-child(n+4){animation-delay:.12s}
+
+  @media(hover:hover) and (pointer:fine){
+    .top img:hover{transform:rotate(-8deg) scale(1.08)}
+    .sessionBtn:not(.on):hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(8,71,126,.12)}
+    .sessionBtn:hover .sbCode{color:var(--oeg-turquoise)}
+    .sessionBtn.on:hover .sbCode{color:#fff}
+    .srItem{transition:transform .18s var(--ease-out),background-color .15s ease}
+    .srItem:hover{transform:translateX(4px)}
+    .field:hover>:is(input,select,textarea):not(:focus):not([readonly]){box-shadow:inset 0 0 0 1.5px rgba(0,168,154,.45)}
+    .card>h2:hover::after{transform:scale(1.08)}
+    .card>h2::after{transition:transform .25s var(--ease-ressort)}
+  }
+}
+
+/* ===================== Réglages (js/reglages.js) ===================== */
+@media(min-width:768px) and (max-width:999px){.tabs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:1000px){.tabs{grid-template-columns:repeat(9,minmax(0,1fr))}}
+#reglages .card>h2{margin-bottom:12px}
+.regLogo{display:grid;grid-template-columns:180px 1fr;gap:20px;align-items:center;padding:16px 0;border-top:1px solid var(--filet)}
+.regLogo:first-of-type{border-top:0;padding-top:0}
+.regLogoApercu{display:grid;place-items:center;height:120px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--filet);padding:12px}
+.regLogoApercu img{max-width:100%;max-height:96px;object-fit:contain}
+.regLogoTexte h3{margin:0 0 4px}
+.regLogoTexte .hint{margin:0 0 6px}
+.regEtat{margin:0 0 10px;font-size:13px;font-weight:700;color:var(--oeg-turquoise)}
+.regChoisir{cursor:pointer}
+.regCase{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--filet);cursor:pointer}
+.regCase:first-of-type{border-top:0}
+.regCase input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--oeg-bleu)}
+.regCase b{display:block;color:var(--oeg-bleu)}
+.regCase small{display:block;color:var(--discret);font-size:13px;margin-top:2px}
+@media(max-width:599px){.regLogo{grid-template-columns:1fr}}
+body.sans-motifFond::before{display:none}
+body.sans-animations *,body.sans-animations *::before,body.sans-animations *::after{animation:none!important;transition:none!important}
+body.sans-animations .attente{opacity:1;transform:none}
+
+/* ===================== Barre de défilement tactile (js/defilement.js) ===================== */
+.railDefil{position:fixed;z-index:44;display:none;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
+.railDefil.vu{display:block}
+.railDefil .rdPiste{position:absolute;inset:0;border-radius:999px;background:rgba(11,92,168,.08);transition:background-color .2s ease}
+.railDefil .rdReperes{position:absolute;inset:0}
+.railDefil .rdReperes i{position:absolute;left:25%;right:25%;height:2px;margin-top:-1px;border-radius:2px;background:rgba(11,92,168,.28)}
+.railDefil .rdPouce{position:absolute;left:0;right:0;top:0;border-radius:999px;background:var(--oeg-bleu);opacity:.55;
+  box-shadow:0 4px 12px rgba(8,71,126,.25);display:grid;place-items:center;transition:opacity .2s ease,background-color .2s ease;will-change:transform}
+.railDefil .rdPrise{width:40%;height:14px;border-top:2px solid rgba(255,255,255,.85);border-bottom:2px solid rgba(255,255,255,.85)}
+.railDefil.actif{cursor:grabbing}
+.railDefil.actif .rdPiste{background:rgba(11,92,168,.14)}
+.railDefil.actif .rdPouce{opacity:1;background:var(--oeg-turquoise)}
+.railDefil .rdBulle{position:absolute;right:calc(100% + 10px);top:0;margin-top:-18px;max-width:min(320px,60vw);padding:8px 14px;border-radius:12px;
+  background:var(--oeg-bleu);color:#fff;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 8px 20px rgba(8,71,126,.25);opacity:0;pointer-events:none;transition:opacity .15s ease}
+.railDefil.actif .rdBulle:not(.vide){opacity:1}
+@media(hover:hover) and (pointer:fine){.railDefil:hover .rdPouce{opacity:.85}}
+@media print{.railDefil{display:none!important}}
+
+/* ===================== Gouttes scintillantes du fond (js/animations.js) ===================== */
+@media screen{
+  .gouttesVives{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:hidden}
+  .gouttesVives .gVive{opacity:0;animation:scintille 9s ease-in-out infinite}
+  @keyframes scintille{0%,100%{opacity:0}50%{opacity:.45}}
+  body.sans-motifFond .gouttesVives{display:none}
+}
+@media print{.gouttesVives{display:none!important}}

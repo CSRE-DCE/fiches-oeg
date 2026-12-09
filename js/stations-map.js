@@ -4,7 +4,9 @@
   const fixedPre={HYDRECO:['DB','NB','EV','ER','YK','FC','HL','NG','GQ','FCh'],NBC:['ML','FD','FR','JN','RC'],DGTM:['OPC','MM']};
   const legacyPre=(typeof OEG_PRELEVEURS!=='undefined'?OEG_PRELEVEURS:[]);
   function orgList(){return ['Office de l\'Eau de Guyane',...fixedOrgs,...(custom.preleveurs||[]).map(operatorOrg).filter(o=>o&&!fixedOrgs.includes(o)&&o!=="Office de l'Eau de Guyane")].filter((x,i,a)=>a.indexOf(x)===i)}
-  function preList(org){if(fixedPre[org])return fixedPre[org].slice();if(org==="Office de l'Eau de Guyane")return legacyPre.slice();return [...new Set((custom.preleveurs||[]).filter(o=>operatorOrg(o)===org).map(operatorDisplay))]}
+  // + préleveurs ajoutés sur le terrain par leurs initiales (bouton « Ajouter » sous la liste), retenus par organisme
+  const ajoutes=org=>((custom.preleveursAjoutes||{})[org]||[]);
+  function preList(org){const base=fixedPre[org]?fixedPre[org].slice():org==="Office de l'Eau de Guyane"?legacyPre.slice():[...new Set((custom.preleveurs||[]).filter(o=>operatorOrg(o)===org).map(operatorDisplay))];return [...new Set([...base,...ajoutes(org)])]}
   function fillOrgSelect(id,selected){const h=q(id);if(!h)return;const cur=selected??h.value;h.innerHTML='<option value="">— sélectionner un organisme —</option>'+orgList().map(o=>'<option value="'+E(o)+'">'+E(o)+'</option>').join('');if(orgList().includes(cur))h.value=cur}
   function refreshPreUI(){
     // + préleveurs de la fiche absents de la liste de cette tablette (fiche d'une autre tablette) : affichés
@@ -12,11 +14,23 @@
     const org=q('org')?.value||''; const list=[...new Set([...preList(org),...(state?.preleveurs||[])])]; const h=q('preleveurs'); if(h){const sel=new Set(state?.preleveurs||[]);h.innerHTML=list.map((p,i)=>'<label class="check"><input type="checkbox" id="pre_fixed_'+i+'" value="'+E(p)+'" '+(sel.has(p)?'checked':'')+'><span>'+E(p)+'</span></label>').join('');h.querySelectorAll('input').forEach(x=>x.onchange=()=>{state.preleveurs=[...h.querySelectorAll('input:checked')].map(a=>a.value);refreshSign()})}
     refreshSign();
   }
-  function refreshSign(){const h=q('signName');if(!h)return;const cur=h.value,list=[...new Set([...preList(q('org')?.value||''),...(cur?[cur]:[])])]; /* signataire déjà choisi conservé */h.innerHTML='<option value="">— sélectionner un opérateur —</option>'+list.map(x=>'<option value="'+E(x)+'">'+E(x)+'</option>').join('');if(list.includes(cur))h.value=cur;}
+  function refreshSign(){[['signName','— sélectionner un opérateur —'],['signName2','— second opérateur (facultatif) —']].forEach(([id,vide])=>{const h=q(id);if(!h)return;const cur=h.value,list=[...new Set([...preList(q('org')?.value||''),...(cur?[cur]:[])])]; /* signataire déjà choisi conservé */h.innerHTML='<option value="">'+vide+'</option>'+list.map(x=>'<option value="'+E(x)+'">'+E(x)+'</option>').join('');if(list.includes(cur))h.value=cur})}
   // Keep the mission organism strictly named "Organisme préleveur" and provide the requested fixed organizations.
   window.orgList=orgList;window.preList=preList;window.fillOrgSelect=fillOrgSelect;window.refreshPreUI=refreshPreUI;
   
   q('org')?.addEventListener('change',()=>{state.preleveurs=[];refreshPreUI()});
+  function ajouterPreleveur(){
+    const champ=q('preAutre');if(!champ)return;
+    const ini=champ.value.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z-]/g,'').toUpperCase();
+    if(ini.length<2){toast('Initiales : 2 lettres au moins');champ.focus();return}
+    const org=q('org')?.value||'';
+    if(org&&!preList(org).includes(ini)){custom.preleveursAjoutes=custom.preleveursAjoutes||{};(custom.preleveursAjoutes[org]=custom.preleveursAjoutes[org]||[]).push(ini);saveLS(LSC,custom)}
+    if(!(state.preleveurs||[]).includes(ini))state.preleveurs=[...(state.preleveurs||[]),ini];
+    champ.value='';refreshPreUI();if(window.markDraftDirty)window.markDraftDirty();
+    toast(ini+' ajouté'+(org?' — proposé ensuite pour '+org:''));
+  }
+  q('preAjouter')?.addEventListener('click',ajouterPreleveur);
+  q('preAutre')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ajouterPreleveur()}});
   q('newOpOrg')?.addEventListener('change',()=>{if(q('org')&&q('org').value===q('newOpOrg').value)refreshPreUI()});
   fillOrgSelect('newOpOrg');
   // Signature operator: initials are only those belonging to the selected sampling organization.
@@ -71,11 +85,11 @@
     }
     if(q('stationResultCount'))q('stationResultCount').textContent=rows.length+' station(s) correspondant aux filtres.';
     // Liste des stations remplie AVANT la carte : sans Leaflet (hors ligne) elle restait vide.
-    const select=q('gotoStation');if(select){const cur=select.value;select.innerHTML='<option value="">— sélectionner —</option>'+rows.map(x=>'<option value="'+E(stationKey(x))+'">'+E(x.nom)+'</option>').join('');if(rows.some(x=>stationKey(x)===cur))select.value=cur;select.onchange=()=>{const x=rows.find(s=>stationKey(s)===select.value);if(!x)return;const ll=stationLatLon(x);if(ll&&window.guyaneMap)window.guyaneMap.setView(ll,13);q('stationInfo').innerHTML='<b>'+E(x.nom)+'</b><br>Réseau / marché : '+E(netLabel(x.network)||'—')+(meta(x).m?' ('+E(meta(x).m)+')':'')+' · Bassin versant : '+E(meta(x).b||'—')+'<br><b>Moyens de transport :</b> '+stationTransportDetailed(x).map(m=>transportIcon(m)+' '+E(m)).join(', ')+'<div class="actions" style="margin-top:8px"><button class="btn primary small" id="routeSelected">🚗 Calculer l’itinéraire</button><button class="btn ghost small" id="openSelected">Ouvrir la fiche</button></div>';q('routeSelected').onclick=()=>routeToStation(x);q('openSelected').onclick=()=>openStationEnhanced(x)}}
+    const select=q('gotoStation');if(select){const cur=select.value;select.innerHTML='<option value="">— sélectionner —</option>'+rows.map(x=>'<option value="'+E(stationKey(x))+'">'+E(x.nom)+'</option>').join('');if(rows.some(x=>stationKey(x)===cur))select.value=cur;select.onchange=()=>{const x=rows.find(s=>stationKey(s)===select.value);if(!x)return;const ll=stationLatLon(x);if(ll&&window.guyaneMap)window.guyaneMap.setView(ll,13);q('stationInfo').innerHTML='<b>'+E(x.nom)+'</b><br>Réseau / marché : '+E(netLabel(x.network)||'—')+(meta(x).m?' ('+E(meta(x).m)+')':'')+' · Bassin versant : '+E(meta(x).b||'—')+'<br><b>Moyens de transport :</b> '+stationTransportDetailed(x).map(m=>transportIcon(m)+' '+E(m)).join(', ')+'<div class="actions" style="margin-top:8px"><button class="btn primary small" id="routeSelected"><svg class="ic" aria-hidden="true"><use href="#i-voiture"/></svg> Calculer l’itinéraire</button><button class="btn ghost small" id="openSelected">Ouvrir la fiche</button></div>';q('routeSelected').onclick=()=>routeToStation(x);q('openSelected').onclick=()=>openStationEnhanced(x)}}
     if(!window.L||!q('guyaneLeafletMap')){const m=q('guyaneLeafletMap');if(m&&!window.L)m.innerHTML='<div class="suiviEmpty">Carte indisponible hors connexion — la liste des stations reste utilisable.</div>';return}
     if(!window.guyaneMap){window.guyaneMap=L.map('guyaneLeafletMap',{zoomControl:true,preferCanvas:true}).setView([4,-53],7);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(window.guyaneMap);window.guyaneLayer=L.layerGroup().addTo(window.guyaneMap)}
     window.guyaneLayer.clearLayers();if(window.guyaneRouteLayer){try{window.guyaneMap.removeLayer(window.guyaneRouteLayer)}catch(e){}}
-    const bounds=[];rows.forEach(x=>{const ll=stationLatLon(x);if(!ll)return;const m=meta(x),modes=stationTransportDetailed(x),marker=L.circleMarker(ll,{radius:7,weight:2,fillOpacity:.9});marker.bindPopup('<b>'+E(x.nom)+'</b><br>Réseau / marché : '+E(netLabel(x.network)||'—')+(m.m?' ('+E(m.m)+')':'')+'<br>Bassin versant : '+E(m.b||'—')+'<br><b>Transport :</b> '+modes.map(m=>transportIcon(m)+' '+E(m)).join(', ')+'<br><button type="button" class="btn primary small" data-route="'+E(stationKey(x))+'">📍 Aller sur la station</button> <button type="button" class="btn ghost small" data-open="'+E(stationKey(x))+'">Fiche</button>');marker.on('popupopen',()=>{const rb=document.querySelector('[data-route="'+CSS.escape(stationKey(x))+'"]');if(rb)rb.onclick=()=>routeToStation(x);const ob=document.querySelector('[data-open="'+CSS.escape(stationKey(x))+'"]');if(ob)ob.onclick=()=>openStationEnhanced(x)});marker.addTo(window.guyaneLayer);bounds.push(ll)});
+    const bounds=[];rows.forEach(x=>{const ll=stationLatLon(x);if(!ll)return;const m=meta(x),modes=stationTransportDetailed(x),marker=L.circleMarker(ll,{radius:7,weight:2,fillOpacity:.9});marker.bindPopup('<b>'+E(x.nom)+'</b><br>Réseau / marché : '+E(netLabel(x.network)||'—')+(m.m?' ('+E(m.m)+')':'')+'<br>Bassin versant : '+E(m.b||'—')+'<br><b>Transport :</b> '+modes.map(m=>transportIcon(m)+' '+E(m)).join(', ')+'<br><button type="button" class="btn primary small" data-route="'+E(stationKey(x))+'">'+icone('repere')+' Aller sur la station</button> <button type="button" class="btn ghost small" data-open="'+E(stationKey(x))+'">Fiche</button>');marker.on('popupopen',()=>{const rb=document.querySelector('[data-route="'+CSS.escape(stationKey(x))+'"]');if(rb)rb.onclick=()=>routeToStation(x);const ob=document.querySelector('[data-open="'+CSS.escape(stationKey(x))+'"]');if(ob)ob.onclick=()=>openStationEnhanced(x)});marker.addTo(window.guyaneLayer);bounds.push(ll)});
     if(bounds.length)window.guyaneMap.fitBounds(bounds,{padding:[25,25],maxZoom:10});else window.guyaneMap.setView([4,-53],7);setTimeout(()=>window.guyaneMap.invalidateSize(),100);
   }
   window.mapStations=mapStationsFixed;

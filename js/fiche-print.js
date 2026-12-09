@@ -10,7 +10,7 @@
   const ASSETS={}; // logo, bandeau, légende : data: URL préparées au démarrage (voir plus bas)
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   // Éléments jamais imprimés : aides, boutons, outils de saisie
-  const SKIP='.hint,.note,.banner,.actions,button,.btn,.drawToolbar,.photoSourceBtns,.metrologyStatus,.elProbeLabel,script,style,datalist,option';
+  const SKIP='.hint,.note,.banner,.actions,.guide,button,.btn,.drawToolbar,.photoSourceBtns,.metrologyStatus,.elProbeLabel,script,style,datalist,option';
   const shown=el=>el.getClientRects().length>0;
   // Mentions de saisie ajoutées à une valeur (« ancienne saisie », « non référencé sur cette tablette »), coches
   // et pictogrammes des intertitres (🌊, 🐟…), absents des documents de l'Office
@@ -93,7 +93,9 @@
       if(el.querySelector('input[type=file]')&&el.matches('.field')){blocks.push({t:'h',text:labelOf(el.querySelector(':scope > label')).text||'Photos'});return}
       if(el.matches('.photoGroups,#mediaGrid')){if(!blocks.some(b=>b.t==='photos'))blocks.push(photosBlock());return}
       if(el.matches('table')){const b=tableBlock(el);if(b)blocks.push(b);return}
-      if(el.matches('canvas')){const b=canvasBlock(el,el.id==='signature'?'Signature':'',el.id==='signature'?'fpSign':'fpDraw');if(b)blocks.push(b);return}
+      // Second opérateur (facultatif) : imprimé seulement s'il est renseigné
+      if(el.id==='sig2Bloc'&&!(el.querySelector('select')?.value)&&!(typeof canvasData==='function'&&canvasData('signature2')))return;
+      if(el.matches('canvas')){const sg=/^signature/.test(el.id);if(el.id==='signature2'&&!(typeof canvasData==='function'&&canvasData('signature2')))return;const b=canvasBlock(el,sg?'Signature':'',sg?'fpSign':'fpDraw');if(b)blocks.push(b);return}
       if(el.matches('.schemaLegendBox')){
         // Légende de référence du schéma (image), puis l'élément ajouté à la main s'il y en a un
         const img=el.querySelector('img');if(img)blocks.push({t:'img',src:ASSETS.legend||img.getAttribute('src'),caption:'Légende du schéma',cls:'fpLegend'});
@@ -188,7 +190,7 @@
     let box=document.getElementById('fichePrint');
     if(!box){box=document.createElement('div');box.id='fichePrint';document.body.appendChild(box)}
     box.innerHTML=
-      '<div class="fpHead"><img src="'+esc(ASSETS.logo||'img/logo-oeg-rond.png')+'" alt=""><div class="fpOrg"><div class="fpOrgName">OFFICE DE L’EAU DE GUYANE</div><div class="fpOrgSub">Fiche terrain'+(rm?' — '+esc(rm):'')+'</div></div><div class="fpRef"><div>'+esc(code||state.station||'')+'</div><span>'+esc(date)+'</span></div></div>'+
+      '<div class="fpHead"><img src="'+esc((window.oegLogoDocs&&window.oegLogoDocs())||ASSETS.logo||'img/logo-oeg-rond.png')+'" alt=""><div class="fpOrg"><div class="fpOrgName">OFFICE DE L’EAU DE GUYANE</div><div class="fpOrgSub">Fiche terrain'+(rm?' — '+esc(rm):'')+'</div></div><div class="fpRef"><div>'+esc(code||state.station||'')+'</div><span>'+esc(date)+'</span></div></div>'+
       '<div class="fpFoot"><img class="fpBand" src="'+esc(ASSETS.band||'img/bandeau-oeg.svg')+'" alt=""><div class="fpFootLine">Fiche terrain '+esc(net)+(state.station?' — '+esc(state.station):'')+(date?' — '+esc(date):'')+(()=>{const r=state.editing&&typeof records!=='undefined'?records.find(x=>x.id===state.editing):null,u=r&&typeof recordStamp==='function'?recordStamp(r):'';if(!u)return '';const d=new Date(u);return ' · modifiée le '+esc(isNaN(d)?u:d.toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}))})()+' · éditée le '+esc(edited)+' · Office de l’Eau de Guyane</div><div class="fpSlogan">La connaissance aujourd’hui<br>pour les rivières de demain</div><div class="fpUrl">www.eauguyane.fr</div></div>'+
       '<table class="fpDoc"><thead><tr><td><div class="fpSpH"></div></td></tr></thead><tfoot><tr><td><div class="fpSpF"></div></td></tr></tfoot><tbody><tr><td>'+
       '<div class="fpKicker">FICHE TERRAIN'+(rm?' — '+esc(rm.toUpperCase()):'')+'</div><h1 class="fpTitle">'+esc(state.station?'Prélèvement '+(net?net+' — ':'')+state.station:'Fiche terrain')+'</h1>'+(sub?'<div class="fpSub">'+esc(sub)+'</div>':'')+
@@ -214,7 +216,11 @@
     if(!ficheActive())return false;
     // Formulaire à nouveau visible le temps de le relire (le mode impression d'une fiche précédente le masque)
     document.body.classList.remove('fpPrinting');
-    buildFichePrint();
+    // Disposition de saisie (fiche-guidage.css : une colonne, listes en boutons, champs conditionnels…) retirée le
+    // temps de relire le formulaire : la fiche imprimée reste celle du formulaire d'origine
+    const guidage=document.getElementById('ficheGuidageCss');
+    if(guidage)guidage.disabled=true;
+    try{buildFichePrint()}finally{if(guidage)guidage.disabled=false}
     let s=document.getElementById('fichePrintPage');
     if(!s){s=document.createElement('style');s.id='fichePrintPage';document.head.appendChild(s)}
     s.textContent=PAGE_CSS;document.body.classList.add('fpPrinting');

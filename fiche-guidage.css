@@ -1,0 +1,440 @@
+/* Disposition de la fiche pour la saisie sur le terrain (écran seulement, chargée avec media="screen").
+   Elle va avec js/fiche-guidage.js. La fiche imprimée relit le formulaire avec cette feuille désactivée
+   (js/fiche-print.js) : ce qu'elle masque, réordonne ou remplace à l'écran ne change rien au PDF. */
+
+/* ---------- Une question par ligne ----------
+   Les champs se lisent de haut en bas sur une seule colonne : l'œil ne saute plus le champ de droite.
+   Restent côte à côte les valeurs qui se lisent ensemble (X / Y, heures de début / fin, températures…). */
+:is(#mediaCard,#sampleCard,#specificCard,#siteCard,#obsCard,#signCard) :is(.grid2,.grid3){grid-template-columns:minmax(0,1fr)}
+:is(.grid2,.grid3):is(:has(#tempDeparture),:has(#largeur)){grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid2:has(#largeur)>.field:has(#macro){grid-column:1/-1}
+/* Case à la taille de la réponse attendue (une heure ou un nombre n'occupe pas toute la largeur) */
+:is(#missionCard,#sampleCard,#specificCard,#siteCard,#obsCard) .field>input:is([type=number],[type=date],[type=time],[type=datetime-local]){max-width:20rem}
+
+/* Questions Oui / Non : la question à gauche, la réponse à droite, une ligne chacune (liste à cocher) */
+:is(#missionCard,#sampleCard,#specificCard,#siteCard,#obsCard) .field:has(>.radioGrid:not(.filterModes)){
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;
+  padding:8px 0;margin:0;border-bottom:1px solid var(--filet)}
+:is(#missionCard,#sampleCard,#specificCard,#siteCard,#obsCard) .field:has(>.radioGrid:not(.filterModes))>label{margin:0;flex:1 1 14rem}
+:is(#missionCard,#sampleCard,#specificCard,#siteCard,#obsCard) .field:has(>.radioGrid:not(.filterModes))>.radioGrid{flex:0 0 auto}
+
+/* Codes SANDRE : gardés (impression, export), mais discrets à l'écran, à la suite du libellé */
+.field>label .sandreCode,.sedimentLabel .sandreCode{display:inline;margin-left:8px;font-size:var(--t-meta);font-weight:400;font-style:normal;color:var(--discret);opacity:.8;letter-spacing:0}
+.insituTable .sandreCode{font-size:11px;font-style:normal;font-weight:400;opacity:.8}
+
+/* Champ conditionnel sans objet (ex. « Type de contrôle » tant que le contrôle qualité n'est pas « Oui ») */
+.siCache{display:none!important}
+
+/* ---------- Listes courtes en boutons à un appui ---------- */
+.field:has(>.choixMasque){position:relative}
+.choixMasque{position:absolute!important;inset:auto!important;width:1px!important;height:1px!important;min-height:0!important;
+  margin:0!important;padding:0!important;border:0!important;opacity:0!important;overflow:hidden;clip-path:inset(50%);pointer-events:none}
+.choixRapides{display:flex;flex-wrap:wrap;gap:8px}
+.choixRapides .choix{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px 8px 12px;border:0;border-radius:var(--rayon-case);background:var(--fond-case);
+  color:var(--encre);font:inherit;font-size:var(--t-texte);line-height:1.25;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+/* Repère rond des boutons radio : un seul choix possible (les cases carrées restent pour les choix multiples) */
+.choixRapides .choix::before{content:"";flex:none;width:18px;height:18px;box-sizing:border-box;border-radius:50%;border:2px solid var(--discret);background:#fff}
+.choixRapides .choix.on::before{border-color:var(--oeg-bleu);background:radial-gradient(circle,var(--oeg-bleu) 0 4px,#fff 4.5px)}
+@media(hover:hover) and (pointer:fine){.choixRapides .choix:hover{background:var(--survol)}}
+.choixRapides .choix.on{background:var(--fond-ok);box-shadow:inset 0 0 0 1px var(--oeg-turquoise);color:var(--oeg-bleu);font-weight:700}
+.choixRapides .choix:focus-visible{outline:3px solid var(--oeg-cyan,#00B0EA);outline-offset:2px}
+.choixRapides .choix:active{transform:scale(.97)}
+.choixRapides .choix:disabled{opacity:.5;cursor:default}
+.choixRapides.fieldMissing{border-radius:var(--rayon-case);box-shadow:0 0 0 2px var(--erreur);background:var(--fond-erreur);padding:4px}
+/* La liste masquée ne colore plus son champ comme « rempli » : la réponse se lit sur le bouton */
+.field.filled:has(>.choixMasque){background:transparent}
+
+/* ---------- Compteur par chapitre ---------- */
+.card>h2[data-progres]::after{content:attr(data-progres);margin-left:auto;flex:none;padding:4px 12px;border-radius:99px;
+  background:var(--fond-case);color:var(--discret);font-size:var(--t-meta);font-weight:700;font-variant-numeric:tabular-nums}
+.card>h2.complet::after{content:"✓ " attr(data-progres);background:var(--fond-ok);color:var(--oeg-bleu)}
+
+/* ---------- Bouton « Reste N champs » ---------- */
+#resteBtn[hidden]{display:none!important}
+#resteBtn{white-space:nowrap}
+@media(max-width:400px){#resteBtn .mot{display:none}}
+#resteBtn.complet{color:var(--oeg-bleu);background:var(--fond-ok);border-color:transparent}
+@media(max-width:520px){.btnbar .btn{padding-inline:8px;font-size:13px}#resteBtn .ic{display:none}}
+/* Champ atteint par le bouton : bref halo turquoise */
+.cibleGuide{animation:cibleGuide 1.6s ease-out;border-radius:var(--rayon-case)}
+@keyframes cibleGuide{0%,45%{box-shadow:0 0 0 4px var(--oeg-turquoise)}100%{box-shadow:0 0 0 4px transparent}}
+@media(prefers-reduced-motion:reduce){.cibleGuide{animation:none;box-shadow:0 0 0 4px var(--oeg-turquoise)}}
+
+/* ---------- Reprise de la fiche précédente ---------- */
+.repris{outline:2px dashed var(--oeg-turquoise)!important;outline-offset:2px}
+#preleveurs.repris{outline-offset:3px;border-radius:var(--rayon-case);margin-bottom:8px}
+.repriseBanniere{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.repriseBanniere>span{flex:1 1 16rem}
+
+/* ---------- Chapitre 3 : équipe, lieu, méthode ----------
+   Les blocs sont remis dans l'ordre du terrain à l'écran (les grilles d'origine s'effacent au profit d'une seule
+   grille de deux colonnes) ; le formulaire, son enregistrement et l'impression gardent l'ordre d'origine. */
+#missionCard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;align-items:end}
+#missionCard>*{grid-column:1/-1;min-width:0}
+#missionCard>.grid2{display:contents}
+#missionCard .field{margin:0 0 12px;grid-column:1/-1;min-width:0}
+#missionCard>h2{order:0}
+#missionCard>.repriseBanniere{order:1}
+/* Question ordinaire Oui / Non comme les autres (l'ancien encadré bleu la faisait passer pour un message) */
+#prelevementRealiseWrap{order:2;margin-bottom:4px;border:0;border-radius:0;background:none;padding:0 0 12px}
+#nonRealiseNote{order:3}
+.gTitre{margin:24px 0 8px;font-size:15px;font-weight:700;color:var(--oeg-bleu)}
+.gEquipe{order:4;margin-top:16px}
+#missionCard .field:has(>#date){order:5}
+#missionCard .field:has(>#start){order:6;grid-column:auto}
+#missionCard .field:has(>#end){order:6;grid-column:auto}
+#missionCard .field:has(>#passage){order:6}
+#missionCard .field:has(>#org){order:7}
+#missionCard .field:has(>#preleveurs){order:8}
+.gLieu{order:10}
+#missionCard .field:has(>#projection){order:11}
+#missionCard .field:has(>#xTheo),#missionCard .field:has(>#yTheo){order:13;grid-column:auto}
+#missionCard>.actions{order:14;margin:4px 0 12px}
+#missionCard .field:has(>#xT),#missionCard .field:has(>#yT){order:15;grid-column:auto}
+#xyTConverted{order:16}
+#distanceBox{order:17}
+.gMethode{order:20}
+#missionCard .field:has(>#methodRef){order:21}
+#missionCard .field:has(>#methodVersion){order:22}
+
+/* ---------- Mesures in situ : une fiche par paramètre au lieu d'un tableau de 8 colonnes ----------
+   Ligne 1 : mode (boutons radio) · ligne 2 : valeur et sonde · ligne 3 : étalonnage et contrôle (Oui / Non) ·
+   ligne 4 : nom et n° de série (automatiques).
+   Plus de défilement sur le côté sur tablette. */
+#insituCard .tableWrap:has(>.insituTable){overflow:visible}
+#insituCard .insituTable{display:block;width:100%;min-width:0;border:0}
+#insituCard .insituTable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#insituCard .insituTable tbody{display:block}
+#insituCard .insituTable tbody tr{display:grid;grid-template-columns:minmax(8rem,1fr) repeat(3,minmax(0,1fr));
+  grid-template-areas:"p mode mode mode" "p val sonde sonde" "p etal ctrl ctrl" "p nom nom serie";gap:8px 12px;padding:16px 0;border-top:1px solid var(--filet);background:none}
+#insituCard .insituTable td:has(>.choixMasque){position:relative}
+#insituCard .insituTable tbody tr:first-child{border-top:0}
+#insituCard .insituTable td{display:block;padding:0;border:0;background:none;min-width:0;text-align:left}
+#insituCard .insituTable td:nth-child(1){grid-area:p}
+#insituCard .insituTable td:nth-child(2){grid-area:mode}
+#insituCard .insituTable td:nth-child(3){grid-area:val}
+#insituCard .insituTable td:nth-child(4){grid-area:sonde}
+#insituCard .insituTable td:nth-child(5){grid-area:nom}
+#insituCard .insituTable td:nth-child(6){grid-area:serie}
+#insituCard .insituTable td:nth-child(7){grid-area:etal}
+#insituCard .insituTable td:nth-child(8){grid-area:ctrl}
+#insituCard .insituTable td:nth-child(n+2)::before{display:block;margin-bottom:4px;font-size:var(--t-meta);font-weight:700;color:var(--oeg-bleu)}
+#insituCard .insituTable td:nth-child(2)::before{content:"Mode"}
+#insituCard .insituTable td:nth-child(3)::before{content:"Valeur"}
+#insituCard .insituTable td:nth-child(4)::before{content:"Code GMAO sonde"}
+#insituCard .insituTable td:nth-child(5)::before{content:"Nom (automatique)";font-weight:400;color:var(--discret)}
+#insituCard .insituTable td:nth-child(6)::before{content:"N° série (automatique)";font-weight:400;color:var(--discret)}
+#insituCard .insituTable td:nth-child(7)::before{content:"Étalonnage"}
+#insituCard .insituTable td:nth-child(8)::before{content:"Contrôle"}
+#insituCard .insituTable td :is(input,select){width:100%;min-width:0}
+#insituCard .insituTable td:nth-child(3) input:not([readonly]){font-size:var(--t-case);font-weight:700}
+#insituCard .insituTable td:is(:nth-child(5),:nth-child(6)) input{min-height:0;padding-block:2px;color:var(--discret)}
+/* Paramètre non mesuré : la ligne s'efface, seul le mode reste lisible */
+#insituCard .insituTable tr.nonMesure td:nth-child(n+3){opacity:.35}
+@media(max-width:599px){
+  #insituCard .insituTable tbody tr{grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-areas:"p p" "mode mode" "val val" "sonde sonde" "etal etal" "ctrl ctrl" "nom serie"}
+}
+
+/* ==========================================================================================================
+   Fiche illustrée (09/12/2026)
+   ========================================================================================================== */
+/* ---------- Géolocalisation : grand bouton, juste au-dessus de X / Y terrain ---------- */
+.geoActions{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.geoBtn{display:flex;align-items:center;justify-content:flex-start;gap:14px;width:100%;min-height:64px;padding:12px 20px;font-size:17px;text-align:left}
+.geoBtn .ic{width:28px;height:28px;flex:none}
+.geoTexte{display:flex;flex-direction:column;gap:2px}
+.geoTexte small{font-size:var(--t-aide);font-weight:400;opacity:.9}
+#geoStatut:empty{display:none}
+#geoStatut{font-size:var(--t-aide);color:var(--oeg-bleu);font-weight:700}
+
+/* ---------- Écart GPS : schéma orienté ---------- */
+.ecartSchema{display:flex;align-items:center;gap:16px;margin:8px 0}
+.ecartSvg{width:160px;height:146px;flex:none}
+.ecartAnneau{fill:#fff;fill-opacity:.6;stroke:var(--filet);stroke-dasharray:3 4}
+.ecartNord{fill:none;stroke:var(--discret);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ecartN{font-size:11px;font-weight:700;fill:var(--discret)}
+.ecartTheo{fill:none;stroke:var(--oeg-bleu);stroke-width:2}
+.ecartTrait{fill:none;stroke:var(--oeg-bleu);stroke-width:2;stroke-dasharray:4 4}
+.ecartPin{fill:var(--oeg-turquoise);stroke:#fff;stroke-width:1.5}
+#distanceBox.ecartHors .ecartPin{fill:var(--erreur)}
+.ecartTexte{display:flex;flex-direction:column;gap:6px;font-size:var(--t-texte);color:var(--encre)}
+.ecartLeg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:var(--t-meta);color:var(--discret)}
+.ecartLeg i{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:50%;vertical-align:-1px}
+.ecartLeg .lgTheo{box-shadow:inset 0 0 0 2px var(--oeg-bleu)}
+.ecartLeg .lgTerrain{background:var(--oeg-turquoise)}
+.ecartStatut{align-self:flex-start;padding:3px 10px;border-radius:99px;background:var(--fond-ok);color:var(--oeg-bleu);font-size:var(--t-meta);font-weight:700}
+#distanceBox.ecartHors .ecartStatut{background:var(--fond-erreur);color:var(--erreur)}
+@media(max-width:520px){.ecartSchema{flex-direction:column;align-items:flex-start}}
+
+/* ---------- Préleveurs : ajout par initiales ---------- */
+.preAjout{display:flex;gap:8px;max-width:24rem;margin-top:8px}
+.preAjout input{flex:1;min-width:0;text-transform:uppercase}
+.preAjout input::placeholder{text-transform:none}
+
+/* ---------- Pictogrammes dans les choix ---------- */
+.choixRapides .choix .pic{width:24px;height:24px;flex:none;color:var(--oeg-bleu)}
+.choixRapides .choix .pastille{width:22px;height:22px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.28)}
+#siteCard .choixRapides .choix.avecPicto{padding-block:6px}
+#siteCard .choixRapides .choix .pic{width:28px;height:28px}
+/* Conditions du site : le pictogramme suffit, pas de rond de bouton radio en plus (l'état choisi se lit au fond) */
+#siteCard .choixRapides .choix.avecPicto::before{display:none}
+#siteCard .choixRapides .choix.avecPicto{padding-left:12px}
+
+/* ---------- Mesures in situ : pictogramme et nom du paramètre plus lisibles ---------- */
+.picParamBox{display:grid;place-items:center;width:44px;height:44px;margin-bottom:8px;color:var(--oeg-bleu)}
+.picParamBox .pic{width:30px;height:30px}
+#insituCard .insituTable td:first-child>b{display:block;font-size:18px;line-height:1.2;color:var(--oeg-bleu)}
+#insituCard .insituTable td:first-child .paramUnit{font-size:var(--t-texte)}
+#insituCard .elTable td.tdParam{font-size:16px;font-weight:700;color:var(--oeg-bleu)}
+#insituCard .elTable td.tdParam .hint{font-weight:400}
+#insituCard .elTable .picParamBox{width:36px;height:36px;margin-bottom:4px}
+#insituCard .elTable .picParamBox .pic{width:26px;height:26px}
+@media(max-width:599px){
+  #insituCard .insituTable td:first-child{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
+  #insituCard .insituTable td:first-child>.picParamBox{grid-row:1/span 4;margin:0}
+  #insituCard .insituTable td:first-child>br{display:none}
+  #insituCard .insituTable td:first-child>:not(.picParamBox){grid-column:2}
+}
+
+/* ---------- Photos : une tuile par vue, l'appareil photo s'ouvre en un appui ---------- */
+#mediaCard .photoSourceBtns,#photoGroup{display:none}
+.photoGroups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin:8px 0 16px}
+.photoGroups .photoGroup{display:flex;flex-direction:column;gap:10px;margin:0;padding:12px;border:1px solid var(--filet);border-radius:16px;background:#fff}
+.photoGroups .photoGroup.fait{border-color:var(--oeg-turquoise);background:var(--fond-ok)}
+.photoGroups .photoGroup.photoAnnexe{grid-column:1/-1;border-style:dashed;background:#fff}
+.vueTete{display:flex;align-items:center;gap:10px}
+.vueTete .picVue{flex:none;width:44px;height:44px;padding:5px;border-radius:12px;background:var(--fond-ciel);color:var(--oeg-bleu)}
+.photoAnnexe .vueTete .picVue{background:#fff3e0;color:#9a5a00}
+.vueTete h4{margin:0;font-size:16px;line-height:1.25;color:var(--oeg-bleu)}
+.photoAnnexe .vueTete h4{color:#9a5a00}
+.vueTete small{display:block;font-size:var(--t-meta);color:var(--discret)}
+.vueEtat{margin-left:auto;flex:none;font-size:var(--t-meta);font-weight:700;color:var(--oeg-bleu)}
+.photoGroup.fait .vueEtat::before{content:"✓ "}
+.photoGroups .mediaGrid:empty{display:none}
+.vueBtns{display:flex;gap:8px;margin-top:auto}
+.vueBtns .btn{min-height:52px;margin:0}
+.vueBtns .vuePhoto{flex:1;justify-content:center;font-size:16px}
+.vueBtns .vueGalerie{flex:none;width:52px;padding:0;justify-content:center}
+.vueBtns .btn:disabled{opacity:.45}
+.photoGroups .thumb button{min-width:36px;min-height:36px;font-size:20px;line-height:1}
+
+/* ---------- Légende du schéma : symboles dessinés (la capture reste pour la fiche imprimée) ---------- */
+.legendReference>img{display:none}
+.legendReference{padding:12px}
+.legendeSymboles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 16px;margin:0;padding:0;list-style:none}
+.legendeSymboles li{display:flex;align-items:center;gap:10px;min-height:38px;font-size:var(--t-aide);color:var(--encre)}
+.legendeSymboles .picLegende{flex:none;width:30px;height:30px;color:#17212b}
+
+
+/* ---------- Informations station : nom de la station en vedette ---------- */
+.stationVedette{margin:0 0 16px;padding:0 0 16px;border-bottom:1px solid var(--filet,#E3E8EE)}
+.stationVedette .svSur{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#00897E;margin-bottom:4px}
+.stationVedette .svNom{font-size:clamp(24px,4.2vw,34px);line-height:1.12;font-weight:800;letter-spacing:-.01em;color:var(--oeg-bleu);overflow-wrap:anywhere}
+.stationVedette .svSous{margin-top:6px;font-size:15px;font-weight:600;color:var(--discret)}
+
+/* ---------- Échantillonnage : pictogramme devant le titre ---------- */
+#sampleCard label.avecPicTitre{display:flex;align-items:center;gap:10px}
+.picTitre{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:#EAF6F8;color:var(--oeg-bleu)}
+.picTitre .pic{width:22px;height:22px}
+
+/* ---------- Choix : code SANDRE en petit après le libellé ---------- */
+.choixRapides .choix .codeChoix{font-size:12px;font-weight:600;color:var(--discret);font-variant-numeric:tabular-nums}
+.choixRapides .choix.on .codeChoix{color:var(--oeg-bleu);opacity:.75}
+
+/* ---------- Mesures in situ : une couleur par famille de paramètres, nom entier ---------- */
+#insituCard tr[data-famille]{--fam-fond:#F2F4F6;--fam-trait:#9AA5AF;--fam-ic:#4F5B66}
+#insituCard tr[data-famille="jaune"]{--fam-fond:#FFF7E0;--fam-trait:#EBC45A;--fam-ic:#A16A07}
+#insituCard tr[data-famille="vert"]{--fam-fond:#E9F6EE;--fam-trait:#6CC08F;--fam-ic:#23794A}
+#insituCard tr[data-famille="bleu"]{--fam-fond:#E7F1FB;--fam-trait:#6FA8DC;--fam-ic:#1F5F9E}
+#insituCard tr[data-famille="gris"]{--fam-fond:#F1F3F5;--fam-trait:#B3BCC4;--fam-ic:#56636E}
+#insituCard tr[data-famille]>td{background:var(--fam-fond);transition:background-color .25s ease}
+#insituCard tr[data-famille]>td:first-child{box-shadow:inset 4px 0 0 var(--fam-trait)}
+#insituCard tr[data-famille] .picParamBox{color:var(--fam-ic);background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(16,40,60,.08)}
+#insituCard tr[data-famille] input:not([readonly]),#insituCard tr[data-famille] select{background-color:#fff}
+#insituCard .elTable .nomCourt{display:none}
+#insituCard .elTable .nomLong{display:block;font-size:18px;line-height:1.2;color:var(--oeg-bleu)}
+
+/* ---------- Signatures : deux opérateurs ---------- */
+/* Côte à côte dès la tablette ; l'un sous l'autre sur téléphone */
+#signCard .sigBloc{min-width:0}
+#signCard .sigBloc .sign{width:100%}
+#signCard:has(#sig2Bloc){display:grid;grid-template-columns:1fr 1fr;column-gap:0;align-items:start}
+#signCard .sigBloc:first-of-type{padding-right:16px}
+#signCard:has(#sig2Bloc)>:not(.sigBloc){grid-column:1/-1}
+#signCard .sigBloc+.sigBloc{padding-left:16px;border-left:1px dashed var(--filet,#dbe3ea)}
+@media(max-width:599px){
+  #signCard:has(#sig2Bloc){display:block}
+  #signCard .sigBloc:first-of-type{padding-right:0}
+  #signCard .sigBloc+.sigBloc{margin:20px 0 0;padding:20px 0 0;border-left:0;border-top:1px dashed var(--filet,#dbe3ea)}
+}
+
+@keyframes fgApparait{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- Réseau, marché et station : sessions en boutons, station à chercher en tapant ---------- */
+.sessionsBoutons{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sessionBtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:10px 12px;border:0;border-radius:var(--rayon-case,12px);
+  background:var(--fond-case);color:var(--oeg-bleu);text-align:left;cursor:pointer;font:inherit}
+.sessionBtn .sbCode{font-size:18px;line-height:1.1;font-weight:800}
+.sessionBtn .sbPeriode{font-size:14px;font-weight:600;line-height:1.25}
+.sessionBtn .sbSaison{font-size:12px;color:var(--discret);line-height:1.25}
+.sessionBtn.on{background:var(--oeg-bleu);color:#fff}
+.sessionBtn.on .sbSaison{color:rgba(255,255,255,.8)}
+.sessionBtn:focus-visible{outline:3px solid var(--oeg-cyan,#00B0EA);outline-offset:2px}
+.sessionBtn:active{transform:scale(.97)}
+@media(hover:hover) and (pointer:fine){.sessionBtn:not(.on):hover{background:var(--survol)}}
+.libImpr{display:none}
+.stationRecherche{margin-bottom:8px}
+.srChamp{position:relative}
+.srChamp .ic{position:absolute;left:12px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--discret);pointer-events:none}
+.srChamp input{width:100%;padding-left:40px}
+.srResultats{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.srResultats:empty{display:none}
+.srItem{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:8px 12px;border:0;border-radius:var(--rayon-case,12px);
+  background:#fff;box-shadow:inset 0 0 0 1px var(--filet,#dbe3ea);color:var(--oeg-bleu);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.srItem small{color:var(--discret);font-weight:500}
+@media(hover:hover) and (pointer:fine){.srItem:hover{background:var(--fond-ciel,#EBF6FB)}}
+.srVide{font-size:14px;color:var(--discret);padding:6px 2px}
+
+/* ---------- EL : conductivité sur une seule ligne, unité au choix ---------- */
+#insituCard tr.condCachee{display:none}
+.condUnite{display:flex;gap:6px;margin-top:8px}
+.condUnite .choix{min-height:36px;padding:6px 12px 6px 10px;font-size:13px}
+.condConv{margin-top:4px;font-size:12px;font-weight:600;color:var(--oeg-turquoise);white-space:nowrap}
+#insituCard tr:has(#el_condus_surf)>td.tdParam>.hint,#insituCard tr:has(#el_condms_surf)>td.tdParam>.hint{display:none}
+
+/* ---------- Bandeau station collé sous l'en-tête au défilement ---------- */
+.stationCollante{position:fixed;left:0;right:0;z-index:40;display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;
+  padding:8px max(16px,calc((100vw - 1180px)/2 + 16px));background:rgba(255,255,255,.92);border-bottom:1px solid var(--filet,#E3E8EE);
+  box-shadow:0 6px 16px rgba(8,71,126,.08);transform:translateY(-110%);opacity:0;pointer-events:none;visibility:hidden;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s ease,visibility 0s linear .28s}
+@supports (backdrop-filter:blur(1px)){.stationCollante{background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}}
+.stationCollante.vu{transform:none;opacity:1;pointer-events:auto;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .2s ease,visibility 0s}
+.stationCollante .scTexte{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;min-width:0}
+.stationCollante .svSur{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#00897E}
+.stationCollante .svNom{font-size:19px;line-height:1.2;font-weight:800;color:var(--oeg-bleu);overflow-wrap:anywhere}
+.stationCollante .svSous{font-size:13px;font-weight:600;color:var(--discret)}
+@media(max-width:599px){.stationCollante{padding:6px 12px}.stationCollante .svNom{font-size:16px}.stationCollante .svSous{font-size:12px;flex-basis:100%}}
+html.avecStation{scroll-padding-top:calc(var(--haut-chrome,90px) + 64px)}
+@media print{.stationCollante{display:none!important}}
+/* Bandeau station : plus généreux */
+.stationCollante{padding-top:12px;padding-bottom:12px;gap:6px 20px}
+.stationCollante .svSur{font-size:12px}
+.stationCollante .svNom{font-size:23px}
+.stationCollante .svSous{font-size:15px}
+@media(max-width:599px){.stationCollante{padding:10px 14px}.stationCollante .svNom{font-size:19px}.stationCollante .svSous{font-size:13px}}
+html.avecStation{scroll-padding-top:calc(var(--haut-chrome,90px) + 80px)}
+
+/* ---------- In situ : pictogrammes sans pastille blanche, unités et moyennes plus lisibles ---------- */
+#insituCard tr[data-famille] .picParamBox{background:none;box-shadow:none;border-radius:0}
+#insituCard .uniteParam{font-size:15px;font-weight:600;color:var(--fam-ic,var(--discret));margin-top:2px}
+#insituCard .moyOrig{display:none}
+#insituCard .moyTurb{margin-top:6px;padding-top:6px;border-top:1px dashed var(--filet,#E3E8EE);line-height:1.2}
+#insituCard .moyTurb .mtLib{display:block;font-size:12px;font-weight:600;color:var(--discret)}
+#insituCard .moyTurb .mtVal{display:block;font-size:17px;font-weight:800;color:var(--oeg-bleu);white-space:nowrap}
+#insituCard .moyTurb .mtVal small{font-size:13px;font-weight:600;color:var(--discret)}
+#insituCard .moyTurb.vide .mtVal{color:var(--discret);font-weight:600}
+
+/* ---------- Station avant réseau : appel vers le choix du réseau / marché ---------- */
+.appelReseau{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:10px 12px;border-radius:12px;
+  background:#E6F6F4;color:#00695F;font-size:14px;font-weight:600}
+.appelReseau .ic{width:20px;height:20px;flex:none}
+.appelReseau[hidden]{display:none}
+.appelReseau.entre{animation:appelEntre .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes appelEntre{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#networks.appel{animation:appelSecoue .5s cubic-bezier(.36,.07,.19,.97)}
+#networks.appel .chip{animation:appelHalo 1.2s ease-out 2;box-shadow:0 0 0 0 rgba(0,168,154,.55)}
+#networks.appel .chip:nth-child(2){animation-delay:.08s}#networks.appel .chip:nth-child(3){animation-delay:.16s}
+#networks.appel .chip:nth-child(4){animation-delay:.24s}#networks.appel .chip:nth-child(5){animation-delay:.32s}
+@keyframes appelSecoue{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
+@keyframes appelHalo{0%{box-shadow:0 0 0 0 rgba(0,168,154,.55)}100%{box-shadow:0 0 0 12px rgba(0,168,154,0)}}
+@media(prefers-reduced-motion:reduce){#networks.appel,#networks.appel .chip{animation:none}#networks.appel .chip{box-shadow:0 0 0 3px rgba(0,168,154,.6)}}
+body.sans-animations #networks.appel .chip{box-shadow:0 0 0 3px rgba(0,168,154,.6)}
+/* Valeur dans la plage habituelle : pas de coche (seules les alertes hors plage restent affichées) */
+.valueStatus.ok{display:none!important}
+/* In situ : valeurs saisies en gras, dans la couleur de leur famille de paramètres */
+#insituCard tr[data-famille] input:not([type=checkbox]):not([type=radio]):not([readonly]){font-weight:700;color:var(--fam-ic)}
+#insituCard tr[data-famille] input::placeholder{font-weight:400;color:var(--discret)}
+/* In situ : en-têtes du tableau harmonisés (titre de colonne, puis précision en plus petit) */
+#insituCard table thead th{font-size:13px;font-weight:700;line-height:1.3;color:var(--oeg-bleu);vertical-align:middle}
+#insituCard table thead th .hint{display:block;margin-top:2px;font-size:12px;font-weight:500;color:var(--discret)}
+#insituCard table tbody tr:not([data-famille])>td:first-child{font-size:13px;line-height:1.3}
+#insituCard table tbody tr:not([data-famille])>td:first-child b{font-size:13px;color:var(--oeg-bleu)}
+#insituCard table tbody tr:not([data-famille])>td:first-child .hint{margin-top:2px;font-size:12px;font-weight:500;color:var(--discret)}
+#insituCard table tbody tr:not([data-famille])>td.hint{font-size:12px;color:var(--discret)}
+/* Intertitres des chapitres (« Conditions générales »…) en vert-turquoise */
+.elSectionTitle,.bioModuleTitle,.gTitre{color:var(--oeg-turquoise)!important}
+/* Conditions du site EL : « Coefficient de marée » à gauche, « Marée » à droite */
+@media(min-width:600px){
+  #siteCard .grid2:has(#elCoefMaree){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #siteCard .grid2:has(#elCoefMaree)>.field{grid-column:1/-1;align-self:start}
+  #siteCard .grid2:has(#elCoefMaree)>.field:has(#elCoefMaree){grid-column:1;order:1}
+  #siteCard .grid2:has(#elCoefMaree)>.field:has(#elMaree){grid-column:2;order:2}
+}
+/* In situ : nom du paramètre dans la couleur de sa famille */
+#insituCard tr[data-famille]>td.tdParam,#insituCard tr[data-famille]>td.tdParam .nomLong,#insituCard tr[data-famille]>td.tdParam>b{color:var(--fam-ic)}
+#insituCard tr[data-famille]>td.tdParam .hint:not(.uniteParam){color:var(--discret)}
+/* Conductivité : choix de l'unité en simples boutons radio, dans la couleur de la famille (sans boîte) */
+#insituCard .condUnite{gap:4px 16px}
+#insituCard .condUnite .choix,#insituCard .condUnite .choix.on,#insituCard .condUnite .choix:hover{background:none!important;border:0!important;box-shadow:none!important;outline-offset:2px;padding:4px 0;min-height:32px;color:var(--fam-ic)!important;font-weight:600;transform:none}
+#insituCard .condUnite .choix.on{font-weight:800}
+#insituCard .condUnite .choix::before{border-color:var(--fam-ic)!important}
+#insituCard .condUnite .choix.on::before{background:var(--fam-ic)!important;border-color:var(--fam-ic)!important}
+#insituCard .condUnite .choix{font-size:15px}
+#insituCard .condUnite .choix.on::before{box-shadow:inset 0 0 0 3px var(--fam-fond,#fff)!important}
+#insituCard tr[data-famille] .condConv{color:var(--fam-ic)}
+/* Turbidité : les 3 mesures à la même taille que les autres valeurs in situ */
+#insituCard .elTurbGrid input,#insituCard .turbMeas input{font-size:16px!important;min-height:40px;padding:8px 10px}
+/* Code sonde : libellé répété inutile, la colonne porte déjà ce titre */
+#insituCard .elProbeLabel{display:none}
+#insituCard .elProbeCell{background:none!important;border:0!important;padding:0!important}
+#insituCard tr[data-famille]>td:has(>.elProbeCell){background:var(--fam-fond)!important}
+/* Code sonde : texte comme les valeurs de la famille (taille, gras, couleur) */
+#insituCard tr[data-famille] .elProbeSelect{font-size:16px!important;font-weight:700;color:var(--fam-ic);padding:9px 10px;min-height:44px}
+#insituCard tr[data-famille] .elProbeSelect option{font-weight:400;color:var(--encre,#10202b)}
+#insituCard tr[data-famille] .elProbeSelect:has(option[value=""]:checked){font-weight:400;color:var(--discret)}
+
+/* ---------- Cases obligatoires encore vides : repère orange doux, seulement quand le bouton « Cases vides » est activé ---------- */
+:root{--a-remplir:#E39A2D;--fond-a-remplir:#FFF6E8}
+body.voirVides .field.aRemplir{position:relative}
+body.voirVides .field.aRemplir::before{content:"";position:absolute;left:-10px;top:2px;bottom:2px;width:4px;border-radius:4px;background:var(--a-remplir)}
+body.voirVides .field.aRemplir>label::after{content:"à remplir";display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--fond-a-remplir);
+  color:#8A5300;font-size:11px;font-weight:700;letter-spacing:.02em;vertical-align:1px;text-transform:none}
+body.voirVides :is(input,select,textarea).aRemplir:not(:focus){background:var(--fond-a-remplir)!important;box-shadow:inset 0 0 0 1.5px var(--a-remplir)!important}
+body.voirVides :is(.choixRapides,.radioGrid,#preleveurs,.photoGroups,.photoSourceBtns,canvas).aRemplir,body.voirVides label.aRemplir{outline:2px dashed var(--a-remplir);outline-offset:4px;border-radius:12px}
+body.voirVides #insituCard td :is(input,select).aRemplir:not(:focus){background:#fff!important}
+@media(max-width:599px){body.voirVides .field.aRemplir::before{left:-7px;width:3px}}
+@media screen and (prefers-reduced-motion:no-preference){
+  .field::before{transition:opacity .3s ease}
+  :is(input,select,textarea){transition:background-color .25s ease,box-shadow .25s ease}
+}
+
+/* Bouton flottant « Cases vides » (marche / arrêt), sur la fiche seulement */
+.voirVidesBtn{position:fixed;right:calc(max(16px,env(safe-area-inset-right,0px)) + var(--rail-place,0px));bottom:calc(var(--haut-barre,80px) + 14px + env(safe-area-inset-bottom,0px));z-index:45;
+  display:none;align-items:center;gap:8px;min-height:44px;padding:8px 14px 8px 10px;border:0;border-radius:999px;cursor:pointer;
+  background:rgba(255,255,255,.92);color:var(--oeg-bleu);font:inherit;font-size:14px;font-weight:700;
+  box-shadow:0 6px 18px rgba(8,71,126,.18),0 0 0 1px rgba(8,71,126,.08);touch-action:manipulation;-webkit-user-select:none;user-select:none;
+  transition:background-color .2s ease,color .2s ease,transform .12s ease-out}
+.voirVidesBtn.vu{display:inline-flex}
+.voirVidesBtn:active{transform:scale(.96)}
+.voirVidesBtn .vvInter{position:relative;width:34px;height:20px;border-radius:999px;background:#C9D2DA;flex:none;transition:background-color .2s ease}
+.voirVidesBtn .vvInter::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.voirVidesBtn[aria-pressed="true"]{background:#FFF6E8;color:#8A5300;box-shadow:0 6px 18px rgba(138,83,0,.18),0 0 0 1.5px var(--a-remplir)}
+.voirVidesBtn[aria-pressed="true"] .vvInter{background:var(--a-remplir)}
+.voirVidesBtn[aria-pressed="true"] .vvInter::after{transform:translateX(14px)}
+.voirVidesBtn .vvNb{min-width:22px;padding:1px 6px;border-radius:999px;background:var(--a-remplir);color:#fff;font-size:12px;text-align:center}
+.voirVidesBtn .vvNb:empty{display:none}
+@media(max-width:599px){.voirVidesBtn{right:calc(12px + var(--rail-place,0px));padding:6px 12px 6px 8px;font-size:13px}}
+@media print{.voirVidesBtn{display:none!important}}
+
+/* ---------- Barre du bas : gros « Imprimer / PDF » à la place de « Reste N champs » ---------- */
+#resteBtn{display:none!important}
+.btnbar .btn{min-height:56px;font-size:16px;font-weight:700}
+.btnbar #clearForm{flex:0 1 auto}
+.btnbar .barPrint{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:10px;font-size:18px;font-weight:800;
+  background:var(--oeg-bleu);color:#fff;border:0;border-radius:var(--rayon-bouton,14px);box-shadow:0 6px 16px rgba(8,71,126,.25)}
+.btnbar .barPrint .ic{width:24px;height:24px}
+.btnbar #save{flex:1 1 0;font-size:17px}
+@media(hover:hover) and (pointer:fine){.btnbar .barPrint:hover{background:#0b3f7a}}
+.btnbar .barPrint:active{transform:scale(.97)}
+@media(max-width:520px){.btnbar .btn{min-height:52px}.btnbar .barPrint{font-size:15px;gap:6px}.btnbar .barPrint .ic{width:20px;height:20px}.btnbar #save{font-size:14px}}

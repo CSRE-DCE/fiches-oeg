@@ -146,7 +146,7 @@ async function saveQualityRecord(){
   saveLS(LSC,custom);
   if(!saveLS(LS,records)){records=previous?records.map(x=>x.id===id?previous:x):records.filter(x=>x!==r);return}
   if(previous&&window.clearEditDraft)window.clearEditDraft(id); // modifications enregistrées : leur brouillon n'a plus lieu d'être
-  state.editing=null;$('save').textContent='💾 Enregistrer la fiche';updateCount();renderList();renderQuality();if($('suivi')?.classList.contains('active'))renderSuivi();toast(previous?'Fiche mise à jour ✓':'Fiche enregistrée ✓');
+  state.editing=null;$('save').textContent='Enregistrer la fiche';updateCount();renderList();renderQuality();if($('suivi')?.classList.contains('active'))renderSuivi();toast(previous?'Fiche mise à jour ✓':'Fiche enregistrée ✓');
   if(typeof window.maybeAutoBackup==='function')setTimeout(()=>window.maybeAutoBackup(),1200);
   return true;
   })();
@@ -185,7 +185,7 @@ function renderQuality(){
   renderNCList();renderAudit();
 }
 function renderQualityChecks(){
-  const r=records.find(x=>x.id===val('qualityRecord'));const h=$('qualityChecks');if(!r){$('qualityStatus').value='';h.innerHTML='';return}$('qualityStatus').value=r.lifecycle?.status||'À contrôler';const checks=qualityChecksFor(r);h.innerHTML=checks.map(x=>`<div class="qualityCheck ${x.ok?'ok':(x.warn?'warn':'bad')}">${x.ok?'✓':'✕'} ${qEscape(x.label)}</div>`).join('');
+  const r=records.find(x=>x.id===val('qualityRecord'));const h=$('qualityChecks');if(!r){$('qualityStatus').value='';h.innerHTML='';return}$('qualityStatus').value=r.lifecycle?.status||'À contrôler';const checks=qualityChecksFor(r);h.innerHTML=checks.map(x=>`<div class="qualityCheck ${x.ok?'ok':(x.warn?'warn':'bad')}">${qEscape(x.label)}</div>`).join('');
 }
 $('qualityRecord').onchange=renderQualityChecks;
 $('qualityControl').onclick=async()=>{const id=val('qualityRecord');const r=records.find(x=>x.id===id);if(!r)return toast('Sélectionnez une fiche');const now=new Date().toISOString();r.lifecycle={...(r.lifecycle||{}),status:'À contrôler',updatedAt:now,updatedBy:val('qualityValidator')||qActor(),validationComment:val('qualityValidationComment')||''};r.lifecycle.integrityHash=await sha256(integrityPayload(r));saveLS(LS,records);await audit('RETOUR_A_CONTROLER',id,{comment:r.lifecycle.validationComment});renderQuality();renderQualityChecks();toast('Fiche remise à contrôler');};
@@ -380,22 +380,22 @@ function listConflictHtml(f){
   if(!f.conflict)return '';
   const o=records.find(x=>x.id===f.conflict.originalId),a=recordStamp(f),b=o?recordStamp(o):'';
   const origine=o?'modifiée le '+qEscape(stampText(b))+(b>a?' (plus récente)':a>b?' (plus ancienne)':''):'introuvable';
-  return `<div class="meta" style="margin-top:5px;color:var(--red);font-weight:800">⚠ Copie de conflit (version ${qEscape(f.conflict.origine||'')}, détectée le ${qEscape(new Date(f.conflict.detectedAt).toLocaleString('fr-FR'))}) — cette copie : modifiée le ${qEscape(stampText(a))} ; fiche d’origine : ${origine}. Comparez, gardez la bonne et supprimez l’autre.</div>`;
+  return `<div class="meta" style="margin-top:5px;color:var(--red);font-weight:800">${icone('alerte')} Copie de conflit (version ${qEscape(f.conflict.origine||'')}, détectée le ${qEscape(new Date(f.conflict.detectedAt).toLocaleString('fr-FR'))}) — cette copie : modifiée le ${qEscape(stampText(a))} ; fiche d’origine : ${origine}. Comparez, gardez la bonne et supprimez l’autre.</div>`;
 }
 function listCardHtml(f){
   const st=f.lifecycle?.status||'À contrôler',nc=openNCsFor(f.id).length;
   return `<div class="listtop"><div><div class="listname">${qEscape(f.station)}</div>`
     +`<div class="meta">${qEscape(f.network)} · ${qEscape(f.activity||'')}${f.network==='BIO'&&f.bioOperation?' · '+qEscape(f.bioOperation):''} · ${qEscape(f.date||'')} · ${qEscape(listHours(f))}</div></div>`
     +`<span class="badge">${qEscape(st)}</span></div>`
-    +(f.prelevementRealise==='Non'?'<div class="meta" style="margin-top:5px;color:var(--red);font-weight:800">⛔ Prélèvement non réalisé</div>':'')
-    +`<div class="meta" style="margin-top:5px">${nc?`⚠ ${nc} NC ouverte(s)`:'✓ Aucune NC ouverte'} · Version ${qEscape(f.lifecycle?.version||1)}</div>`
+    +(f.prelevementRealise==='Non'?'<div class="meta" style="margin-top:5px;color:var(--red);font-weight:800">'+icone('interdit')+' Prélèvement non réalisé</div>':'')
+    +`<div class="meta" style="margin-top:5px">${nc?icone('alerte')+` ${nc} NC ouverte(s)`:icone('coche')+' Aucune NC ouverte'} · Version ${qEscape(f.lifecycle?.version||1)}</div>`
     +recordDatesHtml(f)+listConflictHtml(f)
-    +'<div class="actions" style="margin-top:8px"><button class="btn ghost small" data-a="edit">✏ Modifier</button><button class="btn ghost small" data-a="dup">⧉ Dupliquer</button><button class="btn danger small" data-a="del">🗑 Supprimer</button><button class="btn ghost small" data-a="xls">📊 Excel</button></div>';
+    +'<div class="actions" style="margin-top:8px"><button class="btn ghost small" data-a="edit">'+icone('crayon')+' Modifier</button><button class="btn ghost small" data-a="dup">'+icone('dupliquer')+' Dupliquer</button><button class="btn danger small" data-a="del">'+icone('corbeille')+' Supprimer</button><button class="btn ghost small" data-a="xls">'+icone('tableur')+' Excel</button></div>';
 }
 const LIST_ACTIONS={
   edit:f=>{loadRecord(f.id);showTab('new');window.scrollTo(0,0)},
   // Dupliquer : même contenu, nouvelle fiche (ni signature ni lien avec la fiche d'origine)
-  dup:f=>{LIST_ACTIONS.edit(f);state.editing=null;state.signature=null;if(window.syncCanvases)syncCanvases();$('save').textContent='💾 Enregistrer la fiche'},
+  dup:f=>{LIST_ACTIONS.edit(f);state.editing=null;state.signature=null;state.signature2=null;if(window.syncCanvases)syncCanvases();$('save').textContent='Enregistrer la fiche'},
   del:async f=>{
     if(!confirm('Supprimer cette fiche ?'))return;
     records=records.filter(x=>x.id!==f.id);saveLS(LS,records);
