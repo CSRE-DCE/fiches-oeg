@@ -48,7 +48,8 @@
 })();
 
 /* Gouttes scintillantes : une partie des gouttes du motif de fond, choisies au hasard, s'allument et s'éteignent
- * lentement, sur place (aucun déplacement), chacune dans une couleur de la charte. Elles occupent exactement la
+ * sur place (aucun déplacement), chacune dans une couleur de la charte ; à chaque scintillement, une autre goutte
+ * du motif est tirée au hasard. Elles occupent exactement la
  * place des gouttes du motif (img/fond-gouttes.svg, tuile 104 × 140 affichée à 52 × 70 px depuis le coin de l'écran).
  * Écran seulement. */
 (function(){
@@ -63,11 +64,17 @@
     const cases=[];for(let r=0;r<rangs;r++)for(let c=0;c<cols;c++)cases.push([r,c]);
     for(let i=cases.length-1;i>0;i--){const j=tirer(i+1);[cases[i],cases[j]]=[cases[j],cases[i]]}
     const n=Math.round(cases.length*PART),frag=document.createDocumentFragment();
+    const pris=new Set();
+    // Pose la goutte sur une case du motif libre, dans une couleur tirée au hasard
+    const poser=(u,r,c)=>{if(u._k)pris.delete(u._k);u._k=r+'-'+c;pris.add(u._k);
+      u.setAttribute('x',String(3+52*c+(r%2?26:0)));u.setAttribute('y',String(70*r));u.setAttribute('fill',COULEURS[tirer(COULEURS.length)])};
+    const ailleurs=u=>{let r,c,k=0;do{r=tirer(rangs);c=tirer(cols);k++}while(pris.has(r+'-'+c)&&k<30);poser(u,r,c)};
     cases.slice(0,n).forEach(([r,c])=>{
       const u=document.createElementNS(NS,'use');u.setAttribute('href','#gVive');u.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href','#gVive');
-      u.setAttribute('class','gVive');u.setAttribute('x',String(3+52*c+(r%2?26:0)));u.setAttribute('y',String(70*r));
-      u.setAttribute('fill',COULEURS[tirer(COULEURS.length)]);
+      u.setAttribute('class','gVive');poser(u,r,c);
       const duree=1.2+Math.random()*1.8;u.style.animationDuration=duree.toFixed(1)+'s';u.style.animationDelay=(-Math.random()*duree).toFixed(1)+'s';
+      // Fin d'un scintillement (goutte éteinte) : le suivant a lieu sur une autre goutte du motif, tirée au hasard
+      u.addEventListener('animationiteration',()=>ailleurs(u));
       frag.appendChild(u);
     });
     g.replaceChildren(frag);
