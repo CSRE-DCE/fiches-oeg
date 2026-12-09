@@ -108,7 +108,7 @@ function renderCampaign(){
   const p=campaignProgress(net,sSel.value),pct=p.total?Math.round((p.faites+p.nonRealisees)/p.total*100):0;
   const kpi=(k,v,m)=>`<div class="dashKpi"><div class="k">${k}</div><div class="v">${v}</div><div class="meta">${m}</div></div>`;
   $('campKpis').innerHTML=kpi('Stations programmées',p.total,pct+' % visitées')+kpi('Faites',p.faites,'prélèvement réalisé')+kpi('Non réalisées',p.nonRealisees,'visite sans prélèvement')+kpi('Restant à faire',p.aFaire,'pas encore de fiche')+kpi('Fiches à valider',p.aValider,'à contrôler / valider');
-  const lab={faite:'<span class="campOk">✓ Faite</span>',nonRealisee:'<span class="campNr">⛔ Non réalisée</span>',aFaire:'<span class="campTodo">⏳ À faire</span>'};
+  const lab={faite:'<span class="campOk">'+icone('coche')+'Faite</span>',nonRealisee:'<span class="campNr">'+icone('interdit')+'Non réalisée</span>',aFaire:'<span class="campTodo">'+icone('sablier')+'À faire</span>'};
   $('campTable').querySelector('tbody').innerHTML=p.rows.map(x=>`<tr class="camp_${x.etat}"><td>${escapeHTML(x.s.nom)}${x.s.op?` <span class="meta">${escapeHTML(x.s.op)}</span>`:''}${x.s.horsProgramme?' <span class="meta">(hors programme)</span>':''}</td><td>${escapeHTML(x.s.code||x.s.code_bss||'')}</td><td>${lab[x.etat]}</td><td>${escapeHTML(x.rec?.date?x.rec.date.split('-').reverse().join('/'):'')}</td><td>${x.rec?escapeHTML(x.rec.lifecycle?.status||'À contrôler')+(x.aValider?' — <b>à valider</b>':''):''}</td></tr>`).join('')||'<tr><td colspan="5">Aucune station programmée.</td></tr>';
 }
 $('campNetwork')?.addEventListener('change',renderCampaign);

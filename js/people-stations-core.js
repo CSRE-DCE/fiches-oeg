@@ -87,7 +87,7 @@ q('routeUsePosition')?.addEventListener('click',()=>{if(!navigator.geolocation)r
 
 q('geolocateBtn')?.addEventListener('click',()=>{if(!navigator.geolocation)return toast('Géolocalisation non disponible sur cet appareil/navigateur');if(typeof latLonToUtm!=='function')return toast('Module de conversion GPS non chargé — rechargez la page.');navigator.geolocation.getCurrentPosition(p=>{const zone=/21/.test(val('projection'))?21:22;const [x,y]=latLonToUtm(p.coords.latitude,p.coords.longitude,zone);q('xT').value=x.toFixed(2);q('yT').value=y.toFixed(2);updateDistance();toast('Position GPS renseignée ✓')},err=>toast(geoErrorMessage(err)),{enableHighAccuracy:true,timeout:10000,maximumAge:0})});
 
-q('qualityRecord')?.addEventListener('change',()=>{if(q('qualityEditBtn'))return;const b=document.createElement('button');b.id='qualityEditBtn';b.className='btn ghost small';b.textContent='✏ Modifier la fiche';q('qualityChecks').parentElement.insertBefore(b,q('qualityChecks'));b.onclick=()=>{if(val('qualityRecord')){loadRecord(val('qualityRecord'));document.querySelector('[data-tab="new"]').click()}}});
+q('qualityRecord')?.addEventListener('change',()=>{if(q('qualityEditBtn'))return;const b=document.createElement('button');b.id='qualityEditBtn';b.className='btn ghost small';b.innerHTML=icone('crayon')+' Modifier la fiche';q('qualityChecks').parentElement.insertBefore(b,q('qualityChecks'));b.onclick=()=>{if(val('qualityRecord')){loadRecord(val('qualityRecord'));document.querySelector('[data-tab="new"]').click()}}});
 const pb=q('printBtn');if(pb)pb.onclick=()=>{if(window.preparePrint)window.preparePrint();if(window.printFiche)window.printFiche();else window.print()};
 // La navigation entre onglets est gérée par showTab() dans app-core.js (gestionnaire unique).
 window.clearFormNoConfirm=clearFormNoConfirm;window.saveQualityRecord=saveQualityRecord;
@@ -96,7 +96,7 @@ window.clearFormNoConfirm=clearFormNoConfirm;window.saveQualityRecord=saveQualit
 // n'étaient pas vidées et la fiche suivante reprenait observations, réponses qualité, conditions
 // du site... Les cases à cocher / boutons radio sont décochés sans toucher à leur valeur.
 // opts.keepDraft : ne pas effacer le brouillon (il concerne alors une autre fiche, non enregistrée).
-function clearFormNoConfirm(opts){if(state?.editing&&window.clearEditDraft)window.clearEditDraft(state.editing);document.body.classList.remove('nonRealise');state={network:null,activity:null,bioOperation:null,session:null,station:null,editing:null,preleveurs:[],photos:[],draw:null,signature:null};clearFicheFields();document.querySelectorAll('#networks .chip').forEach(c=>c.classList.remove('sel'));fill('station',[]);$('activityWrap').classList.add('hide');$('sessionWrap').classList.add('hide');hideForm();renderPre();if(window.drawPhotoGroups)drawPhotoGroups();$('save').textContent='💾 Enregistrer la fiche';if(window.clearDraft&&!(opts&&opts.keepDraft))window.clearDraft();if(window.syncCanvases)window.syncCanvases()}
+function clearFormNoConfirm(opts){if(state?.editing&&window.clearEditDraft)window.clearEditDraft(state.editing);document.body.classList.remove('nonRealise');state={network:null,activity:null,bioOperation:null,session:null,station:null,editing:null,preleveurs:[],photos:[],draw:null,signature:null};clearFicheFields();document.querySelectorAll('#networks .chip').forEach(c=>c.classList.remove('sel'));fill('station',[]);$('activityWrap').classList.add('hide');$('sessionWrap').classList.add('hide');hideForm();renderPre();if(window.drawPhotoGroups)drawPhotoGroups();$('save').textContent='Enregistrer la fiche';if(window.clearDraft&&!(opts&&opts.keepDraft))window.clearDraft();if(window.syncCanvases)window.syncCanvases()}
 
 // ---------- Brouillon automatique (protège contre la perte de saisie en cours) ----------
 // Enregistre périodiquement, dans IndexedDB (repli localStorage ; jamais dans "records"), le contenu de la
@@ -160,7 +160,7 @@ function clearFormNoConfirm(opts){if(state?.editing&&window.clearEditDraft)windo
     const r=draft.record,when=new Date(draft.savedAt).toLocaleString('fr-FR');
     const label=[r.station,r.network,r.date].filter(Boolean).join(' · ');
     const div=document.createElement('div');div.id='draftBanner';div.className='banner info';
-    div.innerHTML='📝 Brouillon non enregistré retrouvé ('+escapeHTML(label||'fiche en cours')+', enregistré le '+escapeHTML(when)+'). <button type="button" class="btn primary small" id="draftRestoreBtn" style="margin-left:8px">Reprendre</button> <button type="button" class="btn ghost small" id="draftDiscardBtn">Ignorer</button>';
+    div.innerHTML=icone('note')+' Brouillon non enregistré retrouvé ('+escapeHTML(label||'fiche en cours')+', enregistré le '+escapeHTML(when)+'). <button type="button" class="btn primary small" id="draftRestoreBtn" style="margin-left:8px">Reprendre</button> <button type="button" class="btn ghost small" id="draftDiscardBtn">Ignorer</button>';
     const host=q('new');if(host)host.insertBefore(div,host.firstChild);
     q('draftRestoreBtn').onclick=()=>{
       if(state.editing&&!(window.leaveEditedFiche&&window.leaveEditedFiche()))return;
@@ -168,7 +168,7 @@ function clearFormNoConfirm(opts){if(state?.editing&&window.clearEditDraft)windo
       document.querySelector('[data-tab="new"]')?.click();
       loadRecord(r.id);
       const idx=records.findIndex(x=>x.id===r.id);if(idx>-1)records.splice(idx,1);
-      state.editing=null;draftId=r.id;$('save').textContent='💾 Enregistrer la fiche';
+      state.editing=null;draftId=r.id;$('save').textContent='Enregistrer la fiche';
       div.remove();toast('Brouillon restauré ✓');
     };
     q('draftDiscardBtn').onclick=()=>window.clearDraft();
@@ -178,7 +178,7 @@ function clearFormNoConfirm(opts){if(state?.editing&&window.clearEditDraft)windo
     const r=d.record,when=new Date(d.savedAt).toLocaleString('fr-FR');
     const label=[r.station,r.network,r.date].filter(Boolean).join(' · ');
     const div=document.createElement('div');div.id='editDraftBanner_'+id;div.className='banner info';
-    div.innerHTML='📝 Modifications non enregistrées retrouvées pour la fiche '+escapeHTML(label||id)+' (le '+escapeHTML(when)+'). <button type="button" class="btn primary small" style="margin-left:8px" data-a="restore">Reprendre</button> <button type="button" class="btn ghost small" data-a="discard">Ignorer</button>';
+    div.innerHTML=icone('note')+' Modifications non enregistrées retrouvées pour la fiche '+escapeHTML(label||id)+' (le '+escapeHTML(when)+'). <button type="button" class="btn primary small" style="margin-left:8px" data-a="restore">Reprendre</button> <button type="button" class="btn ghost small" data-a="discard">Ignorer</button>';
     const host=q('new');if(host)host.insertBefore(div,host.firstChild);
     div.querySelector('[data-a="restore"]').onclick=()=>{
       if(state.editing&&state.editing!==id&&!(window.leaveEditedFiche&&window.leaveEditedFiche()))return;
@@ -196,7 +196,7 @@ function clearFormNoConfirm(opts){if(state?.editing&&window.clearEditDraft)windo
         const i=records.indexOf(orig);records[i]=r;try{loadRecord(id)}finally{records[i]=orig}
       }else{
         // Fiche supprimée entre-temps : les modifications sont reprises comme une nouvelle fiche
-        records.push(r);loadRecord(id);records.splice(records.indexOf(r),1);state.editing=null;$('save').textContent='💾 Enregistrer la fiche';
+        records.push(r);loadRecord(id);records.splice(records.indexOf(r),1);state.editing=null;$('save').textContent='Enregistrer la fiche';
         // Désormais une fiche nouvelle (couverte par le brouillon de saisie) : le bandeau ne revient plus à chaque démarrage
         window.clearEditDraft(id);
       }

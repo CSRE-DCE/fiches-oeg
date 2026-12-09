@@ -291,16 +291,17 @@ window.ficheFileBase=ficheFileBase;
 
 /* Icônes des moyens de transport, partagées par la carte, l'itinéraire, l'éditeur d'accès et le CRT. */
 const TRANSPORT_ICONS={
-  'Voiture':'🚗',
-  '4x4':'🚙',
-  'À pied':'🥾',
-  'Bateau motorisé':'🚤',
-  'Bateau motorisé / pirogue':'🛶',
-  'Canoë / kayak':'🛶',
-  'Avion':'✈️',
-  'Autre':'📍'
+  'Voiture':'voiture',
+  '4x4':'toutterrain',
+  'Véhicule tout-terrain':'toutterrain',
+  'À pied':'pied',
+  'Bateau motorisé':'bateau',
+  'Bateau motorisé / pirogue':'pirogue',
+  'Canoë / kayak':'pirogue',
+  'Avion':'avion',
+  'Autre':'repere'
 };
-function transportIcon(mode){return TRANSPORT_ICONS[mode]||'📍'}
+function transportIcon(mode){return icone(TRANSPORT_ICONS[mode]||'repere')}
 function transportLabel(mode){return transportIcon(mode)+' '+mode}
 
 const RCO_SESSION_IA = 'S1 - Octobre 2026';
@@ -446,7 +447,7 @@ function setupMarketImport(){
       return `<div class="miDiffRow"><label class="check"><input type="checkbox" class="miDiffCheck" checked data-code="${escapeHTML(String(o[key]))}"><span><b>${escapeHTML(String(o.nom||o[key]))}</b> (${escapeHTML(String(o[key]))}) ${badge}</span></label><div class="miDiffDetail">${detail}</div></div>`;
     }).join('');
     const missing=current.filter(s=>!imported.some(o=>String(o[key])===String(s[key]||s.code||s.nom)));
-    const missingHtml=missing.length?`<div class="banner warn">⚠️ ${missing.length} station(s) du référentiel actuel absente(s) du fichier importé — elles ne sont pas supprimées automatiquement : ${missing.map(s=>escapeHTML(s.nom)).join(', ')}</div>`:'';
+    const missingHtml=missing.length?`<div class="banner warn">${icone('alerte')} ${missing.length} station(s) du référentiel actuel absente(s) du fichier importé — elles ne sont pas supprimées automatiquement : ${missing.map(s=>escapeHTML(s.nom)).join(', ')}</div>`:'';
     $('miDiff').innerHTML=(rowsHtml||'<div class="hint">Aucune différence détectée : le fichier correspond déjà au référentiel actuel.</div>')+missingHtml;
     window.__miImportedRows=imported;window.__miGroupKey=key;
     $('miApply').disabled=!rowsHtml;
@@ -1139,7 +1140,7 @@ function buildSample(){
 function sedimentPanel(prefix,title='Échantillonnage de sédiments'){
   const p=prefix;
   return `<div class="sedimentPanel">
-    <div class="sedimentTitle">🪣 ${title}</div>
+    <div class="sedimentTitle">${icone('flacon')} ${title}</div>
     <div class="sedimentRow"><div class="sedimentLabel">Prélèvement de sédiments réalisé ?</div><div class="sedimentValue">${yesNo(p+'Sed')}</div></div>
     <div id="${p}SedDetails" class="hide">
       <div class="sedimentRow"><div class="sedimentLabel">Port de gants nitriles à usage unique ?</div><div class="sedimentValue">${yesNo(p+'SedGants')}</div></div>
@@ -1180,12 +1181,12 @@ function buildSpecific(){
     const s=getStation();
     const isFishStation=(DATA.BIO_FISH||[]).some(x=>(x.code||x.code_bss||x.nom)===(s?.code||s?.code_bss||s?.nom));
     const species=['Chevaine','Barbeau fluviatile','Gardon','Brème commune','Perche','Truite (pour les lacs)'];
-    const ceModule=`<div class="bioModuleTitle">🌊 Module Cours d’eau</div>
+    const ceModule=`<div class="bioModuleTitle">${icone('vague')} Module Cours d’eau</div>
       <div class="banner info"><b>Fiche BIO par station.</b> Opération sélectionnée : <b>${escapeHTML(state.bioOperation||'—')}</b>.</div>
       <div class="grid2"><div class="field"><label>Référence opération Eau / Cours d’eau</label><input id="bioSemaine"></div><div class="field"><label>Lecture échelle / information hydrométrique (m)</label><input id="bioEchelle"></div>
       ${state.bioOperation==='PC+IA+ADNe'?'<div class="field"><label>Référence prélèvement ADNe</label><input id="adneRef"></div><div class="field"><label>Observation ADNe</label><input id="adneObs"></div>':''}
-      ${state.bioOperation==='PC+IA+Phyto'?'<div class="field"><label>Référence prélèvement Phytoplancton</label><input id="phytoRef"></div><div class="field"><label>Observation Phytoplancton</label><input id="phytoObs"></div></div><div class="banner info">🔬 <b>Consignes ONEMA — fixation et conservation du phytoplancton.</b> Fixation au Lugol alcalin : environ 0,5&nbsp;% dans l’échantillon (≈ 8 gouttes / 100 mL, teinte brun clair « whisky »). Conservation : 3 semaines maximum à l’obscurité à température ambiante, ou 12 mois si maintenu au froid et à l’obscurité (1 à 4&nbsp;°C). Pour une conservation plus longue (2 ans minimum requis), une double fixation au glutaraldéhyde (0,5&nbsp;%) ou au formol (5&nbsp;%) est indispensable. Filtration chlorophylle : privilégier un filtrat exempt de lumière, jusqu’au dosage (norme NF T90-117).</div><div class="grid2"><div class="field"><label>Fixateur utilisé</label><select id="phytoFixateur"><option value="">— sélectionner —</option><option>Lugol alcalin</option><option>Glutaraldéhyde</option><option>Formol</option><option>Lugol + double fixation</option></select></div><div class="field"><label>Volume de fixateur ajouté (mL)</label><input id="phytoFixateurVol" type="number" step="any"></div><div class="field"><label>Volume filtré pour la chlorophylle (mL)</label><input id="phytoChloroVol" type="number" step="any"></div><div class="field"><label>Transparence — disque de Secchi (m)</label><input id="phytoSecchi" type="number" step="any"></div>':''}</div>`;
-    const bioteModule=isFishStation?`<div class="bioModuleTitle">🐟 Module Biote (poissons)</div>
+      ${state.bioOperation==='PC+IA+Phyto'?'<div class="field"><label>Référence prélèvement Phytoplancton</label><input id="phytoRef"></div><div class="field"><label>Observation Phytoplancton</label><input id="phytoObs"></div></div><div class="banner info">'+icone('loupe')+' <b>Consignes ONEMA — fixation et conservation du phytoplancton.</b> Fixation au Lugol alcalin : environ 0,5&nbsp;% dans l’échantillon (≈ 8 gouttes / 100 mL, teinte brun clair « whisky »). Conservation : 3 semaines maximum à l’obscurité à température ambiante, ou 12 mois si maintenu au froid et à l’obscurité (1 à 4&nbsp;°C). Pour une conservation plus longue (2 ans minimum requis), une double fixation au glutaraldéhyde (0,5&nbsp;%) ou au formol (5&nbsp;%) est indispensable. Filtration chlorophylle : privilégier un filtrat exempt de lumière, jusqu’au dosage (norme NF T90-117).</div><div class="grid2"><div class="field"><label>Fixateur utilisé</label><select id="phytoFixateur"><option value="">— sélectionner —</option><option>Lugol alcalin</option><option>Glutaraldéhyde</option><option>Formol</option><option>Lugol + double fixation</option></select></div><div class="field"><label>Volume de fixateur ajouté (mL)</label><input id="phytoFixateurVol" type="number" step="any"></div><div class="field"><label>Volume filtré pour la chlorophylle (mL)</label><input id="phytoChloroVol" type="number" step="any"></div><div class="field"><label>Transparence — disque de Secchi (m)</label><input id="phytoSecchi" type="number" step="any"></div>':''}</div>`;
+    const bioteModule=isFishStation?`<div class="bioModuleTitle">${icone('poisson')} Module Biote (poissons)</div>
       <div class="banner info">Station rattachée au suivi biote (poissons) — opération de pêche, conditionnement et transport à compléter en plus du module Cours d’eau.</div>
       <div class="grid2">
         <div class="field"><label>Identification du lot (référence unique)</label><input id="fishLot"></div>
@@ -1563,7 +1564,7 @@ function clearForm(){
   document.querySelectorAll('input,textarea').forEach(e=>{if(e.type!=='file'&&e.type!=='radio'&&e.type!=='checkbox')e.value=''});
   document.querySelectorAll('select').forEach(e=>e.value='');document.querySelectorAll('input[type=radio],input[type=checkbox]').forEach(e=>e.checked=false);
   document.querySelectorAll('#networks .chip').forEach(c=>c.classList.remove('sel'));fill('station',[]);
-  $('activityWrap').classList.add('hide');$('sessionWrap').classList.add('hide');hideForm();renderPre();renderPhotos();if(window.drawPhotoGroups)drawPhotoGroups();if(window.clearDraft)window.clearDraft();$('save').textContent='💾 Enregistrer la fiche';
+  $('activityWrap').classList.add('hide');$('sessionWrap').classList.add('hide');hideForm();renderPre();renderPhotos();if(window.drawPhotoGroups)drawPhotoGroups();if(window.clearDraft)window.clearDraft();$('save').textContent='Enregistrer la fiche';
   syncCanvases(); // efface schéma et signature de la fiche précédente
 }
 $('clearForm').onclick=clearForm;
@@ -1668,7 +1669,7 @@ function loadRecord(id){
   // Signataire : la liste est reconstruite d'après l'organisme ; un signataire hors liste
   // (HYDRECO, DGTM, opérateur supprimé…) était effacé, puis perdu à l'enregistrement.
   {const sn=$('signName');if(sn&&f.signName){if(![...sn.options].some(o=>o.value===f.signName))sn.add(new Option(f.signName,f.signName));sn.value=f.signName}}
-  renderPhotos();if(window.drawPhotoGroups)drawPhotoGroups();updateDistance();$('save').textContent='💾 Mettre à jour la fiche';window.scrollTo(0,0);
+  renderPhotos();if(window.drawPhotoGroups)drawPhotoGroups();updateDistance();$('save').textContent='Mettre à jour la fiche';window.scrollTo(0,0);
   if(f._archived)toast('⚠️ Fiche allégée : '+(f._archivedPhotoCount||0)+' photo(s) retirée(s) du stockage local (déjà sauvegardés ailleurs). Réimportez le fichier original pour les revoir/modifier.');
   })(id);
   /* Restaure les champs qualité / traçabilité étendus (ancien correctif) */

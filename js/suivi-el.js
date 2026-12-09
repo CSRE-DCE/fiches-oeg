@@ -387,11 +387,11 @@ function renderNetProfile(net,s,grid){
 // ---------- Barre de choix de la vue (au-dessus des graphes) ----------
 function clearSuiviEL(){const b=$('suiviElBar');if(b)b.remove()}
 const SUIVI_VIEWS={
-  EL:[['evolution','📈 Évolution par session','Surface, intermédiaire et fond sur le même graphe, session après session.'],
-      ['profondeur','⬇️ Profil de profondeur','Profondeur (m) en ordonnée : une courbe par session, de la surface au fond.'],
-      ['estuaire','↔️ Profil longitudinal de l’estuaire','Stations de l’estuaire de l’amont vers la mer (classées du sud au nord), une courbe par session, à la profondeur choisie. La station sélectionnée est surlignée.']],
-  river:[['evolution','📈 Évolution par session','Un graphe par paramètre, session après session.'],
-      ['bassin','↔️ Profil longitudinal du bassin','Stations mesurées du bassin versant de l’amont vers l’aval (classées du sud au nord, les fleuves de Guyane coulant vers la mer ; les affluents se placent selon leur latitude), une courbe par session. La station sélectionnée est surlignée.']]
+  EL:[['evolution','Évolution par session','Surface, intermédiaire et fond sur le même graphe, session après session.'],
+      ['profondeur','Profil de profondeur','Profondeur (m) en ordonnée : une courbe par session, de la surface au fond.'],
+      ['estuaire','Profil longitudinal de l’estuaire','Stations de l’estuaire de l’amont vers la mer (classées du sud au nord), une courbe par session, à la profondeur choisie. La station sélectionnée est surlignée.']],
+  river:[['evolution','Évolution par session','Un graphe par paramètre, session après session.'],
+      ['bassin','Profil longitudinal du bassin','Stations mesurées du bassin versant de l’amont vers l’aval (classées du sud au nord, les fleuves de Guyane coulant vers la mer ; les affluents se placent selon leur latitude), une courbe par session. La station sélectionnée est surlignée.']]
 };
 // Affiche la barre de vues du réseau et, sauf pour l'évolution des cours d'eau (graphes d'app-core.js),
 // les graphes de la vue choisie. Renvoie true si les graphes sont tracés ici.

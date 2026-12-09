@@ -162,11 +162,11 @@
       }
       if(pb.warnings.length&&!confirm('Avant d’enregistrer, vérifiez :\n\n• '+pb.warnings.join('\n• ')+'\n\nEnregistrer quand même ?')){highlight(pb.fields);return}
       saving=true;saveBtn.disabled=true;
-      const label=saveBtn.textContent;saveBtn.textContent='⏳ Enregistrement…';
+      const label=saveBtn.textContent;saveBtn.textContent='Enregistrement…';
       try{await originalSave.call(this,ev)}
       finally{
         saving=false;saveBtn.disabled=false;clearHighlights();
-        if(saveBtn.textContent==='⏳ Enregistrement…')saveBtn.textContent=label;
+        if(saveBtn.textContent==='Enregistrement…')saveBtn.textContent=label;
       }
     };
   }
@@ -188,11 +188,11 @@
       let main,level;
       const st=window.OEGSync?.backupStatus?await window.OEGSync.backupStatus():null;
       if(!st||!st.configured){
-        main=st&&st.localNeedsPermission?'⚠ Dossier de sauvegarde à réautoriser':'⚠ Sauvegarde automatique non configurée';level='warn';
+        main=st&&st.localNeedsPermission?'Dossier de sauvegarde à réautoriser':'Sauvegarde automatique non configurée';level='warn';
       }else if(st.pending){
-        main=`⏳ ${st.pending} fiche${st.pending>1?'s':''} à sauvegarder`;level='warn';
+        main=`${st.pending} fiche${st.pending>1?'s':''} à sauvegarder`;level='warn';
       }else{
-        main=`✓ ${st.total} fiche${st.total>1?'s':''} sauvegardée${st.total>1?'s':''}`;level='ok';
+        main=`${st.total} fiche${st.total>1?'s':''} sauvegardée${st.total>1?'s':''}`;level='ok';
       }
       const sub=[];
       if(!navigator.onLine)sub.push('hors ligne');
@@ -222,9 +222,9 @@
   const data=$('data');
   if(data){
     const card=document.createElement('div');card.className='card';card.id='endOfDayCard';
-    card.innerHTML='<h2>🌙 Fin de journée</h2>'+
+    card.innerHTML='<h2>'+icone('lune')+' Fin de journée</h2>'+
       '<p class="note">Un seul bouton avant de ranger la tablette : envoie toutes les fiches vers le dossier de sauvegarde et Google Drive (si configurés), puis télécharge un export JSON complet de sécurité.</p>'+
-      '<button class="btn primary" id="endOfDayBtn" type="button">🌙 Clôturer la journée</button><div id="endOfDayResult" style="margin-top:9px"></div>';
+      '<button class="btn primary" id="endOfDayBtn" type="button">'+icone('lune')+' Clôturer la journée</button><div id="endOfDayResult" style="margin-top:9px"></div>';
     data.insertBefore(card,data.firstChild);
     const btn=$('endOfDayBtn'),out=$('endOfDayResult');
     btn.onclick=async()=>{
