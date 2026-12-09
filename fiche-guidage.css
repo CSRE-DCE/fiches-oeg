@@ -363,7 +363,7 @@ body.sans-animations #networks.appel .chip{box-shadow:0 0 0 3px rgba(0,168,154,.
 #insituCard table tbody tr:not([data-famille])>td:first-child .hint{margin-top:2px;font-size:12px;font-weight:500;color:var(--discret)}
 #insituCard table tbody tr:not([data-famille])>td.hint{font-size:12px;color:var(--discret)}
 /* Intertitres des chapitres (« Conditions générales »…) en vert-turquoise */
-.elSectionTitle,.bioModuleTitle,.gTitre{color:#00897E!important}
+.elSectionTitle,.bioModuleTitle,.gTitre{color:var(--oeg-turquoise)!important}
 /* Conditions du site EL : « Coefficient de marée » à gauche, « Marée » à droite */
 @media(min-width:600px){
   #siteCard .grid2:has(#elCoefMaree){grid-template-columns:repeat(2,minmax(0,1fr))!important}
