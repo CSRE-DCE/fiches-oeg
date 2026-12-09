@@ -364,6 +364,7 @@
                             </div>
 </div>
 <div class="card hide" id="signCard"><h2>10 · Signature opérateur</h2>
+<div class="sigBloc" id="sig1Bloc">
 <div class="field"><label>Signature opérateur</label>
 <select id="signName">
   <option value="">— sélectionner un opérateur —</option>
@@ -373,6 +374,21 @@
   </canvas>
   <div class="actions">
     <button class="btn ghost small" id="clearSig">Effacer signature</button>
+    </div>
+</div>
+<div class="sigBloc" id="sig2Bloc">
+<div class="field"><label>Signature opérateur 2</label>
+<select id="signName2">
+  <option value="">— second opérateur (facultatif) —</option>
+  </select>
+  </div>
+  <canvas id="signature2" class="sign">
+  </canvas>
+  <div class="actions">
+    <button class="btn ghost small" id="clearSig2">Effacer signature</button>
+    </div>
+</div>
+  <div class="actions">
     <button class="btn ghost small" id="printBtn"><svg class="ic" aria-hidden="true"><use href="#i-imprimer"/></svg> Imprimer / PDF</button>
     </div>
     <div class="hint">Signature tactile adaptée mobile/tablette.</div>
@@ -826,7 +842,7 @@ id="managementCard"><h2>Gestion opérateur & équipements GMAO</h2>
 
 <body>
 
-<script type="module" src="js/geo.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="js/icones.js"></script><script src="js/pictos.js"></script><script src="js/data.js"></script><script src="js/app-core.js"></script><script src="js/suivi-el.js"></script><script src="js/fiche-print.js"></script><script src="js/dashboard.js"></script><script src="js/quality.js"></script><script src="js/quality-automation.js"></script><script src="js/people-stations-core.js"></script><script src="js/acces-stations.js"></script><script src="js/crt-access.js"></script><script src="js/stations-map.js"></script><script src="js/sync.js"></script><script src="js/terrain.js"></script><script src="js/fiche-guidage.js"></script>
+<script type="module" src="js/geo.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="js/icones.js"></script><script src="js/pictos.js"></script><script src="js/data.js"></script><script src="js/app-core.js"></script><script src="js/suivi-el.js"></script><script src="js/fiche-print.js"></script><script src="js/dashboard.js"></script><script src="js/quality.js"></script><script src="js/quality-automation.js"></script><script src="js/people-stations-core.js"></script><script src="js/acces-stations.js"></script><script src="js/crt-access.js"></script><script src="js/stations-map.js"></script><script src="js/sync.js"></script><script src="js/terrain.js"></script><script src="js/fiche-guidage.js"></script><script src="js/animations.js"></script>
 <script src="version.js"></script>
 <script>
 window.APP_BUILD=(self.OEG_BUILD_DATE||'?')+' · build '+(self.OEG_BUILD||'?');

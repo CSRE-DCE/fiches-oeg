@@ -93,7 +93,7 @@ function saveLS(key,valeur){
   }
 }
 function escapeHTML(v){return String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;')}
-function toast(t){let x=document.createElement('div');x.textContent=t;x.style.cssText='position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#08477e;color:#fff;padding:10px 16px;border-radius:24px;z-index:9999;font-weight:800;font-size:13px';document.body.appendChild(x);setTimeout(()=>x.remove(),2200)}
+function toast(t){let x=document.createElement('div');x.className='toastOeg';x.setAttribute('role','status');x.textContent=t;x.style.cssText='position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#08477e;color:#fff;padding:10px 16px;border-radius:24px;z-index:9999;font-weight:800;font-size:13px';document.body.appendChild(x);setTimeout(()=>x.classList.add('sort'),1950);setTimeout(()=>x.remove(),2200)}
 
 // ---- Impression fidèle de la fiche terrain ----
 // Un champ <input>/<select>/<textarea> imprimé est rogné à sa largeur/hauteur visible : une valeur
@@ -265,7 +265,7 @@ function accessKey(x){const c=x&&x.code;return (c&&c!=='Non défini')?String(c):
   if(nc.length===1&&!a[nc[0].nom]){a[nc[0].nom]=a['Non défini'];delete a['Non défini']}})(); // une seule station sans code : sa fiche d'accès lui est rendue
 custom.equipements=custom.equipements||[];
 
-let state={network:null,activity:null,bioOperation:null,session:null,station:null,editing:null,preleveurs:[],photos:[],draw:null,signature:null};
+let state={network:null,activity:null,bioOperation:null,session:null,station:null,editing:null,preleveurs:[],photos:[],draw:null,signature:null,signature2:null};
 
 const NETWORKS=[
   ['RCO','RCO'],
@@ -1400,7 +1400,7 @@ $('projection')?.addEventListener('change',updateDistance);
    après chaque trait. Le canevas n'est dimensionné que lorsqu'il est réellement visible : si la fiche est
    ouverte depuis un autre onglet (modification), il est masqué et mesure 0×0 — il est alors redimensionné
    au premier affichage / au premier trait, et le dessin existant est redessiné (jamais effacé). */
-function canvasKey(c){return c.id==='signature'?'signature':'draw'}
+function canvasKey(c){return c.id==='signature'||c.id==='signature2'?c.id:'draw'}
 function applyPen(c){
   const ctx=c.getContext('2d'),pen=c._pen||{color:'#17212b',eraser:false};
   ctx.lineCap='round';ctx.lineJoin='round';
@@ -1419,7 +1419,7 @@ function fitCanvas(c){
   if(prev)restoreCanvas(c,prev);
   return true;
 }
-function fitCanvases(){['draw','signature'].forEach(id=>{const c=$(id);if(c)fitCanvas(c)})}
+function fitCanvases(){['draw','signature','signature2'].forEach(id=>{const c=$(id);if(c)fitCanvas(c)})}
 function setupCanvas(c){
   const key=canvasKey(c);
   fitCanvas(c);applyPen(c);
@@ -1496,7 +1496,7 @@ function isCanvasBlank(c){
 }
 function restoreCanvas(c,data){setCanvasContent(c,data)}
 // Aligne les deux canevas sur la fiche en cours (state.draw / state.signature).
-function syncCanvases(){setCanvasContent($('draw'),state.draw);setCanvasContent($('signature'),state.signature)}
+function syncCanvases(){setCanvasContent($('draw'),state.draw);setCanvasContent($('signature'),state.signature);setCanvasContent($('signature2'),state.signature2)}
 window.syncCanvases=syncCanvases;
 // Contenu à enregistrer : le canevas s'il contient un tracé ou une image chargée, sinon le
 // contenu mémorisé, sinon rien. Un canevas vierge n'est plus enregistré comme une image
@@ -1509,7 +1509,7 @@ function initCanvases(){
   const dEl=$('draw'),sEl=$('signature');
   /* Le contenu de référence est state.draw / state.signature (mis à jour après chaque trait) :
      on remplace toujours le canevas par ce contenu, vide compris, sans jamais superposer. */
-  setupCanvas(dEl);setupCanvas(sEl);setupDrawTools(dEl);
+  setupCanvas(dEl);setupCanvas(sEl);if($('signature2'))setupCanvas($('signature2'));setupDrawTools(dEl);
   syncCanvases();
 }
 $('clearDraw').onclick=()=>{
@@ -1520,7 +1520,7 @@ $('clearDraw').onclick=()=>{
   $('drawEraser')?.classList.remove('sel');
   if(window.markDraftDirty)window.markDraftDirty();
 };
-$('clearSig').onclick=()=>{const c=$('signature'),x=c.getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.restore();state.signature=null;c._hasContent=false;if(window.markDraftDirty)window.markDraftDirty()};
+['','2'].forEach(n=>{if($('clearSig'+n))$('clearSig'+n).onclick=()=>{const c=$('signature'+n),x=c.getContext('2d');x.save();x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.restore();state['signature'+n]=null;c._hasContent=false;if(window.markDraftDirty)window.markDraftDirty()}});
 $('printBtn').onclick=()=>{preparePrint();if(window.printFiche)window.printFiche();else window.print()}; // fiche mise en page : js/fiche-print.js
 
 function compress(file){
@@ -1539,7 +1539,7 @@ function collectRecord(){
     date:val('date'),heureDebut:val('start'),heureFin:val('end'),heurePassage:val('passage'),photoAnnexeObs:val('photoAnnexeObs'),organisme:val('org'),preleveurs:state.preleveurs,
     xTheorique:(stationXY22(s)?.[0]??s?.x)??'',yTheorique:(stationXY22(s)?.[1]??s?.y)??'',xTerrain:val('xT'),yTerrain:val('yT'),ecartM:$('distance').textContent,
     conditions:collectConditions(),insitu:collectInsitu(),sample:collectSample(),specific:collectSpecific(),
-    photos:(state.photos||[]).map(p=>typeof p==='string'?{data:p,group:'Amont'}:p),projection:val('projection'),schemaLegend:{ecoulement:!!$('legendeEcoulement')?.checked,prelevement:!!$('legendePrelevement')?.checked,berges:!!$('legendeBerges')?.checked,acces:!!$('legendeAcces')?.checked,autre:val('legendeAutre')},dessin:canvasData('draw'),signature:canvasData('signature'),signName:val('signName'),
+    photos:(state.photos||[]).map(p=>typeof p==='string'?{data:p,group:'Amont'}:p),projection:val('projection'),schemaLegend:{ecoulement:!!$('legendeEcoulement')?.checked,prelevement:!!$('legendePrelevement')?.checked,berges:!!$('legendeBerges')?.checked,acces:!!$('legendeAcces')?.checked,autre:val('legendeAutre')},dessin:canvasData('draw'),signature:canvasData('signature'),signName:val('signName'),signature2:$('signature2')?canvasData('signature2'):'',signName2:val('signName2'),
     prelevementRealise:radioValue('prelevementRealise')||'Oui',
     qc:radioValue('qc'),qcType:val('qcType'),obs:val('obs'),comment:val('comment'),insituBoitier:val('insituBoitier'),formValues:snapshotForm(),savedAt:new Date().toISOString(),
     appBuild:window.APP_BUILD||''
@@ -1565,7 +1565,7 @@ function collectRecord(){
 function clearForm(){
   if(!confirm('Effacer le formulaire en cours ?'))return;
   if(typeof window.clearFormNoConfirm==='function'){window.clearFormNoConfirm();renderPhotos();return}
-  state={network:null,activity:null,bioOperation:null,session:null,station:null,editing:null,preleveurs:[],photos:[],draw:null,signature:null};
+  state={network:null,activity:null,bioOperation:null,session:null,station:null,editing:null,preleveurs:[],photos:[],draw:null,signature:null,signature2:null};
   document.querySelectorAll('input,textarea').forEach(e=>{if(e.type!=='file'&&e.type!=='radio'&&e.type!=='checkbox')e.value=''});
   document.querySelectorAll('select').forEach(e=>e.value='');document.querySelectorAll('input[type=radio],input[type=checkbox]').forEach(e=>e.checked=false);
   document.querySelectorAll('#networks .chip').forEach(c=>c.classList.remove('sel'));fill('station',[]);
@@ -1581,7 +1581,7 @@ function loadRecord(id){
   (function loadRecordCore(id){
   const f=records.find(x=>x.id===id);if(!f)return;
   clearFicheFields(); // rien de la fiche précédemment affichée ne doit rester (champs absents de f)
-  state.editing=id;state.network=f.network;state.activity=f.activity;state.bioOperation=f.bioOperation||'';state.session=f.session;state.station=f.station;state.preleveurs=[...(f.preleveurs||[])];state.photos=(f.photos||[]).map(p=>p&&typeof p==='object'?{...p}:p);state.draw=f.dessin||null;state.signature=f.signature||null;
+  state.editing=id;state.network=f.network;state.activity=f.activity;state.bioOperation=f.bioOperation||'';state.session=f.session;state.station=f.station;state.preleveurs=[...(f.preleveurs||[])];state.photos=(f.photos||[]).map(p=>p&&typeof p==='object'?{...p}:p);state.draw=f.dessin||null;state.signature=f.signature||null;state.signature2=f.signature2||null;
   selectNetwork(f.network);
   state.activity=f.activity;state.preleveurs=[...(f.preleveurs||[])];state.bioOperation=f.bioOperation||'';
   // Legacy activity names

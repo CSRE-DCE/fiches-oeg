@@ -111,6 +111,16 @@
       '4':'<path d="M3 14l4-5 4 6 4-7 3 4h3"/><path d="M18 9.5l3 2.5-3 2.5"/>'
     }
   };
+  // EL : marée (niveau qui monte, descend ou reste) et incidence d'une activité humaine
+  const plage='<path d="M3 20.5h18"/><path d="M3 17.5c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0 3 1 4.5 0"/>';
+  CHOIX.elMaree={
+    'Montante':plage+'<path d="M12 14V4M8 8l4-4 4 4"/>',
+    'Descendante':plage+'<path d="M12 4v10M8 10l4 4 4-4"/>',
+    'Étal':plage+'<path d="M5 9h14M5 12.5h14" stroke-opacity=".55"/><path d="M16 6.5 19 9l-3 2.5M8 10 5 12.5 8 15"/>'
+  };
+  const usine='<path d="M3 20V11l5 3v-3l5 3V6h3v14z"/><path d="M16 9h3v11"/><path d="M2 20h20"/><path d="M7 17h2M12 17h2"/>';
+  CHOIX.elIncidence={'Oui':usine,'Non':usine+barre};
+  CHOIX.elIntensite=CHOIX.coloration;
   // Teinte de l'eau : pastille de couleur plutôt que pictogramme
   const TEINTES={'1':'#ffffff','2':'#1f7ae0','3':'#1f9a9a','4':'#3c9a3c','5':'#9ab52e','6':'#e3c22c','7':'#b58a2a','8':'#a9784a','9':'#5e3b22','10':'#8a8f94','11':'#1b1b1b','12':'#f4f4f0'};
 
@@ -143,12 +153,22 @@
     'Annexe':'<path d="M12 4 21 19.5H3z"/><path d="M12 10v4.5M12 17v.1"/>'
   };
 
+  // Titres de la partie « Échantillonnage, pré-traitement et transport »
+  const TITRES={
+    gants:'<path d="M7.5 21v-4.5L4.3 12.2a1.4 1.4 0 0 1 2.2-1.7L8 12V5.5a1.3 1.3 0 0 1 2.6 0V11V4.3a1.3 1.3 0 0 1 2.6 0V11V5a1.3 1.3 0 0 1 2.6 0v6.3V7.3a1.3 1.3 0 0 1 2.6 0v8.2c0 2.4-1.3 4-3 5.5z"/><path d="M7.5 19h9"/>',
+    echantillonnage:'<path d="M12 2v4"/><rect x="8" y="6" width="8" height="13" rx="2"/><path d="M8 9.5h8M8 15.5h8"/><path d="M10 19v2.5M14 19v2.5"/><path d="M9.5 12.5h5" stroke-opacity=".5"/>',
+    froid:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.5 4.5 12 6.5l2.5-2M9.5 19.5 12 17.5l2.5 2M4 10.5l3-.5-1-3M20 13.5l-3 .5 1 3M4 13.5l3 .5-1 3M20 10.5l-3-.5 1-3"/>',
+    suiviTemp:thermo+'<path d="M16 6h5M16 9.5h3.5M16 13h5"/>',
+    recepteur:'<path d="M3 20.5h18M5 20.5V9l7-4.5L19 9v11.5"/><path d="M9 20.5v-5h6v5"/><path d="M10 10.5a2 2 0 0 1 4 0c0 1.2-2 1.5-2 3" stroke-opacity=".6"/>',
+    remise:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>'
+  };
   const svg=(corps,cls='pic')=>corps?`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><g ${T}>${corps}</g></svg>`:'';
   window.picto=function(liste,valeur){
     if(liste==='teinte'){const c=TEINTES[valeur];return c?`<span class="pastille" style="background:${c}" aria-hidden="true"></span>`:''}
     return svg(CHOIX[liste]&&CHOIX[liste][valeur]);
   };
   window.pictoParam=k=>svg(PARAM[PARAM_ALIAS[k]||k],'pic picParam');
+  window.pictoTitre=k=>svg(TITRES[k],'pic picTitreSvg');
   window.pictoVue=v=>svg(VUES[v],'pic picVue');
   window.listesPicto=new Set(Object.keys(CHOIX).concat('teinte'));
 

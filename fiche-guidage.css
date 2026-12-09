@@ -226,3 +226,36 @@
 .legendeSymboles li{display:flex;align-items:center;gap:10px;min-height:38px;font-size:var(--t-aide);color:var(--encre)}
 .legendeSymboles .picLegende{flex:none;width:30px;height:30px;color:#17212b}
 
+
+/* ---------- Informations station : nom de la station en vedette ---------- */
+.stationVedette{margin:-4px 0 16px;padding:16px 18px;border-radius:var(--rayon-case,12px);
+  background:linear-gradient(135deg,#EAF6F8 0%,#F3F8FC 100%);border-left:4px solid var(--oeg-turquoise);animation:fgApparait .35s cubic-bezier(.2,.8,.2,1)}
+.stationVedette .svNom{font-size:clamp(24px,4.2vw,34px);line-height:1.12;font-weight:800;letter-spacing:-.01em;color:var(--oeg-bleu);overflow-wrap:anywhere}
+.stationVedette .svSous{margin-top:6px;font-size:15px;font-weight:600;color:var(--discret)}
+
+/* ---------- Échantillonnage : pictogramme devant le titre ---------- */
+#sampleCard label.avecPicTitre{display:flex;align-items:center;gap:10px}
+.picTitre{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:#EAF6F8;color:var(--oeg-bleu)}
+.picTitre .pic{width:22px;height:22px}
+
+/* ---------- Choix : code SANDRE en petit après le libellé ---------- */
+.choixRapides .choix .codeChoix{font-size:12px;font-weight:600;color:var(--discret);font-variant-numeric:tabular-nums}
+.choixRapides .choix.on .codeChoix{color:var(--oeg-bleu);opacity:.75}
+
+/* ---------- Mesures in situ : une couleur par famille de paramètres, nom entier ---------- */
+#insituCard tr[data-famille]{--fam-fond:#F2F4F6;--fam-trait:#9AA5AF;--fam-ic:#4F5B66}
+#insituCard tr[data-famille="jaune"]{--fam-fond:#FFF7E0;--fam-trait:#EBC45A;--fam-ic:#A16A07}
+#insituCard tr[data-famille="vert"]{--fam-fond:#E9F6EE;--fam-trait:#6CC08F;--fam-ic:#23794A}
+#insituCard tr[data-famille="bleu"]{--fam-fond:#E7F1FB;--fam-trait:#6FA8DC;--fam-ic:#1F5F9E}
+#insituCard tr[data-famille="gris"]{--fam-fond:#F1F3F5;--fam-trait:#B3BCC4;--fam-ic:#56636E}
+#insituCard tr[data-famille]>td{background:var(--fam-fond);transition:background-color .25s ease}
+#insituCard tr[data-famille]>td:first-child{box-shadow:inset 4px 0 0 var(--fam-trait)}
+#insituCard tr[data-famille] .picParamBox{color:var(--fam-ic);background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(16,40,60,.08)}
+#insituCard tr[data-famille] input:not([readonly]),#insituCard tr[data-famille] select{background-color:#fff}
+#insituCard .elTable .nomCourt{display:none}
+#insituCard .elTable .nomLong{display:block;font-size:18px;line-height:1.2;color:var(--oeg-bleu)}
+
+/* ---------- Signatures : deux opérateurs ---------- */
+#signCard .sigBloc+.sigBloc{margin-top:20px;padding-top:20px;border-top:1px dashed var(--filet,#dbe3ea)}
+
+@keyframes fgApparait{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}

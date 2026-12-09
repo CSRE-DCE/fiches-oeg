@@ -395,7 +395,7 @@ function listCardHtml(f){
 const LIST_ACTIONS={
   edit:f=>{loadRecord(f.id);showTab('new');window.scrollTo(0,0)},
   // Dupliquer : même contenu, nouvelle fiche (ni signature ni lien avec la fiche d'origine)
-  dup:f=>{LIST_ACTIONS.edit(f);state.editing=null;state.signature=null;if(window.syncCanvases)syncCanvases();$('save').textContent='Enregistrer la fiche'},
+  dup:f=>{LIST_ACTIONS.edit(f);state.editing=null;state.signature=null;state.signature2=null;if(window.syncCanvases)syncCanvases();$('save').textContent='Enregistrer la fiche'},
   del:async f=>{
     if(!confirm('Supprimer cette fiche ?'))return;
     records=records.filter(x=>x.id!==f.id);saveLS(LS,records);

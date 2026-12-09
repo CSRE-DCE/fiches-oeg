@@ -23,7 +23,7 @@
   const ficheOuverte=()=>!!($('new')?.classList.contains('active')&&st().network&&st().station);
 
   // Champs facultatifs : jamais comptés comme oubliés (texte libre, aides, valeurs relevées au laboratoire…)
-  const FACULTATIFS=new Set(['photoGroup','photoAnnexeObs','legendeAutre','uncertaintySource','tempReception','custodyObs','siteObs','comment','rcoBioObs']);
+  const FACULTATIFS=new Set(['photoGroup','photoAnnexeObs','legendeAutre','uncertaintySource','tempReception','custodyObs','siteObs','comment','rcoBioObs','signName2']);
   // Champs affichés seulement quand la réponse les demande (ou s'ils contiennent déjà quelque chose)
   const CONDITIONS=[
     {id:'qcType',name:'qc',value:'Oui'},
@@ -70,6 +70,8 @@
         opts.forEach(o=>{
           const b=document.createElement('button');b.type='button';b.className='choix';b.dataset.v=o.value;b.setAttribute('role','radio');
           b.textContent=texteChoix(o.text);
+          const code=String(o.text||'').match(/^\s*\[(\d+)\]/); // code SANDRE affiché comme sur la fiche d'origine : « (1) »
+          if(code)b.insertAdjacentHTML('beforeend',' <span class="codeChoix">('+code[1]+')</span>');
           const pic=typeof picto==='function'?picto(sel.id,o.value):'';
           if(pic){b.insertAdjacentHTML('afterbegin',pic);b.classList.add('avecPicto')}
           b.onclick=()=>{
@@ -244,14 +246,51 @@
   const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   // ---------- Pictogrammes des paramètres in situ ----------
+  // Famille de couleur de chaque paramètre : pH et températures en jaune, salinité et conductivités en vert,
+  // oxygène en bleu, turbidité en gris
+  const FAMILLES={ph:'jaune',temp:'jaune',air:'jaune',sal:'vert',cond:'vert',condus:'vert',condms:'vert',o2mg:'bleu',o2pc:'bleu',turb:'gris',redox:'gris'};
+  const NOMS_ENTIERS={temp:'Température',ph:'pH',condus:'Conductivité',condms:'Conductivité',o2mg:'Oxygène dissous',o2pc:'Saturation en oxygène',turb:'Turbidité'};
+
+  // ---------- Informations station : nom de la station en grand, campagne / session dessous ----------
+  function stationVedette(){
+    const card=$('autoCard');if(!card)return;
+    let v=card.querySelector('.stationVedette');
+    const nom=st().station||'';
+    if(!nom){v?.remove();return}
+    if(!v){v=document.createElement('div');v.className='guide stationVedette';card.querySelector(':scope > h2')?.after(v)}
+    const txt=id=>{const e=$(id);return e&&e.value&&shown(e.closest('.field')||e)?(e.selectedOptions?.[0]?.textContent||e.value).trim():''};
+    const sous=[txt('session'),txt('activity')].filter(Boolean);
+    if(!sous.length&&st().network)sous.push(typeof netLabel==='function'?netLabel(st().network):st().network);
+    const sig=nom+'|'+sous.join('|');if(v._sig===sig)return;v._sig=sig;
+    v.innerHTML='<div class="svNom">'+escapeHTML(nom)+'</div>'+(sous.length?'<div class="svSous">'+escapeHTML(sous.join(' · '))+'</div>':'');
+  }
+
+  // ---------- Échantillonnage : pictogramme devant les titres ----------
+  const TITRES_PICTO=[[/^Gants nitriles/i,'gants'],[/^Moyen d.échantillonnage/i,'echantillonnage'],[/^Moyen de refroidissement/i,'froid'],
+    [/^Suivi (de la )?température/i,'suiviTemp'],[/^Organisme récepteur/i,'recepteur'],[/^Date \/ heure remise/i,'remise']];
+  function titresIllustres(){
+    if(typeof pictoTitre!=='function')return;
+    document.querySelectorAll('#sampleCard .field > label').forEach(l=>{
+      if(l.querySelector('.picTitre'))return;
+      const t=(l.childNodes[0]?.textContent||'').trim(),m=TITRES_PICTO.find(([re])=>re.test(t));if(!m)return;
+      const svg=pictoTitre(m[1]);if(!svg)return;
+      l.insertAdjacentHTML('afterbegin','<span class="guide picTitre">'+svg+'</span>');l.classList.add('avecPicTitre');
+    });
+  }
   function pictosParametres(){
     if(typeof pictoParam!=='function')return;
     document.querySelectorAll('#insituCard table tbody tr').forEach(tr=>{
       const td=tr.querySelector('td');if(!td||td.querySelector('.picParamBox'))return;
       const inp=tr.querySelector('input[id^="iv_"],input[id^="el_"]:not([id^="el_depth"])');if(!inp)return;
       const m=inp.id.match(/^iv_([a-z0-9]+)/)||inp.id.match(/^el_([a-z0-9]+)_/);if(!m)return;
-      const svg=pictoParam(m[1]);if(!svg)return;
+      const k=m[1],svg=pictoParam(k);if(!svg)return;
       td.insertAdjacentHTML('afterbegin','<span class="guide picParamBox">'+svg+'</span>');td.classList.add('tdParam');
+      tr.dataset.famille=FAMILLES[k]||'autre';
+      // Tableau EL : libellé abrégé « T (°C) » remplacé à l'écran par le nom entier (l'unité est déjà dessous) ;
+      // le libellé d'origine reste dans le formulaire pour la fiche imprimée
+      const t=[...td.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());
+      if(t&&NOMS_ENTIERS[k]){const court=document.createElement('span');court.className='nomCourt';court.textContent=t.nodeValue;t.replaceWith(court);
+        court.insertAdjacentHTML('afterend','<b class="guide nomLong">'+NOMS_ENTIERS[k]+'</b>')}
     });
   }
 
@@ -341,7 +380,7 @@
     prevu=setTimeout(()=>{
       prevu=0;
       if(!st().station&&reprise)finReprise();
-      intertitres();conditions();choixRapides();pictosParametres();legende();clavier();mesurerChrome();
+      intertitres();conditions();choixRapides();pictosParametres();stationVedette();titresIllustres();legende();clavier();mesurerChrome();
       dernierBilan=bilan();compteurs(dernierBilan);majBouton(dernierBilan);
     },30);
   }

@@ -4,6 +4,7 @@
 @media screen{:root{
   /* Illustrations des parties, au trait (icônes du kit charte OEG), utilisées en masque */
   --illus-reseau:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-6.5-5.8-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 15.2 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.8' r='2.4'/%3E%3C/g%3E%3C/svg%3E");
+  --illus-info:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v6M12 7.5v.01' stroke-width='2.4'/%3E%3C/g%3E%3C/svg%3E");
   --illus-station:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20.5V9l8-5.5L20 9v11.5M3 20.5h18'/%3E%3Cpath d='M9.5 20.5v-5.5h5v5.5M8 11h.01M12 11h.01M16 11h.01'/%3E%3C/g%3E%3C/svg%3E");
   --illus-mission:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5.5' width='16' height='15' rx='3'/%3E%3Cpath d='M4 10.5h16M8.5 3.5v4M15.5 3.5v4'/%3E%3C/g%3E%3C/svg%3E");
   --illus-photo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5h3l1.5-2.5h7L17 8.5h3v11H4z'/%3E%3Ccircle cx='12' cy='13.5' r='3.3'/%3E%3C/g%3E%3C/svg%3E");
@@ -67,7 +68,7 @@ html,body{background:var(--fond-page);color:var(--encre);font-family:var(--polic
 .card>h2::before{content:none;flex:none;width:32px;height:32px;background:var(--oeg-turquoise);
   -webkit-mask:var(--illus,var(--illus-document)) center/contain no-repeat;mask:var(--illus,var(--illus-document)) center/contain no-repeat}
 #new>.card:has(#networks){--illus:var(--illus-reseau)}
-#autoCard{--illus:var(--illus-station)}#missionCard{--illus:var(--illus-mission)}#mediaCard{--illus:var(--illus-photo)}
+#autoCard{--illus:var(--illus-info)}#missionCard{--illus:var(--illus-mission)}#mediaCard{--illus:var(--illus-photo)}
 #sampleCard{--illus:var(--illus-flacon)}#specificCard{--illus:var(--illus-liste)}#siteCard{--illus:var(--illus-site)}
 #insituCard{--illus:var(--illus-mesure)}#obsCard{--illus:var(--illus-controle)}#signCard{--illus:var(--illus-signature)}
 /* Illustration seulement sur les dix parties de la fiche ; les autres cartes gardent leur titre seul. */
@@ -343,4 +344,75 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .tabs button .ic{width:22px;height:22px;flex:none}
 @media(max-width:767px){.tabs button{flex-direction:row;gap:6px}.tabs button .ic{width:18px;height:18px}}
+}
+
+/* ===================== Animations (écran seulement) =====================
+   Retour immédiat à l'appui, entrées douces, survol à la souris. Courbe commune : sortie rapide, arrivée douce.
+   Tout est coupé si l'appareil demande moins d'animations. */
+@media screen{
+  :root{--ease-out:cubic-bezier(.2,.8,.2,1);--ease-ressort:cubic-bezier(.34,1.56,.64,1)}
+  /* Onde au point d'appui (js/animations.js) */
+  .btn,.chip,.tabs button,.choixRapides .choix,.backupPill{position:relative;overflow:hidden;isolation:isolate}
+  .onde{position:absolute;border-radius:50%;background:currentColor;opacity:.18;transform:scale(0);pointer-events:none;z-index:-1;
+    animation:onde .6s var(--ease-out) forwards}
+  @keyframes onde{to{transform:scale(1);opacity:0}}
+
+  /* Changement d'onglet : la vue glisse légèrement en arrivant */
+  .view.active{animation:vueEntre .32s var(--ease-out)}
+  @keyframes vueEntre{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  /* Cartes de la fiche : apparition échelonnée quand elles s'affichent */
+  #new>.card{animation:carteEntre .45s var(--ease-out) both}
+  #new>.card:nth-of-type(2){animation-delay:.04s}#new>.card:nth-of-type(3){animation-delay:.08s}
+  #new>.card:nth-of-type(4){animation-delay:.12s}#new>.card:nth-of-type(n+5){animation-delay:.16s}
+  @keyframes carteEntre{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
+  .card>h2::before{transition:transform .35s var(--ease-ressort)}
+
+  /* Onglets : l'icône de l'onglet actif rebondit, soulignement doux */
+  .tabs button .ic{transition:transform .3s var(--ease-ressort)}
+  .tabs button.active .ic{animation:icRebond .5s var(--ease-ressort)}
+  @keyframes icRebond{0%{transform:scale(.7) rotate(-8deg)}60%{transform:scale(1.15)}100%{transform:none}}
+
+  /* Choix : la réponse retenue « se pose » */
+  .choixRapides .choix{transition:background-color .18s ease,box-shadow .18s ease,color .18s ease,transform .1s ease-out}
+  .choixRapides .choix.on{animation:choixPose .32s var(--ease-ressort)}
+  .choixRapides .choix .pic,.choixRapides .choix .pastille{transition:transform .25s var(--ease-ressort)}
+  .choixRapides .choix.on .pic,.choixRapides .choix.on .pastille{transform:scale(1.12)}
+  @keyframes choixPose{0%{transform:scale(.95)}100%{transform:none}}
+  .radio input,.check input{transition:transform .2s var(--ease-ressort)}
+  .radio input:checked,.check input:checked{animation:caseCochee .3s var(--ease-ressort)}
+  @keyframes caseCochee{0%{transform:scale(.6)}100%{transform:none}}
+
+  /* Messages et bandeaux : arrivée glissée */
+  .banner:not(.hide){animation:carteEntre .35s var(--ease-out)}
+  .toastOeg{animation:toastEntre .35s var(--ease-ressort);box-shadow:0 10px 30px rgba(8,71,126,.28)}
+  .toastOeg.sort{transition:opacity .25s ease,translate .25s ease;opacity:0;translate:0 12px}
+  @keyframes toastEntre{from{opacity:0;translate:0 18px;scale:.92}to{opacity:1;translate:0 0;scale:1}}
+
+  /* Champ manquant signalé : léger tremblement */
+  .fieldMissing{animation:secoue .4s ease-in-out}
+  @keyframes secoue{0%,100%{translate:0}20%{translate:-4px}40%{translate:4px}60%{translate:-2px}80%{translate:2px}}
+
+  /* Pictogrammes des paramètres in situ et des titres : petit saut au focus de la ligne */
+  .picParamBox,.picTitre{transition:transform .3s var(--ease-ressort)}
+  #insituCard tr:focus-within .picParamBox{transform:scale(1.12) rotate(-4deg)}
+  .field:focus-within .picTitre{transform:scale(1.1)}
+
+  /* Survol à la souris seulement (pas d'état collé au doigt) */
+  @media(hover:hover) and (pointer:fine){
+    .btn,.chip,.tabs button,.backupPill{transition:transform .18s var(--ease-out),box-shadow .18s var(--ease-out),background-color .15s ease}
+    .btn:hover,.chip:hover,.backupPill:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(8,71,126,.14)}
+    .tabs button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(8,71,126,.12)}
+    .tabs button:hover .ic{transform:scale(1.15) rotate(-6deg)}
+    .card:hover>h2::before{transform:scale(1.12) rotate(-6deg)}
+    .choixRapides .choix:hover{transform:translateY(-1px)}
+    .choixRapides .choix:hover .pic{transform:scale(1.12)}
+    .photoGroup,.listcard,.suiviParamCard{transition:transform .2s var(--ease-out),box-shadow .2s var(--ease-out)}
+    .photoGroup:hover,.listcard:hover,.suiviParamCard:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(8,71,126,.12)}
+    #insituCard tr[data-famille]:hover>td{filter:brightness(.98)}
+    .btn:active,.chip:active,.tabs button:active,.backupPill:active,.choixRapides .choix:active{transform:scale(.97)}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .onde{display:none}
 }

@@ -93,7 +93,9 @@
       if(el.querySelector('input[type=file]')&&el.matches('.field')){blocks.push({t:'h',text:labelOf(el.querySelector(':scope > label')).text||'Photos'});return}
       if(el.matches('.photoGroups,#mediaGrid')){if(!blocks.some(b=>b.t==='photos'))blocks.push(photosBlock());return}
       if(el.matches('table')){const b=tableBlock(el);if(b)blocks.push(b);return}
-      if(el.matches('canvas')){const b=canvasBlock(el,el.id==='signature'?'Signature':'',el.id==='signature'?'fpSign':'fpDraw');if(b)blocks.push(b);return}
+      // Second opérateur (facultatif) : imprimé seulement s'il est renseigné
+      if(el.id==='sig2Bloc'&&!(el.querySelector('select')?.value)&&!(typeof canvasData==='function'&&canvasData('signature2')))return;
+      if(el.matches('canvas')){const sg=/^signature/.test(el.id);if(el.id==='signature2'&&!(typeof canvasData==='function'&&canvasData('signature2')))return;const b=canvasBlock(el,sg?'Signature':'',sg?'fpSign':'fpDraw');if(b)blocks.push(b);return}
       if(el.matches('.schemaLegendBox')){
         // Légende de référence du schéma (image), puis l'élément ajouté à la main s'il y en a un
         const img=el.querySelector('img');if(img)blocks.push({t:'img',src:ASSETS.legend||img.getAttribute('src'),caption:'Légende du schéma',cls:'fpLegend'});
