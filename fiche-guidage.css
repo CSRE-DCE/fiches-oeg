@@ -474,3 +474,46 @@ body.paveOuvert .btnbar,body.paveOuvert .voirVidesBtn{visibility:hidden}
 input.pnChamp{outline:3px solid var(--oeg-turquoise)!important;outline-offset:2px;caret-color:transparent}
 @media(min-width:760px){.paveNum{bottom:16px;border-radius:24px}}
 @media(prefers-reduced-motion:reduce){.paveNum,.paveNum.ouvert{transition:none}}
+
+/* ===================== Fiche étape par étape (js/saisie-plus.js) ===================== */
+/* Chapitres hors de l'écran : mis de côté, invisibles, mais toujours « affichés » pour le décompte des cases */
+body.etapes .ficheEtape:not(.etapeCourante){position:fixed!important;left:-300vw!important;top:0!important;width:min(760px,calc(100vw - 24px))!important;
+  height:0!important;overflow:hidden!important;visibility:hidden!important;pointer-events:none!important;margin:0!important}
+body.etapes .ficheEtape.etapeCourante{margin-bottom:12px}
+.etapesBarre{margin:0 0 12px;display:flex;flex-direction:column;gap:8px}
+.etapesBarre[hidden]{display:none}
+.etapesBarre:not(.actif){align-items:flex-end}
+.etapesBarre:not(.actif) .ebQuoi,.etapesBarre:not(.actif) .ebSegments{display:none}
+.etapesBarre.actif{position:sticky;top:calc(var(--haut-chrome,90px) + 4px);z-index:30;background:rgba(255,255,255,.92);border-radius:18px;
+  padding:10px 12px;box-shadow:0 6px 18px rgba(0,30,70,.08)}
+html.avecStation .etapesBarre.actif{top:calc(var(--haut-chrome,90px) + 84px)}
+@supports (backdrop-filter:blur(1px)){.etapesBarre.actif{background:rgba(255,255,255,.8);backdrop-filter:blur(14px) saturate(1.4)}}
+.ebHaut{display:flex;align-items:center;gap:10px}
+.ebQuoi{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px}
+.ebNum{flex:none;font-size:13px;font-weight:800;color:var(--oeg-turquoise);text-transform:uppercase;letter-spacing:.03em}
+.ebTitre{font-size:16px;font-weight:800;color:var(--oeg-bleu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ebMode{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border:0;border-radius:999px;
+  background:#fff;color:var(--oeg-bleu);font:inherit;font-size:14px;font-weight:700;box-shadow:0 1px 3px rgba(0,30,70,.12);touch-action:manipulation}
+.ebMode .ic{width:20px;height:20px}
+.etapesBarre.actif .ebMode{background:var(--fond-ciel,#EAF6FB);box-shadow:none}
+.ebSegments{display:flex;gap:4px}
+.ebSeg{flex:1;height:22px;border:0;padding:0;background:none;cursor:pointer;position:relative;touch-action:manipulation}
+.ebSeg::before{content:"";position:absolute;left:0;right:0;top:8px;height:6px;border-radius:999px;background:#DCE6EE;transition:background-color .2s,transform .2s}
+.ebSeg.entame::before{background:#F3C57E}
+.ebSeg.vide::before{background:#DCE6EE}
+.ebSeg.fait::before{background:var(--oeg-turquoise)}
+.ebSeg.courant::before{background:var(--oeg-bleu);transform:scaleY(1.6)}
+.etapesNav{display:flex;gap:10px;margin:4px 0 16px}
+.etapesNav .btn{min-height:56px;font-size:16px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.etapesNav .enPrec{flex:0 0 auto;padding:0 18px}
+.etapesNav .enPrec:disabled{opacity:.4}
+.etapesNav .enSuiv{flex:1;justify-content:space-between;padding:8px 20px}
+.etapesNav .enLib{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;min-width:0}
+.etapesNav .enApres{font-size:13px;font-weight:600;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.etapesNav .enSuiv.enFin{background:var(--oeg-turquoise);border-color:var(--oeg-turquoise)}
+.entreDroite{animation:entreDroite .28s cubic-bezier(.2,.8,.2,1)}
+.entreGauche{animation:entreGauche .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes entreDroite{from{transform:translateX(28px);opacity:.3}to{transform:none;opacity:1}}
+@keyframes entreGauche{from{transform:translateX(-28px);opacity:.3}to{transform:none;opacity:1}}
+@media(max-width:520px){.ebTitre{font-size:15px}.ebMode span{display:none}.ebMode{padding:6px 10px}.etapesBarre:not(.actif) .ebMode span{display:inline}}
+@media(prefers-reduced-motion:reduce){.entreDroite,.entreGauche{animation:none}}

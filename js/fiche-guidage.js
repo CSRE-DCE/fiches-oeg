@@ -605,6 +605,8 @@
     },
     rafraichir,
     reprendre,
-    allerAuSuivant
+    allerAuSuivant,
+    bilan:()=>bilan(), // chapitres affichés et leurs cases (js/saisie-plus.js : barre d'étapes)
+    ficheOuverte:()=>ficheOuverte()
   };
 })();

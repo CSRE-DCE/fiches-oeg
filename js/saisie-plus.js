@@ -118,9 +118,96 @@
   document.addEventListener('input',e=>{if(e.target===champ&&e.isTrusted){tampon=String(champ.value||'');afficher()}});
   document.addEventListener('keydown',e=>{if(!champ||!pave?.classList.contains('ouvert'))return;if(e.key==='Escape')fermer();else if(e.key==='Enter'){e.preventDefault();touche('next')}});
 
+  /* =====================================================================
+     2. Fiche étape par étape
+     Les chapitres hors de l'écran ne sont pas retirés de la page (display:none) mais mis de côté, invisibles
+     (fiche-guidage.css) : le décompte des cases à remplir et le contrôle avant enregistrement les voient
+     toujours. La fiche imprimée est construite sans ces styles : elle reste complète.
+     ===================================================================== */
+  const ETAPES=['autoCard','missionCard','mediaCard','sampleCard','specificCard','siteCard','insituCard','obsCard','signCard'];
+  let etape=0,cleFiche='',barre=null,nav=null;
+  const modeEtapes=()=>reglage('etapeParEtape')===true;
+  const ouverte=()=>!!window.ficheGuidage?.ficheOuverte?.();
+  const premiere=()=>document.querySelector('#new > .card:not([id])');
+  const visible=c=>!!c&&!c.classList.contains('hide')&&getComputedStyle(c).display!=='none';
+  function etapes(){return [premiere(),...ETAPES.map($)].filter(visible)}
+  const titre=c=>(c.querySelector(':scope > h2')?.textContent||'').replace(/^\s*\d+\s*·\s*/,'').trim();
+  function etat(c){const b=(window.ficheGuidage?.bilan?.()||[]).find(x=>x.card===c);return !b||!b.total?'':b.ok===b.total?'fait':b.ok?'entame':'vide'}
+  function creerBarre(){
+    barre=document.createElement('div');barre.className='guide etapesBarre';barre.id='etapesBarre';
+    barre.innerHTML='<div class="ebHaut"><div class="ebQuoi"><span class="ebNum"></span><span class="ebTitre"></span></div>'+
+      '<button type="button" class="ebMode"></button></div><div class="ebSegments" role="tablist" aria-label="Chapitres de la fiche"></div>';
+    barre.querySelector('.ebMode').onclick=()=>{const v=!modeEtapes();window.oegReglage?.('etapeParEtape',v);if(v)etape=Math.max(0,etapes().indexOf(carteCourante()));appliquerEtapes(true)};
+    barre.addEventListener('click',e=>{const b=e.target.closest('.ebSeg');if(b)aller2(+b.dataset.i)});
+    nav=document.createElement('div');nav.className='guide etapesNav';
+    nav.innerHTML='<button type="button" class="btn ghost enPrec">'+ic('precedent')+'<span>Précédent</span></button>'+
+      '<button type="button" class="btn primary enSuiv"><span class="enLib"><span>Suivant</span><small class="enApres"></small></span>'+ic('suivant')+'</button>';
+    nav.querySelector('.enPrec').onclick=()=>aller2(etape-1);
+    nav.querySelector('.enSuiv').onclick=()=>{const l=etapes();if(etape>=l.length-1)$('save')?.click();else aller2(etape+1)};
+  }
+  // Chapitre le plus visible à l'écran (pour reprendre au même endroit en passant d'un mode à l'autre)
+  function carteCourante(){const h=innerHeight*.35;return etapes().find(c=>{const r=c.getBoundingClientRect();return r.top<=h&&r.bottom>h})||etapes()[0]}
+  function aller2(i,sens){
+    const l=etapes();if(!l.length)return;i=Math.max(0,Math.min(l.length-1,i));
+    const avant=etape;etape=i;appliquerEtapes();
+    const c=l[i];if(doux()){c.classList.remove('entreDroite','entreGauche');void c.offsetWidth;c.classList.add((sens??(i>=avant?1:-1))>0?'entreDroite':'entreGauche')}
+    const haut=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--haut-chrome'))||100;
+    const y=barre.getBoundingClientRect().top+scrollY-haut-8;if(scrollY>y)window.scrollTo({top:Math.max(0,y)});
+  }
+  function appliquerEtapes(force){
+    if(!barre)creerBarre();
+    const sur=$('new')?.classList.contains('active')&&ouverte(),actif=sur&&modeEtapes();
+    const p=premiere();if(sur&&p&&barre.parentNode!==p.parentNode)p.before(barre);
+    barre.hidden=!sur;
+    const l=etapes(),cle=(st().station||'')+'|'+(st().editing||'');
+    if(cle!==cleFiche){cleFiche=cle;etape=l.length>1?1:0} // nouvelle fiche : on commence aux informations station
+    etape=Math.max(0,Math.min(l.length-1,etape));
+    document.body.classList.toggle('etapes',!!actif);
+    document.querySelectorAll('.ficheEtape').forEach(c=>{if(!l.includes(c))c.classList.remove('ficheEtape','etapeCourante')});
+    l.forEach((c,i)=>{c.classList.add('ficheEtape');c.classList.toggle('etapeCourante',i===etape)});
+    const m=barre.querySelector('.ebMode');m.innerHTML=actif?ic('pageEntiere')+'<span>Page entière</span>':ic('etapes')+'<span>Étape par étape</span>';
+    m.setAttribute('aria-pressed',actif?'true':'false');
+    barre.classList.toggle('actif',!!actif);
+    if(!actif){nav.remove();return}
+    const c=l[etape];
+    barre.querySelector('.ebNum').textContent='Étape '+(etape+1)+' / '+l.length;
+    barre.querySelector('.ebTitre').textContent=titre(c);
+    const seg=barre.querySelector('.ebSegments');
+    if(seg.children.length!==l.length)seg.innerHTML=l.map((x,i)=>'<button type="button" class="ebSeg" role="tab" data-i="'+i+'"></button>').join('');
+    [...seg.children].forEach((b,i)=>{const e=etat(l[i]);b.className='ebSeg'+(i===etape?' courant':'')+(e?' '+e:'');b.title=(i+1)+' · '+titre(l[i]);b.setAttribute('aria-label',b.title+(e==='fait'?' (complet)':''));b.setAttribute('aria-selected',i===etape?'true':'false')});
+    if(nav.previousElementSibling!==c)c.after(nav);
+    nav.querySelector('.enPrec').disabled=etape===0;
+    const der=etape>=l.length-1;
+    nav.querySelector('.enLib>span').textContent=der?'Enregistrer la fiche':'Suivant';
+    nav.querySelector('.enApres').textContent=der?'':titre(l[etape+1]);
+    nav.querySelector('.enSuiv').classList.toggle('enFin',der);
+  }
+  // Glissement du doigt vers la gauche / la droite sur la fiche : chapitre suivant / précédent
+  let dep=null;
+  document.addEventListener('touchstart',e=>{
+    if(!document.body.classList.contains('etapes')||e.touches.length!==1){dep=null;return}
+    const t=e.target;if(!t.closest?.('.ficheEtape')||t.closest('canvas,input,select,textarea,.tableWrap,.insituWrap,.photoGroups,.leaflet-container,.choixRapides,[data-defile]')){dep=null;return}
+    // Tableau plus large que l'écran : le glissement sert à le faire défiler
+    for(let n=t;n&&n!==document.body;n=n.parentElement)if(n.scrollWidth>n.clientWidth+4&&/(auto|scroll)/.test(getComputedStyle(n).overflowX)){dep=null;return}
+    dep={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()};
+  },{passive:true});
+  document.addEventListener('touchend',e=>{
+    if(!dep)return;const t=e.changedTouches[0],dx=t.clientX-dep.x,dy=t.clientY-dep.y,dt=Date.now()-dep.t;dep=null;
+    if(dt<700&&Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy))aller2(etape+(dx<0?1:-1),dx<0?1:-1);
+  },{passive:true});
+  // Le contrôle avant enregistrement (ou « Cases vides ») désigne une case d'un autre chapitre : on y va
+  new MutationObserver(ms=>{
+    if(!document.body.classList.contains('etapes'))return;
+    for(const m of ms){const el=m.target,av=' '+(m.oldValue||'')+' ',neuf=k=>el.classList?.contains(k)&&!av.includes(' '+k+' ');
+      if(neuf('fieldMissing')||neuf('cibleGuide')){
+      const c=el.closest('.ficheEtape');const i=etapes().indexOf(c);if(i>=0&&i!==etape){aller2(i);setTimeout(()=>el.scrollIntoView({block:'center'}),60)}return}}
+  }).observe(document.body,{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['class']});
+
   /* ---------- Relais commun ---------- */
-  function cycle(){preparerChamps()}
+  function cycle(){preparerChamps();appliquerEtapes()}
   setInterval(cycle,1500);
   document.addEventListener('DOMContentLoaded',cycle);
+  document.addEventListener('change',()=>setTimeout(cycle,60),true);
+  document.addEventListener('click',e=>{if(e.target.closest?.('.tab,#networks,.chip,#draftRestoreBtn,.listcard button'))setTimeout(cycle,80)},true);
   window.saisiePlus={fermerPave:fermer};
 })();
