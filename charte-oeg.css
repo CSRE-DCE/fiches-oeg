@@ -429,7 +429,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     input:not([readonly]):not([type=checkbox]):not([type=radio]):not([type=file]),select,textarea{transition:background-color .2s ease,box-shadow .2s ease}
     input:not([readonly]):not([type=checkbox]):not([type=radio]):not([type=file]):not(:focus):hover,select:not(:focus):hover,textarea:not(:focus):hover{background-color:#fff;box-shadow:inset 0 0 0 1.5px #BFE3F1}
     .field label{transition:color .2s ease,transform .25s var(--ease-out);transform-origin:left center}
-    .field:hover>label{color:#0577C0}
+    .field:hover>label{color:var(--oeg-turquoise)}
     /* Cartes de la fiche : ombre qui se creuse, titre qui glisse */
     .card{transition:box-shadow .3s var(--ease-out)}
     #new>.card:hover{box-shadow:0 14px 36px rgba(8,71,126,.12)}
@@ -468,4 +468,66 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   body{position:relative;isolation:isolate}
   .tabs{background:rgba(230,236,242,.86)}
   @supports (backdrop-filter:blur(1px)){.tabs{background:rgba(230,236,242,.7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}}
+}
+
+/* ===================== Animations d'état (écran seulement) ===================== */
+@media screen{
+  /* Apparition au défilement (js/animations.js) */
+  .attente{opacity:0;transform:translateY(16px)}
+  .apparu{animation:apparait .55s var(--ease-out) both}
+  @keyframes apparait{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .grid2>.apparu:nth-child(2n),.grid3>.apparu:nth-child(3n-1){animation-delay:.06s}
+  .grid3>.apparu:nth-child(3n){animation-delay:.12s}
+
+  /* Compteur de chapitre et « Reste N champs » : petit saut quand la valeur change ; « Complet » fête l'étape */
+  .card>h2.bump::after{animation:compteSaute .45s var(--ease-ressort)}
+  @keyframes compteSaute{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+  .card>h2.complet.bump::after{animation:complete .7s var(--ease-ressort)}
+  @keyframes complete{0%{transform:scale(.6) rotate(-8deg)}50%{transform:scale(1.3) rotate(4deg);background:var(--oeg-turquoise);color:#fff}100%{transform:none}}
+  #resteBtn.bump{animation:compteSaute .45s var(--ease-ressort)}
+  /* Fiche complète : le bouton Enregistrer respire pour inviter à enregistrer */
+  .btnbar:has(#resteBtn.complet) #save{animation:respire 2.4s ease-in-out infinite}
+  @keyframes respire{0%,100%{box-shadow:0 0 0 0 rgba(0,168,154,.45)}50%{box-shadow:0 0 0 10px rgba(0,168,154,0)}}
+
+  /* Champ qui vient d'être rempli : libellé turquoise un instant, case qui s'illumine */
+  .field.vientRempli>label{animation:libRempli .7s ease-out}
+  @keyframes libRempli{0%,40%{color:var(--oeg-turquoise)}100%{color:inherit}}
+  .field.vientRempli>:is(input,select,textarea){animation:caseRemplie .7s ease-out}
+  @keyframes caseRemplie{0%{box-shadow:0 0 0 0 rgba(0,168,154,.5)}100%{box-shadow:0 0 0 8px rgba(0,168,154,0)}}
+
+  /* Saisie : la case s'ouvre en douceur, le libellé passe en turquoise et glisse légèrement */
+  input:not([type=checkbox]):not([type=radio]),select,textarea{transition:background-color .2s ease,box-shadow .25s var(--ease-out),border-color .2s ease}
+  .field:focus-within>label{color:var(--oeg-turquoise);transform:translateX(3px)}
+
+  /* En-tête : le logo s'anime au survol et à l'ouverture */
+  .top img{transition:transform .5s var(--ease-ressort)}
+  .top img{animation:logoArrive .8s var(--ease-ressort) both}
+  @keyframes logoArrive{from{opacity:0;transform:scale(.6) rotate(-12deg)}to{opacity:1;transform:none}}
+
+  /* Station en vedette : le nom arrive quand la station change */
+  .stationVedette .svSur{animation:apparait .4s var(--ease-out) both}
+  .stationVedette .svNom{animation:apparait .5s var(--ease-out) .05s both}
+  .stationVedette .svSous{animation:apparait .5s var(--ease-out) .12s both}
+
+  /* Sessions et résultats de recherche */
+  .sessionBtn{transition:background-color .18s ease,color .18s ease,transform .12s ease-out,box-shadow .2s ease}
+  .sessionBtn.on{animation:choixPose .35s var(--ease-ressort)}
+  .srItem{animation:apparait .3s var(--ease-out) both}
+  .srItem:nth-child(2){animation-delay:.03s}.srItem:nth-child(3){animation-delay:.06s}.srItem:nth-child(4){animation-delay:.09s}.srItem:nth-child(n+5){animation-delay:.12s}
+
+  /* Listes (fiches, suivi) : entrée échelonnée */
+  .listcard{animation:apparait .4s var(--ease-out) both}
+  .listcard:nth-child(2){animation-delay:.04s}.listcard:nth-child(3){animation-delay:.08s}.listcard:nth-child(n+4){animation-delay:.12s}
+
+  @media(hover:hover) and (pointer:fine){
+    .top img:hover{transform:rotate(-8deg) scale(1.08)}
+    .sessionBtn:not(.on):hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(8,71,126,.12)}
+    .sessionBtn:hover .sbCode{color:var(--oeg-turquoise)}
+    .sessionBtn.on:hover .sbCode{color:#fff}
+    .srItem{transition:transform .18s var(--ease-out),background-color .15s ease}
+    .srItem:hover{transform:translateX(4px)}
+    .field:hover>:is(input,select,textarea):not(:focus):not([readonly]){box-shadow:inset 0 0 0 1.5px rgba(0,168,154,.45)}
+    .card>h2:hover::after{transform:scale(1.08)}
+    .card>h2::after{transition:transform .25s var(--ease-ressort)}
+  }
 }
