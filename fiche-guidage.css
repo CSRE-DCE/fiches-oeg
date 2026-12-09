@@ -374,3 +374,11 @@ body.sans-animations #networks.appel .chip{box-shadow:0 0 0 3px rgba(0,168,154,.
 /* In situ : nom du paramètre dans la couleur de sa famille */
 #insituCard tr[data-famille]>td.tdParam,#insituCard tr[data-famille]>td.tdParam .nomLong,#insituCard tr[data-famille]>td.tdParam>b{color:var(--fam-ic)}
 #insituCard tr[data-famille]>td.tdParam .hint:not(.uniteParam){color:var(--discret)}
+/* Conductivité : choix de l'unité en simples boutons radio, dans la couleur de la famille (sans boîte) */
+#insituCard .condUnite{gap:4px 16px}
+#insituCard .condUnite .choix,#insituCard .condUnite .choix.on,#insituCard .condUnite .choix:hover{background:none!important;border:0!important;box-shadow:none!important;outline-offset:2px;padding:4px 0;min-height:32px;color:var(--fam-ic)!important;font-weight:600;transform:none}
+#insituCard .condUnite .choix.on{font-weight:800}
+#insituCard .condUnite .choix::before{border-color:var(--fam-ic)!important}
+#insituCard .condUnite .choix.on::before{background:var(--fam-ic)!important;border-color:var(--fam-ic)!important}
+#insituCard .condUnite .choix{font-size:15px}
+#insituCard .condUnite .choix.on::before{box-shadow:inset 0 0 0 3px var(--fam-fond,#fff)!important}
