@@ -1,0 +1,147 @@
+/* Charte graphique OEG (« Blanc givré », kit du 08/12/2026), adaptée à l'usage sur tablette, en extérieur :
+   fond clair uni (pas de photo floutée animée), grandes cases tactiles. Chargée APRÈS styles.css, ÉCRAN SEULEMENT :
+   la fiche imprimée et le CRT ne changent pas (leur refonte viendra plus tard). */
+@media screen{:root{
+  /* Illustrations des parties, au trait (icônes du kit charte OEG), utilisées en masque */
+  --illus-reseau:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-6.5-5.8-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 15.2 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.8' r='2.4'/%3E%3C/g%3E%3C/svg%3E");
+  --illus-station:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20.5V9l8-5.5L20 9v11.5M3 20.5h18'/%3E%3Cpath d='M9.5 20.5v-5.5h5v5.5M8 11h.01M12 11h.01M16 11h.01'/%3E%3C/g%3E%3C/svg%3E");
+  --illus-mission:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5.5' width='16' height='15' rx='3'/%3E%3Cpath d='M4 10.5h16M8.5 3.5v4M15.5 3.5v4'/%3E%3C/g%3E%3C/svg%3E");
+  --illus-photo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5h3l1.5-2.5h7L17 8.5h3v11H4z'/%3E%3Ccircle cx='12' cy='13.5' r='3.3'/%3E%3C/g%3E%3C/svg%3E");
+  --illus-flacon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 3.5h5M10.5 3.5v5L6 18a2 2 0 0 0 1.8 2.5h8.4A2 2 0 0 0 18 18l-4.5-9.5v-5'/%3E%3Cpath d='M7.5 15h9'/%3E%3C/g%3E%3C/svg%3E");
+  --illus-liste:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01'/%3E%3C/g%3E%3C/svg%3E");
+  --illus-site:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0'/%3E%3Cpath d='M3 12.5c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0'/%3E%3Cpath d='M12 8.5c0-2.5 1.5-4.5 4-5'/%3E%3C/g%3E%3C/svg%3E");
+  --illus-mesure:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5H6.5v17h5M12 3.5l5 5v2M12 3.5v5h5M9 12.5h2.5M9 16h1.5'/%3E%3Ccircle cx='16' cy='16' r='3.5'/%3E%3Cpath d='m18.5 18.5 2 2'/%3E%3C/g%3E%3C/svg%3E");
+  --illus-controle:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5 4.5 6.5v5c0 4.6 3.2 8 7.5 9 4.3-1 7.5-4.4 7.5-9v-5zM9 11.5l2.5 2.5L16 9.5'/%3E%3C/g%3E%3C/svg%3E");
+  --illus-signature:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5zM13.5 7l3 3'/%3E%3Cpath d='M13 20.5c1.5-1.5 3-1.5 4 0s2.5 1.5 3.5 0'/%3E%3C/g%3E%3C/svg%3E");
+  --illus-document:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.5 3.5h-7v17h11V7.5zM13.5 3.5v4h4M9 12h6M9 15.5h6'/%3E%3C/g%3E%3C/svg%3E");
+}}
+
+/* Police de l'interface. Brandon Text (charte OEG) remplacera Barlow quand le service communication aura confirmé
+   que sa licence autorise la diffusion dans ce dépôt public : il suffira d'ajouter son @font-face et de la mettre en
+   tête de --police. */
+@media screen{
+:root{
+  /* Les six couleurs de la charte (Pantone 654 C, 326 C, 290 C, 563 C, 2995 C, 583 C) */
+  --oeg-bleu:#003D7A;--oeg-turquoise:#00AC9F;--oeg-ciel:#AFDDF0;--oeg-vert-eau:#60BDB2;--oeg-cyan:#00B0EA;--oeg-lime:#A1BF1A;
+  --degrade:linear-gradient(135deg,#003D7A,#00AC9F);
+  /* Teintes (couleur de la charte mêlée de blanc) */
+  --fond-page:#E6ECF2;--fond-case:#EEF2F6;--survol:#D9E2EB;--filet:#C7D4E2;--fond-ciel:#EBF6FB;--fond-ok:#D6F2F0;--fond-info:#D7EEF8;
+  /* Hors charte, gardés pour la lisibilité (texte, alertes) */
+  --encre:#3C3C3B;--discret:#586570;--alerte:#9A5A00;--fond-alerte:#FCEFD9;--erreur:#B63629;--fond-erreur:#FCE8E6;
+  --contour-case:0 0 0 1px var(--oeg-turquoise);
+  --rayon-carte:24px;--rayon-case:10px;--rayon-bouton:14px;
+  --ombre-carte:0 1px 2px rgba(0,30,70,.05),0 12px 40px rgba(0,30,70,.08);
+  --police:Barlow,"Segoe UI",Roboto,Arial,sans-serif;
+  /* Variables existantes de l'appli, ramenées à la charte (écran seulement : l'impression garde les siennes) */
+  --ink:var(--encre);--paper:var(--fond-page);--line:var(--filet);--brand:var(--oeg-bleu);--brand2:var(--oeg-bleu);
+  --soft:var(--fond-ciel);--ok:var(--fond-ok);--red:var(--erreur);--muted:var(--discret);
+}
+html,body{background:var(--fond-page);color:var(--encre);font-family:var(--police)}
+
+/* --- Bandeau du haut : verre blanc, textes bleu marine, logo pour fond clair --- */
+.top{background:rgba(255,255,255,.9);color:var(--oeg-bleu);border-bottom:1px solid rgba(255,255,255,.8);
+  box-shadow:0 1px 0 rgba(255,255,255,.8),0 8px 24px rgba(0,30,70,.06);padding:8px 16px}
+@supports (backdrop-filter:blur(1px)){.top{background:rgba(255,255,255,.72);backdrop-filter:blur(20px) saturate(1.5)}}
+.top h1{font-size:18px;font-weight:700;color:var(--oeg-bleu)}
+.top small{font-size:12px;color:var(--discret);opacity:1}
+.logo{width:56px;height:56px;background:none;box-shadow:none;padding:0;border-radius:0}
+.backupPill{border:1px solid var(--filet);background:#fff;color:var(--oeg-bleu)}
+.backupPill[data-level="ok"]{background:var(--fond-ok);color:var(--oeg-bleu);border-color:transparent}
+.backupPill[data-level="warn"]{background:var(--fond-alerte);color:var(--alerte);border-color:transparent}
+
+/* --- Onglets : pilules, l'onglet ouvert en bleu marine --- */
+.tabs{top:72px;background:var(--fond-page);border-bottom:0;padding:8px 0;gap:4px}
+.tabs button{border:0;background:#fff;color:var(--oeg-bleu);border-radius:var(--rayon-bouton);padding:8px 6px;font-size:12px;line-height:1.2;font-weight:700;
+  box-shadow:0 1px 2px rgba(0,30,70,.06)}
+.tabs button:hover{background:var(--survol)}
+.tabs button.active{background:var(--oeg-bleu);color:#fff;box-shadow:0 4px 12px rgba(0,61,122,.25)}
+
+/* --- Cartes blanches arrondies --- */
+.card{background:#fff;border:0;border-radius:var(--rayon-carte);padding:16px;margin-bottom:16px;box-shadow:var(--ombre-carte)}
+.listcard,.suiviParamCard,.suiviChartWrap,.stationMap,.labBlock,.filterTable,.receiverRow,.miDiffRow{border-color:var(--filet);border-radius:14px}
+
+/* --- Titres des parties : grands, bleu marine, illustration turquoise au trait à gauche --- */
+.card>h2{display:flex;align-items:center;gap:12px;font-size:20px;line-height:1.2;text-transform:none;letter-spacing:0;font-weight:700;
+  color:var(--oeg-bleu);border-bottom:0;padding-bottom:0;margin:0 0 16px}
+.card>h2::before{content:none;flex:none;width:32px;height:32px;background:var(--oeg-turquoise);
+  -webkit-mask:var(--illus,var(--illus-document)) center/contain no-repeat;mask:var(--illus,var(--illus-document)) center/contain no-repeat}
+#new>.card:first-of-type{--illus:var(--illus-reseau)}
+#autoCard{--illus:var(--illus-station)}#missionCard{--illus:var(--illus-mission)}#mediaCard{--illus:var(--illus-photo)}
+#sampleCard{--illus:var(--illus-flacon)}#specificCard{--illus:var(--illus-liste)}#siteCard{--illus:var(--illus-site)}
+#insituCard{--illus:var(--illus-mesure)}#obsCard{--illus:var(--illus-controle)}#signCard{--illus:var(--illus-signature)}
+/* Illustration seulement sur les dix parties de la fiche ; les autres cartes gardent leur titre seul. */
+:is(#new>.card:first-of-type,#autoCard,#missionCard,#mediaCard,#sampleCard,#specificCard,#siteCard,#insituCard,#obsCard,#signCard)>h2::before{content:""}
+h3{font-size:15px;color:var(--oeg-bleu);font-weight:700}
+.elSectionTitle,.bioModuleTitle{color:var(--oeg-bleu);border-left-color:var(--oeg-turquoise)}
+
+/* --- Cases : sans bord au repos, gris bleuté très clair ; contour turquoise posé d'un coup quand on écrit --- */
+label{font-size:13px;font-weight:700;color:var(--oeg-bleu)}
+.hint,.note,.paramUnit,.meta{color:var(--discret)}
+input,select,textarea{border:1px solid transparent;border-radius:var(--rayon-case);background:var(--fond-case);color:var(--encre);
+  min-height:44px;font-size:16px;transition:none}
+textarea{min-height:80px}
+input[type=checkbox],input[type=radio]{min-height:0}
+input:hover,select:hover,textarea:hover{background:var(--survol)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--oeg-turquoise);box-shadow:var(--contour-case);background:#fff}
+input.readonly{background:var(--fond-ok);border-color:transparent;color:var(--oeg-bleu);font-weight:700}
+/* Case remplie : simple teinte turquoise claire, libellé bleu marine (plus de vert) */
+.field.filled>label,.field.filled label{color:var(--oeg-bleu)}
+.field.filled>input,.field.filled>select,.field.filled>textarea,.field.filled input,.field.filled select,.field.filled textarea{
+  border-color:transparent;background:var(--fond-ok)}
+.field.filled input:focus,.field.filled select:focus,.field.filled textarea:focus{border-color:var(--oeg-turquoise);box-shadow:var(--contour-case);background:#fff}
+.table input,.labInput{background:transparent;min-height:0}
+.field:focus-within>label{color:var(--oeg-bleu)}
+/* Case refusée ou à revoir : contour rouge / orange (couleurs d'état, hors charte) */
+input.fieldMissing,select.fieldMissing,div.fieldMissing{outline:none!important;border-color:var(--erreur)!important;box-shadow:0 0 0 1px var(--erreur)!important;background:var(--fond-erreur)}
+input.valueBad{border-color:var(--erreur)!important;background:var(--fond-erreur)!important}
+input.valueWarn{border-color:var(--alerte)!important;background:var(--fond-alerte)!important}
+
+/* --- Choix (pastilles, cases à cocher, boutons radio) --- */
+.chip{border:0;background:var(--fond-case);color:var(--oeg-bleu);border-radius:99px;padding:10px 16px;font-size:13px;font-weight:700;min-height:40px}
+.chip:hover{background:var(--survol)}
+.chip.sel{background:var(--oeg-bleu);color:#fff}
+.check,.radio{border:0;background:var(--fond-case);border-radius:var(--rayon-case);color:var(--encre);font-size:13px;min-height:44px}
+.check:has(input:checked),.radio:has(input:checked){background:var(--fond-ok);box-shadow:inset 0 0 0 1px var(--oeg-turquoise);color:var(--oeg-bleu)}
+.check input,.radio input{accent-color:var(--oeg-bleu)}
+
+/* --- Boutons : principal en dégradé de la charte, secondaires blancs, cyan seulement au survol --- */
+.btn{border-radius:var(--rayon-bouton);padding:12px 16px;font-size:14px;font-weight:700;min-height:44px}
+.primary{background:var(--oeg-bleu);background-image:var(--degrade);color:#fff;box-shadow:0 6px 16px rgba(0,61,122,.22)}
+.primary:hover{background:var(--oeg-bleu)}
+.ghost{background:#fff;border:1px solid var(--filet);color:var(--oeg-bleu)}
+.ghost:hover{border-color:var(--oeg-cyan)}
+.danger{background:var(--fond-erreur);color:var(--erreur);border:0}
+.small{padding:8px 12px;font-size:12px;min-height:36px}
+.btnbar{background:rgba(255,255,255,.92);border-top:1px solid rgba(255,255,255,.8);box-shadow:0 -8px 24px rgba(0,30,70,.08);gap:8px}
+@supports (backdrop-filter:blur(1px)){.btnbar{background:rgba(255,255,255,.75);backdrop-filter:blur(20px) saturate(1.5)}}
+#drawEraser.sel{background:var(--oeg-bleu);border-color:var(--oeg-bleu)}
+.swatch.sel{box-shadow:0 0 0 2.5px var(--oeg-bleu)}
+
+/* --- Bandeaux d'information, badges, états --- */
+.banner{border-radius:14px;font-weight:700}
+.info{background:var(--fond-info);color:var(--oeg-bleu);border:0}
+.badge{background:var(--fond-case);color:var(--oeg-bleu);font-weight:700}
+.valueStatus.ok{background:var(--fond-ok);color:var(--oeg-bleu)}
+.valueStatus.alert{background:var(--fond-erreur);color:var(--erreur)}
+.metric,.listname,.suiviStationTitle,.suiviParamName,.suiviParamValue{color:var(--oeg-bleu)}
+.gpsbox{background:var(--fond-ciel);border:0;border-radius:14px}
+.empty{color:var(--discret)}
+
+/* --- Tableaux --- */
+.table th,.table td{border-color:var(--filet)}
+.table th,.filterBanner,.labTitle,.suiviParamHead,.suiviTrendTable th{background:var(--fond-ciel);color:var(--oeg-bleu)}
+.labTitle,.labInput{color:var(--oeg-bleu)}
+.elTable th{background:var(--fond-ciel);color:var(--oeg-bleu)}
+.elDepth{background:var(--fond-case)}
+
+/* --- Bandeaux colorés existants ramenés au dégradé de la charte --- */
+.elHead{background:var(--oeg-bleu);background-image:var(--degrade);border-radius:14px}
+.suiviStationHead{background:var(--fond-ciel);border:0;border-radius:14px}
+.suiviStationBadge{background:var(--oeg-bleu)}
+.miBadgeNew{background:var(--fond-ok);color:var(--oeg-bleu)}
+.miBadgeChanged{background:var(--fond-alerte);color:var(--alerte)}
+
+@media(max-width:520px){.topin{flex-wrap:nowrap;gap:8px}.top small{display:none}.logo{width:40px;height:40px}.top h1{font-size:14px;line-height:1.2}
+  .tabs{top:56px}.backupPill{flex:none;max-width:42%;padding:4px 8px;font-size:10px}.backupPill .bpSub{font-size:9px}.card{padding:12px;border-radius:18px}.card>h2{font-size:17px}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.top,.btnbar{backdrop-filter:none;background:#fff}}
+}
