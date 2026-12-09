@@ -59,7 +59,7 @@
       if(!sel.id||sel.multiple||CHOIX_EXCLUS.test(sel.id)||sel.closest('.guide')||(sel.closest('table')&&!CHOIX_TABLEAU.test(sel.id)))return;
       const opts=[...sel.options].filter(o=>o.value!=='');
       const sig=opts.map(o=>o.value+'\u0001'+o.text).join('\u0002');
-      if(opts.length<2||opts.length>CHOIX_MAX){if(sel._choix){sel._choix.remove();sel._choix=null;sel.classList.remove('choixMasque');sel.removeAttribute('tabindex');sel.removeAttribute('aria-hidden')}return}
+      if(opts.length<2||opts.length>(sel.id==='teinte'?12:CHOIX_MAX)){ /* teinte : pastilles de couleur, lisibles même à 12 */if(sel._choix){sel._choix.remove();sel._choix=null;sel.classList.remove('choixMasque');sel.removeAttribute('tabindex');sel.removeAttribute('aria-hidden')}return}
       if(!sel._choix||sel._choix._sig!==sig||!sel._choix.isConnected){
         sel._choix?.remove();
         const box=document.createElement('div');box.className='guide choixRapides';box.setAttribute('role','radiogroup');box._sig=sig;
@@ -70,6 +70,8 @@
         opts.forEach(o=>{
           const b=document.createElement('button');b.type='button';b.className='choix';b.dataset.v=o.value;b.setAttribute('role','radio');
           b.textContent=texteChoix(o.text);
+          const pic=typeof picto==='function'?picto(sel.id,o.value):'';
+          if(pic){b.insertAdjacentHTML('afterbegin',pic);b.classList.add('avecPicto')}
           b.onclick=()=>{
             const vide=[...sel.options].some(x=>x.value==='');
             sel.value=(sel.value===o.value&&vide)?'':o.value; // second appui : réponse retirée (si la liste le permet)
@@ -128,7 +130,7 @@
       if(facultatif(e))return;
       out.push({el:cible(e),ok:rempli(e),id:e.id});
     });
-    if(card.id==='mediaCard')out.push({el:card.querySelector('.photoSourceBtns')||card,ok:(st().photos||[]).length>0});
+    if(card.id==='mediaCard')out.push({el:card.querySelector('.photoGroups')||card.querySelector('.photoSourceBtns')||card,ok:(st().photos||[]).length>0});
     if(card.id==='signCard'){const c=$('signature');if(shown(c))out.push({el:c,ok:typeof canvasData==='function'&&!!canvasData('signature')})}
     return out;
   }
@@ -241,6 +243,50 @@
   }
   const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+  // ---------- Pictogrammes des paramètres in situ ----------
+  function pictosParametres(){
+    if(typeof pictoParam!=='function')return;
+    document.querySelectorAll('#insituCard table tbody tr').forEach(tr=>{
+      const td=tr.querySelector('td');if(!td||td.querySelector('.picParamBox'))return;
+      const inp=tr.querySelector('input[id^="iv_"],input[id^="el_"]:not([id^="el_depth"])');if(!inp)return;
+      const m=inp.id.match(/^iv_([a-z0-9]+)/)||inp.id.match(/^el_([a-z0-9]+)_/);if(!m)return;
+      const svg=pictoParam(m[1]);if(!svg)return;
+      td.insertAdjacentHTML('afterbegin','<span class="guide picParamBox">'+svg+'</span>');td.classList.add('tdParam');
+    });
+  }
+
+  // ---------- Légende du schéma : symboles dessinés à la place de la capture ----------
+  function legende(){
+    const ref=document.querySelector('.legendReference');if(!ref||ref.querySelector('.legendeSymboles')||!window.LEGENDE_SCHEMA)return;
+    ref.insertAdjacentHTML('beforeend','<ul class="guide legendeSymboles" aria-label="Légende du schéma">'+
+      LEGENDE_SCHEMA.map(l=>'<li>'+l.svg+'<span>'+l.texte+'</span></li>').join('')+'</ul>');
+  }
+
+  // ---------- Écart GPS théorique ↔ terrain : schéma orienté (nord en haut) ----------
+  const DIRS=['au nord','au nord-est','à l’est','au sud-est','au sud','au sud-ouest','à l’ouest','au nord-ouest'];
+  window.ecartIllustre=function(theo,terrain,d){
+    const box=$('distanceBox');if(!box)return;
+    let el=box.querySelector('.ecartSchema');
+    if(!theo||!terrain){if(el)el.remove();box.classList.remove('ecartOk','ecartHors');return}
+    if(!el){el=document.createElement('div');el.className='guide ecartSchema';box.querySelector('.metric')?.after(el)}
+    const dx=terrain[0]-theo[0],dy=terrain[1]-theo[1];if(d==null)d=Math.hypot(dx,dy);
+    const max=Number(typeof custom!=='undefined'&&custom.qualityConfig?.gpsMaxDeviationM)||1000,ok=d<=max;
+    const ang=Math.atan2(dx,dy),R=48,cx=70,cy=64; // R : longueur fixe, seul le sens compte sur le schéma
+    const px=d<0.5?cx:cx+Math.sin(ang)*R,py=d<0.5?cy:cy-Math.cos(ang)*R;
+    const dir=DIRS[Math.round(((ang*180/Math.PI)+360)%360/45)%8];
+    const txt=d<0.5?'Point terrain confondu avec le point théorique':'Point terrain à '+(d<10?d.toFixed(1):Math.round(d))+' m '+dir+' du point théorique';
+    el.innerHTML='<svg viewBox="0 0 140 128" class="ecartSvg" role="img" aria-label="'+txt+'">'
+      +'<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" class="ecartAnneau"/>'
+      +'<path d="M10 18V6M6 10l4-4 4 4" class="ecartNord"/><text x="10" y="30" text-anchor="middle" class="ecartN">N</text>'
+      +'<path d="M'+(cx-8)+' '+cy+'h16M'+cx+' '+(cy-8)+'v16" class="ecartTheo"/><circle cx="'+cx+'" cy="'+cy+'" r="4.5" class="ecartTheo"/>'
+      +(d<0.5?'':'<path d="M'+cx+' '+cy+'L'+px.toFixed(1)+' '+py.toFixed(1)+'" class="ecartTrait"/>')
+      +'<g transform="translate('+px.toFixed(1)+' '+py.toFixed(1)+')"><path d="M0 0c-3.5-4.5-7-8-7-11.5a7 7 0 0 1 14 0C7-8 3.5-4.5 0 0z" class="ecartPin"/><circle cx="0" cy="-11.5" r="2.4" fill="#fff"/></g>'
+      +'</svg><div class="ecartTexte"><b>'+txt+'</b>'
+      +'<span class="ecartLeg"><i class="lgTheo"></i>Point théorique (station) <i class="lgTerrain"></i>Point terrain (GPS)</span>'
+      +'<span class="ecartStatut">'+(ok?'Dans la tolérance':'Au-delà de la tolérance')+' de '+max+' m</span></div>';
+    box.classList.toggle('ecartOk',ok);box.classList.toggle('ecartHors',!ok);
+  };
+
   // ---------- Clavier ----------
   // Pavé décimal sur les nombres, sauf valeurs qui peuvent être négatives (potentiel redox, températures de la
   // glacière) : le pavé décimal d'iOS n'a pas de signe moins ;
@@ -278,7 +324,8 @@
     const ht=top.offsetHeight,collants=tabs&&getComputedStyle(tabs).position==='sticky';
     if(collants&&tabs.style.top!==ht+'px')tabs.style.top=ht+'px';
     const r=document.documentElement.style;
-    r.setProperty('--haut-chrome',ht+'px'); // les onglets ne restent collés que sur les listes, pas sur la fiche
+    // Onglets comptés : ils restent collés sur les premiers chapitres de la fiche (même bloc de page)
+    r.setProperty('--haut-chrome',(ht+(collants?tabs.offsetHeight:0))+'px');
     r.setProperty('--haut-barre',(bar&&shown(bar)?bar.offsetHeight:0)+'px');
   }
   if(window.ResizeObserver)document.addEventListener('DOMContentLoaded',()=>{
@@ -294,7 +341,7 @@
     prevu=setTimeout(()=>{
       prevu=0;
       if(!st().station&&reprise)finReprise();
-      intertitres();conditions();choixRapides();clavier();mesurerChrome();
+      intertitres();conditions();choixRapides();pictosParametres();legende();clavier();mesurerChrome();
       dernierBilan=bilan();compteurs(dernierBilan);majBouton(dernierBilan);
     },30);
   }

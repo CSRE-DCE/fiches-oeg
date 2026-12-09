@@ -51,8 +51,15 @@ function photoGroups(){
   // Groupe « Annexe » : photos supplémentaires d'une observation inhabituelle (pollution…), en plus des 5 photos du site
   const sel=document.createElement('select');sel.id='photoGroup';sel.innerHTML='<option>Amont</option><option>Aval</option><option>Rive gauche</option><option>Rive droite</option><option value="Annexe">Annexe — observation inhabituelle (pollution…)</option>';
   camera.closest('.field').appendChild(sel);
-  const holder=document.createElement('div');holder.className='photoGroups';holder.innerHTML=['Amont','Aval','Rive gauche','Rive droite'].map(g=>'<div class="photoGroup"><h4>'+g+'</h4><div class="mediaGrid" data-group="'+g+'"></div></div>').join('')
-    +'<div class="photoGroup photoAnnexe"><h4>Photos annexes — observation inhabituelle (pollution, déchets…)</h4><div class="mediaGrid" data-group="Annexe"></div></div>';
+  // Une tuile par vue : on touche « Photographier » et l'appareil photo s'ouvre, la photo est classée dans la vue
+  const pv=g=>typeof pictoVue==='function'?pictoVue(g):'',ic=n=>typeof icone==='function'?icone(n):'';
+  const AIDE={'Amont':'Vers l’amont','Aval':'Vers l’aval','Rive gauche':'Face à la rive gauche','Rive droite':'Face à la rive droite','Annexe':'Pollution, déchets, mortalité…'};
+  const tuile=(g,titre,cls)=>'<div class="photoGroup'+(cls?' '+cls:'')+'" data-vue="'+g+'"><div class="vueTete">'+pv(g)+'<div><h4>'+titre+'</h4><small>'+AIDE[g]+'</small></div><span class="vueEtat"></span></div>'
+    +'<div class="mediaGrid" data-group="'+g+'"></div>'
+    +'<div class="vueBtns"><button type="button" class="btn '+(cls?'ghost':'primary')+' vuePhoto" data-g="'+g+'">'+ic('photo')+' Photographier</button><button type="button" class="btn ghost vueGalerie" data-g="'+g+'" title="Choisir depuis la galerie" aria-label="Choisir depuis la galerie — '+titre+'">'+ic('image')+'</button></div></div>';
+  const holder=document.createElement('div');holder.className='photoGroups';holder.innerHTML=['Amont','Aval','Rive gauche','Rive droite'].map(g=>tuile(g,g)).join('')
+    +tuile('Annexe','Photos annexes — observation inhabituelle','photoAnnexe');
+  holder.addEventListener('click',e=>{const b=e.target.closest('.vuePhoto,.vueGalerie');if(!b)return;sel.value=b.dataset.g;(b.classList.contains('vuePhoto')?camera:gallery).click()});
   root.parentElement.insertBefore(holder,root);root.classList.add('hide');
   const obs=document.createElement('div');obs.className='field';obs.innerHTML='<label>Observation inhabituelle (photos annexes)</label><input id="photoAnnexeObs" placeholder="ex. : traces d’hydrocarbures en rive gauche, déchets…">';
   root.parentElement.insertBefore(obs,root);
@@ -63,7 +70,14 @@ function photoGroups(){
     for(const file of [...fileList].slice(0,room))state.photos.push({data:await compress(file),group:sel.value});drawPhotoGroups();if(window.markDraftDirty)window.markDraftDirty()};
   camera.onchange=e=>{addFiles(e.target.files);e.target.value=''};
   gallery.onchange=e=>{addFiles(e.target.files);e.target.value=''};
-  window.drawPhotoGroups=()=>{holder.querySelectorAll('[data-group]').forEach(h=>h.innerHTML='');(state.photos||[]).forEach((p,i)=>{const data=typeof p==='string'?p:p.data,g=typeof p==='string'?'Amont':(p.group||'Amont'),h=holder.querySelector('[data-group="'+g+'"]');if(h)h.insertAdjacentHTML('beforeend','<div class="thumb"><img src="'+data+'"><button data-i="'+i+'">×</button></div>')});holder.querySelectorAll('button').forEach(b=>b.onclick=()=>{state.photos.splice(+b.dataset.i,1);drawPhotoGroups();if(window.markDraftDirty)window.markDraftDirty()})};
+  window.drawPhotoGroups=()=>{holder.querySelectorAll('[data-group]').forEach(h=>h.innerHTML='');(state.photos||[]).forEach((p,i)=>{const data=typeof p==='string'?p:p.data,g=typeof p==='string'?'Amont':(p.group||'Amont'),h=holder.querySelector('[data-group="'+g+'"]');if(h)h.insertAdjacentHTML('beforeend','<div class="thumb"><img src="'+data+'" alt="Photo '+E(g)+'"><button type="button" data-i="'+i+'" aria-label="Supprimer la photo">×</button></div>')});holder.querySelectorAll('.thumb button').forEach(b=>b.onclick=()=>{state.photos.splice(+b.dataset.i,1);drawPhotoGroups();if(window.markDraftDirty)window.markDraftDirty()});
+    // État de chaque vue : nombre de photos, plafond de 5 photos du site (5 annexes à part)
+    const site=(state.photos||[]).filter(p=>!isAnnexe(p)).length,annexes=(state.photos||[]).filter(isAnnexe).length;
+    holder.querySelectorAll('.photoGroup').forEach(t=>{const g=t.dataset.vue,n=t.querySelector('.mediaGrid').children.length,plein=g==='Annexe'?annexes>=5:site>=5;
+      t.classList.toggle('fait',n>0);t.querySelector('.vueEtat').textContent=n?n+' photo'+(n>1?'s':''):'';
+      t.querySelectorAll('.vuePhoto,.vueGalerie').forEach(b=>{b.disabled=plein;b.title=plein?(g==='Annexe'?'5 photos annexes au maximum':'5 photos du site au maximum'):''});
+      const pb=t.querySelector('.vuePhoto');if(pb)pb.lastChild.textContent=n?' Autre photo':' Photographier';});
+  };
   drawPhotoGroups();
 }
 function stations(){let a=[];Object.values(DATA||{}).forEach(v=>Array.isArray(v)&&v.forEach(x=>a.push(x)));return a.concat(custom.stations||[]).filter(x=>x.nom)}
@@ -85,7 +99,7 @@ function geoErrorMessage(err){
 window.geoErrorMessage=geoErrorMessage;
 q('routeUsePosition')?.addEventListener('click',()=>{if(!navigator.geolocation)return toast('Géolocalisation non disponible sur cet appareil/navigateur');navigator.geolocation.getCurrentPosition(p=>{q('routeDeparture').value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);toast('Position de départ renseignée ✓')},err=>toast(geoErrorMessage(err)),{enableHighAccuracy:true,timeout:10000,maximumAge:0})});
 
-q('geolocateBtn')?.addEventListener('click',()=>{if(!navigator.geolocation)return toast('Géolocalisation non disponible sur cet appareil/navigateur');if(typeof latLonToUtm!=='function')return toast('Module de conversion GPS non chargé — rechargez la page.');navigator.geolocation.getCurrentPosition(p=>{const zone=/21/.test(val('projection'))?21:22;const [x,y]=latLonToUtm(p.coords.latitude,p.coords.longitude,zone);q('xT').value=x.toFixed(2);q('yT').value=y.toFixed(2);updateDistance();toast('Position GPS renseignée ✓')},err=>toast(geoErrorMessage(err)),{enableHighAccuracy:true,timeout:10000,maximumAge:0})});
+q('geolocateBtn')?.addEventListener('click',()=>{const st=q('geoStatut');if(st)st.textContent='Recherche de la position…';if(!navigator.geolocation)return toast('Géolocalisation non disponible sur cet appareil/navigateur');if(typeof latLonToUtm!=='function')return toast('Module de conversion GPS non chargé — rechargez la page.');navigator.geolocation.getCurrentPosition(p=>{const zone=/21/.test(val('projection'))?21:22;const [x,y]=latLonToUtm(p.coords.latitude,p.coords.longitude,zone);q('xT').value=x.toFixed(2);q('yT').value=y.toFixed(2);q('xT').dispatchEvent(new Event('input',{bubbles:true}));updateDistance();const st=q('geoStatut');if(st)st.textContent='Position relevée à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+(Number.isFinite(p.coords.accuracy)?' · précision ± '+Math.round(p.coords.accuracy)+' m':'');toast('Position GPS renseignée ✓')},err=>{const st=q('geoStatut');if(st)st.textContent='';toast(geoErrorMessage(err))},{enableHighAccuracy:true,timeout:10000,maximumAge:0})});
 
 q('qualityRecord')?.addEventListener('change',()=>{if(q('qualityEditBtn'))return;const b=document.createElement('button');b.id='qualityEditBtn';b.className='btn ghost small';b.innerHTML=icone('crayon')+' Modifier la fiche';q('qualityChecks').parentElement.insertBefore(b,q('qualityChecks'));b.onclick=()=>{if(val('qualityRecord')){loadRecord(val('qualityRecord'));document.querySelector('[data-tab="new"]').click()}}});
 const pb=q('printBtn');if(pb)pb.onclick=()=>{if(window.preparePrint)window.preparePrint();if(window.printFiche)window.printFiche();else window.print()};

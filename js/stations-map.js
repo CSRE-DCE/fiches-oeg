@@ -4,7 +4,9 @@
   const fixedPre={HYDRECO:['DB','NB','EV','ER','YK','FC','HL','NG','GQ','FCh'],NBC:['ML','FD','FR','JN','RC'],DGTM:['OPC','MM']};
   const legacyPre=(typeof OEG_PRELEVEURS!=='undefined'?OEG_PRELEVEURS:[]);
   function orgList(){return ['Office de l\'Eau de Guyane',...fixedOrgs,...(custom.preleveurs||[]).map(operatorOrg).filter(o=>o&&!fixedOrgs.includes(o)&&o!=="Office de l'Eau de Guyane")].filter((x,i,a)=>a.indexOf(x)===i)}
-  function preList(org){if(fixedPre[org])return fixedPre[org].slice();if(org==="Office de l'Eau de Guyane")return legacyPre.slice();return [...new Set((custom.preleveurs||[]).filter(o=>operatorOrg(o)===org).map(operatorDisplay))]}
+  // + préleveurs ajoutés sur le terrain par leurs initiales (bouton « Ajouter » sous la liste), retenus par organisme
+  const ajoutes=org=>((custom.preleveursAjoutes||{})[org]||[]);
+  function preList(org){const base=fixedPre[org]?fixedPre[org].slice():org==="Office de l'Eau de Guyane"?legacyPre.slice():[...new Set((custom.preleveurs||[]).filter(o=>operatorOrg(o)===org).map(operatorDisplay))];return [...new Set([...base,...ajoutes(org)])]}
   function fillOrgSelect(id,selected){const h=q(id);if(!h)return;const cur=selected??h.value;h.innerHTML='<option value="">— sélectionner un organisme —</option>'+orgList().map(o=>'<option value="'+E(o)+'">'+E(o)+'</option>').join('');if(orgList().includes(cur))h.value=cur}
   function refreshPreUI(){
     // + préleveurs de la fiche absents de la liste de cette tablette (fiche d'une autre tablette) : affichés
@@ -17,6 +19,18 @@
   window.orgList=orgList;window.preList=preList;window.fillOrgSelect=fillOrgSelect;window.refreshPreUI=refreshPreUI;
   
   q('org')?.addEventListener('change',()=>{state.preleveurs=[];refreshPreUI()});
+  function ajouterPreleveur(){
+    const champ=q('preAutre');if(!champ)return;
+    const ini=champ.value.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z-]/g,'').toUpperCase();
+    if(ini.length<2){toast('Initiales : 2 lettres au moins');champ.focus();return}
+    const org=q('org')?.value||'';
+    if(org&&!preList(org).includes(ini)){custom.preleveursAjoutes=custom.preleveursAjoutes||{};(custom.preleveursAjoutes[org]=custom.preleveursAjoutes[org]||[]).push(ini);saveLS(LSC,custom)}
+    if(!(state.preleveurs||[]).includes(ini))state.preleveurs=[...(state.preleveurs||[]),ini];
+    champ.value='';refreshPreUI();if(window.markDraftDirty)window.markDraftDirty();
+    toast(ini+' ajouté'+(org?' — proposé ensuite pour '+org:''));
+  }
+  q('preAjouter')?.addEventListener('click',ajouterPreleveur);
+  q('preAutre')?.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ajouterPreleveur()}});
   q('newOpOrg')?.addEventListener('change',()=>{if(q('org')&&q('org').value===q('newOpOrg').value)refreshPreUI()});
   fillOrgSelect('newOpOrg');
   // Signature operator: initials are only those belonging to the selected sampling organization.

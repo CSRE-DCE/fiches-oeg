@@ -310,8 +310,8 @@ input[readonly]:focus{outline:none}
    ========================================================================================================== */
 /* Pas de voile gris au toucher (chaque commande a son propre retour à l'appui) ; pas de « tirer pour
    actualiser » en remontant vite la fiche : la page se rechargerait en pleine saisie. Les marges de défilement
-   gardent le champ atteint (clavier, bouton « Reste N champs ») hors de l'en-tête collant et de la barre du
-   bas, dont les hauteurs sont mesurées par js/fiche-guidage.js (les onglets, eux, défilent avec la fiche). */
+   gardent le champ atteint (clavier, bouton « Reste N champs ») hors de l'en-tête et des onglets collants et
+   de la barre du bas, dont les hauteurs sont mesurées par js/fiche-guidage.js. */
 html{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;
   scroll-padding-top:calc(var(--haut-chrome,90px) + 12px);scroll-padding-bottom:calc(var(--haut-barre,80px) + 12px)}
 /* Réponse immédiate au toucher (pas d'attente d'un double appui) ; un appui long sur une commande ne

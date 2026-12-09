@@ -1382,12 +1382,14 @@ function updateDistance(){
   if(s22&&conv&&typeof ecartGPS==='function'){
     const d=ecartGPS(s22[0],s22[1],conv[0],conv[1]);
     $('distance').textContent=d.toFixed(1)+' m';
+    if(window.ecartIllustre)window.ecartIllustre(s22,conv,d); // schéma de l'écart (js/fiche-guidage.js, écran seulement)
     if(convEl){
       if(/21/.test(proj))convEl.textContent='Converti en RGFG95 / UTM22N pour le calcul : X='+conv[0].toFixed(2)+' · Y='+conv[1].toFixed(2);
       else convEl.textContent='';
     }
   }else{
     $('distance').textContent='—';
+    if(window.ecartIllustre)window.ecartIllustre(null);
     if(convEl)convEl.textContent='';
   }
 }

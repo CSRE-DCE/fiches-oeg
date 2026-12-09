@@ -75,7 +75,8 @@
 #missionCard .field{margin:0 0 12px;grid-column:1/-1;min-width:0}
 #missionCard>h2{order:0}
 #missionCard>.repriseBanniere{order:1}
-#prelevementRealiseWrap{order:2;margin-bottom:4px}
+/* Question ordinaire Oui / Non comme les autres (l'ancien encadré bleu la faisait passer pour un message) */
+#prelevementRealiseWrap{order:2;margin-bottom:4px;border:0;border-radius:0;background:none;padding:0 0 12px}
 #nonRealiseNote{order:3}
 .gTitre{margin:24px 0 8px;font-size:15px;font-weight:700;color:var(--oeg-bleu)}
 .gEquipe{order:4;margin-top:16px}
@@ -87,11 +88,11 @@
 #missionCard .field:has(>#preleveurs){order:8}
 .gLieu{order:10}
 #missionCard .field:has(>#projection){order:11}
-#missionCard>.actions{order:12;margin-bottom:12px}
 #missionCard .field:has(>#xTheo),#missionCard .field:has(>#yTheo){order:13;grid-column:auto}
-#missionCard .field:has(>#xT),#missionCard .field:has(>#yT){order:14;grid-column:auto}
-#xyTConverted{order:15}
-#distanceBox{order:16}
+#missionCard>.actions{order:14;margin:4px 0 12px}
+#missionCard .field:has(>#xT),#missionCard .field:has(>#yT){order:15;grid-column:auto}
+#xyTConverted{order:16}
+#distanceBox{order:17}
 .gMethode{order:20}
 #missionCard .field:has(>#methodRef){order:21}
 #missionCard .field:has(>#methodVersion){order:22}
@@ -134,3 +135,91 @@
   #insituCard .insituTable tbody tr{grid-template-columns:repeat(2,minmax(0,1fr));
     grid-template-areas:"p p" "mode mode" "val val" "sonde sonde" "etal etal" "ctrl ctrl" "nom serie"}
 }
+
+/* ==========================================================================================================
+   Fiche illustrée (09/12/2026)
+   ========================================================================================================== */
+/* ---------- Géolocalisation : grand bouton, juste au-dessus de X / Y terrain ---------- */
+.geoActions{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.geoBtn{display:flex;align-items:center;justify-content:flex-start;gap:14px;width:100%;min-height:64px;padding:12px 20px;font-size:17px;text-align:left}
+.geoBtn .ic{width:28px;height:28px;flex:none}
+.geoTexte{display:flex;flex-direction:column;gap:2px}
+.geoTexte small{font-size:var(--t-aide);font-weight:400;opacity:.9}
+#geoStatut:empty{display:none}
+#geoStatut{font-size:var(--t-aide);color:var(--oeg-bleu);font-weight:700}
+
+/* ---------- Écart GPS : schéma orienté ---------- */
+.ecartSchema{display:flex;align-items:center;gap:16px;margin:8px 0}
+.ecartSvg{width:160px;height:146px;flex:none}
+.ecartAnneau{fill:#fff;fill-opacity:.6;stroke:var(--filet);stroke-dasharray:3 4}
+.ecartNord{fill:none;stroke:var(--discret);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ecartN{font-size:11px;font-weight:700;fill:var(--discret)}
+.ecartTheo{fill:none;stroke:var(--oeg-bleu);stroke-width:2}
+.ecartTrait{fill:none;stroke:var(--oeg-bleu);stroke-width:2;stroke-dasharray:4 4}
+.ecartPin{fill:var(--oeg-turquoise);stroke:#fff;stroke-width:1.5}
+#distanceBox.ecartHors .ecartPin{fill:var(--erreur)}
+.ecartTexte{display:flex;flex-direction:column;gap:6px;font-size:var(--t-texte);color:var(--encre)}
+.ecartLeg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;font-size:var(--t-meta);color:var(--discret)}
+.ecartLeg i{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:50%;vertical-align:-1px}
+.ecartLeg .lgTheo{box-shadow:inset 0 0 0 2px var(--oeg-bleu)}
+.ecartLeg .lgTerrain{background:var(--oeg-turquoise)}
+.ecartStatut{align-self:flex-start;padding:3px 10px;border-radius:99px;background:var(--fond-ok);color:var(--oeg-bleu);font-size:var(--t-meta);font-weight:700}
+#distanceBox.ecartHors .ecartStatut{background:var(--fond-erreur);color:var(--erreur)}
+@media(max-width:520px){.ecartSchema{flex-direction:column;align-items:flex-start}}
+
+/* ---------- Préleveurs : ajout par initiales ---------- */
+.preAjout{display:flex;gap:8px;max-width:24rem;margin-top:8px}
+.preAjout input{flex:1;min-width:0;text-transform:uppercase}
+.preAjout input::placeholder{text-transform:none}
+
+/* ---------- Pictogrammes dans les choix ---------- */
+.choixRapides .choix .pic{width:24px;height:24px;flex:none;color:var(--oeg-bleu)}
+.choixRapides .choix .pastille{width:22px;height:22px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.28)}
+#siteCard .choixRapides .choix.avecPicto{padding-block:6px}
+#siteCard .choixRapides .choix .pic{width:28px;height:28px}
+
+/* ---------- Mesures in situ : pictogramme et nom du paramètre plus lisibles ---------- */
+.picParamBox{display:grid;place-items:center;width:44px;height:44px;margin-bottom:8px;border-radius:12px;background:var(--fond-ciel);color:var(--oeg-bleu)}
+.picParamBox .pic{width:30px;height:30px}
+#insituCard .insituTable td:first-child>b{display:block;font-size:18px;line-height:1.2;color:var(--oeg-bleu)}
+#insituCard .insituTable td:first-child .paramUnit{font-size:var(--t-texte)}
+#insituCard .elTable td.tdParam{font-size:16px;font-weight:700;color:var(--oeg-bleu)}
+#insituCard .elTable td.tdParam .hint{font-weight:400}
+#insituCard .elTable .picParamBox{width:36px;height:36px;margin-bottom:4px}
+#insituCard .elTable .picParamBox .pic{width:26px;height:26px}
+@media(max-width:599px){
+  #insituCard .insituTable td:first-child{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}
+  #insituCard .insituTable td:first-child>.picParamBox{grid-row:1/span 4;margin:0}
+  #insituCard .insituTable td:first-child>br{display:none}
+  #insituCard .insituTable td:first-child>:not(.picParamBox){grid-column:2}
+}
+
+/* ---------- Photos : une tuile par vue, l'appareil photo s'ouvre en un appui ---------- */
+#mediaCard .photoSourceBtns,#photoGroup{display:none}
+.photoGroups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin:8px 0 16px}
+.photoGroups .photoGroup{display:flex;flex-direction:column;gap:10px;margin:0;padding:12px;border:1px solid var(--filet);border-radius:16px;background:#fff}
+.photoGroups .photoGroup.fait{border-color:var(--oeg-turquoise);background:var(--fond-ok)}
+.photoGroups .photoGroup.photoAnnexe{grid-column:1/-1;border-style:dashed;background:#fff}
+.vueTete{display:flex;align-items:center;gap:10px}
+.vueTete .picVue{flex:none;width:44px;height:44px;padding:5px;border-radius:12px;background:var(--fond-ciel);color:var(--oeg-bleu)}
+.photoAnnexe .vueTete .picVue{background:#fff3e0;color:#9a5a00}
+.vueTete h4{margin:0;font-size:16px;line-height:1.25;color:var(--oeg-bleu)}
+.photoAnnexe .vueTete h4{color:#9a5a00}
+.vueTete small{display:block;font-size:var(--t-meta);color:var(--discret)}
+.vueEtat{margin-left:auto;flex:none;font-size:var(--t-meta);font-weight:700;color:var(--oeg-bleu)}
+.photoGroup.fait .vueEtat::before{content:"✓ "}
+.photoGroups .mediaGrid:empty{display:none}
+.vueBtns{display:flex;gap:8px;margin-top:auto}
+.vueBtns .btn{min-height:52px;margin:0}
+.vueBtns .vuePhoto{flex:1;justify-content:center;font-size:16px}
+.vueBtns .vueGalerie{flex:none;width:52px;padding:0;justify-content:center}
+.vueBtns .btn:disabled{opacity:.45}
+.photoGroups .thumb button{min-width:36px;min-height:36px;font-size:20px;line-height:1}
+
+/* ---------- Légende du schéma : symboles dessinés (la capture reste pour la fiche imprimée) ---------- */
+.legendReference>img{display:none}
+.legendReference{padding:12px}
+.legendeSymboles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 16px;margin:0;padding:0;list-style:none}
+.legendeSymboles li{display:flex;align-items:center;gap:10px;min-height:38px;font-size:var(--t-aide);color:var(--encre)}
+.legendeSymboles .picLegende{flex:none;width:30px;height:30px;color:#17212b}
+
