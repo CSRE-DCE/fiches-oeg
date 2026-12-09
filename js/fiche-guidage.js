@@ -198,7 +198,17 @@
     const f=u.el.matches('input,select,textarea,button')?u.el:u.el.querySelector('input,select,textarea,button');
     if(f&&!matchMedia('(pointer: coarse)').matches)f.focus({preventScroll:true});
   }
+  // ---------- Gros bouton « Imprimer / PDF » dans la barre du bas (à la place de « Reste N champs ») ----------
+  function boutonImprimer(){
+    if($('barPrintBtn'))return;
+    const save=$('save');if(!save)return;
+    const p=document.createElement('button');p.type='button';p.id='barPrintBtn';p.className='btn guide barPrint';
+    p.innerHTML=(typeof icone==='function'?icone('imprimer'):'')+'<span>Imprimer / PDF</span>';
+    p.onclick=()=>$('printBtn')?.click();
+    save.before(p);
+  }
   function majBouton(b){
+    boutonImprimer();
     const btn=assurerBouton();if(!btn)return;
     const reste=b.reduce((n,c)=>n+c.total-c.ok,0),total=b.reduce((n,c)=>n+c.total,0);
     btn.hidden=!ficheOuverte()||!total;

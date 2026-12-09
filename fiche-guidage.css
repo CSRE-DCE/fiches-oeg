@@ -426,3 +426,15 @@ body.voirVides #insituCard td :is(input,select).aRemplir:not(:focus){background:
 .voirVidesBtn .vvNb:empty{display:none}
 @media(max-width:599px){.voirVidesBtn{right:calc(12px + var(--rail-place,0px));padding:6px 12px 6px 8px;font-size:13px}}
 @media print{.voirVidesBtn{display:none!important}}
+
+/* ---------- Barre du bas : gros « Imprimer / PDF » à la place de « Reste N champs » ---------- */
+#resteBtn{display:none!important}
+.btnbar .btn{min-height:56px;font-size:16px;font-weight:700}
+.btnbar #clearForm{flex:0 1 auto}
+.btnbar .barPrint{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:10px;font-size:18px;font-weight:800;
+  background:var(--oeg-bleu);color:#fff;border:0;border-radius:var(--rayon-bouton,14px);box-shadow:0 6px 16px rgba(8,71,126,.25)}
+.btnbar .barPrint .ic{width:24px;height:24px}
+.btnbar #save{flex:1 1 0;font-size:17px}
+@media(hover:hover) and (pointer:fine){.btnbar .barPrint:hover{background:#0b3f7a}}
+.btnbar .barPrint:active{transform:scale(.97)}
+@media(max-width:520px){.btnbar .btn{min-height:52px}.btnbar .barPrint{font-size:15px;gap:6px}.btnbar .barPrint .ic{width:20px;height:20px}.btnbar #save{font-size:14px}}
