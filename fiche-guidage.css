@@ -389,3 +389,7 @@ body.sans-animations #networks.appel .chip{box-shadow:0 0 0 3px rgba(0,168,154,.
 #insituCard .elProbeLabel{display:none}
 #insituCard .elProbeCell{background:none!important;border:0!important;padding:0!important}
 #insituCard tr[data-famille]>td:has(>.elProbeCell){background:var(--fam-fond)!important}
+/* Code sonde : texte comme les valeurs de la famille (taille, gras, couleur) */
+#insituCard tr[data-famille] .elProbeSelect{font-size:16px!important;font-weight:700;color:var(--fam-ic);padding:9px 10px;min-height:44px}
+#insituCard tr[data-famille] .elProbeSelect option{font-weight:400;color:var(--encre,#10202b)}
+#insituCard tr[data-famille] .elProbeSelect:has(option[value=""]:checked){font-weight:400;color:var(--discret)}
