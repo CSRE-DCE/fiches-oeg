@@ -394,17 +394,35 @@ body.sans-animations #networks.appel .chip{box-shadow:0 0 0 3px rgba(0,168,154,.
 #insituCard tr[data-famille] .elProbeSelect option{font-weight:400;color:var(--encre,#10202b)}
 #insituCard tr[data-famille] .elProbeSelect:has(option[value=""]:checked){font-weight:400;color:var(--discret)}
 
-/* ---------- Cases obligatoires encore vides : repère orange doux, visible en défilant ---------- */
+/* ---------- Cases obligatoires encore vides : repère orange doux, seulement quand le bouton « Cases vides » est activé ---------- */
 :root{--a-remplir:#E39A2D;--fond-a-remplir:#FFF6E8}
-.field.aRemplir{position:relative}
-.field.aRemplir::before{content:"";position:absolute;left:-10px;top:2px;bottom:2px;width:4px;border-radius:4px;background:var(--a-remplir)}
-.field.aRemplir>label::after{content:"à remplir";display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--fond-a-remplir);
+body.voirVides .field.aRemplir{position:relative}
+body.voirVides .field.aRemplir::before{content:"";position:absolute;left:-10px;top:2px;bottom:2px;width:4px;border-radius:4px;background:var(--a-remplir)}
+body.voirVides .field.aRemplir>label::after{content:"à remplir";display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--fond-a-remplir);
   color:#8A5300;font-size:11px;font-weight:700;letter-spacing:.02em;vertical-align:1px;text-transform:none}
-:is(input,select,textarea).aRemplir:not(:focus){background:var(--fond-a-remplir)!important;box-shadow:inset 0 0 0 1.5px var(--a-remplir)!important}
-:is(.choixRapides,.radioGrid,#preleveurs,.photoGroups,.photoSourceBtns,canvas).aRemplir,label.aRemplir{outline:2px dashed var(--a-remplir);outline-offset:4px;border-radius:12px}
-#insituCard td :is(input,select).aRemplir:not(:focus){background:#fff!important}
-@media(max-width:599px){.field.aRemplir::before{left:-7px;width:3px}}
+body.voirVides :is(input,select,textarea).aRemplir:not(:focus){background:var(--fond-a-remplir)!important;box-shadow:inset 0 0 0 1.5px var(--a-remplir)!important}
+body.voirVides :is(.choixRapides,.radioGrid,#preleveurs,.photoGroups,.photoSourceBtns,canvas).aRemplir,body.voirVides label.aRemplir{outline:2px dashed var(--a-remplir);outline-offset:4px;border-radius:12px}
+body.voirVides #insituCard td :is(input,select).aRemplir:not(:focus){background:#fff!important}
+@media(max-width:599px){body.voirVides .field.aRemplir::before{left:-7px;width:3px}}
 @media screen and (prefers-reduced-motion:no-preference){
   .field::before{transition:opacity .3s ease}
   :is(input,select,textarea){transition:background-color .25s ease,box-shadow .25s ease}
 }
+
+/* Bouton flottant « Cases vides » (marche / arrêt), sur la fiche seulement */
+.voirVidesBtn{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(var(--haut-barre,80px) + 14px + env(safe-area-inset-bottom,0px));z-index:45;
+  display:none;align-items:center;gap:8px;min-height:44px;padding:8px 14px 8px 10px;border:0;border-radius:999px;cursor:pointer;
+  background:rgba(255,255,255,.92);color:var(--oeg-bleu);font:inherit;font-size:14px;font-weight:700;
+  box-shadow:0 6px 18px rgba(8,71,126,.18),0 0 0 1px rgba(8,71,126,.08);touch-action:manipulation;-webkit-user-select:none;user-select:none;
+  transition:background-color .2s ease,color .2s ease,transform .12s ease-out}
+.voirVidesBtn.vu{display:inline-flex}
+.voirVidesBtn:active{transform:scale(.96)}
+.voirVidesBtn .vvInter{position:relative;width:34px;height:20px;border-radius:999px;background:#C9D2DA;flex:none;transition:background-color .2s ease}
+.voirVidesBtn .vvInter::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.voirVidesBtn[aria-pressed="true"]{background:#FFF6E8;color:#8A5300;box-shadow:0 6px 18px rgba(138,83,0,.18),0 0 0 1.5px var(--a-remplir)}
+.voirVidesBtn[aria-pressed="true"] .vvInter{background:var(--a-remplir)}
+.voirVidesBtn[aria-pressed="true"] .vvInter::after{transform:translateX(14px)}
+.voirVidesBtn .vvNb{min-width:22px;padding:1px 6px;border-radius:999px;background:var(--a-remplir);color:#fff;font-size:12px;text-align:center}
+.voirVidesBtn .vvNb:empty{display:none}
+@media(max-width:599px){.voirVidesBtn{right:12px;padding:6px 12px 6px 8px;font-size:13px}}
+@media print{.voirVidesBtn{display:none!important}}

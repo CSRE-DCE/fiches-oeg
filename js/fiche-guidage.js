@@ -146,6 +146,21 @@
     }));
     document.querySelectorAll('.aRemplir').forEach(e=>{if(!vides.has(e))e.classList.remove('aRemplir')});
     vides.forEach(e=>e.classList.add('aRemplir'));
+    const nb=$('voirVidesBtn')?.querySelector('.vvNb');if(nb){const n=b.reduce((t,c)=>t+c.unites.filter(u=>!u.ok).length,0);nb.textContent=n?String(n):''}
+  }
+  // Bouton flottant marche / arrêt : montre ou cache le repère des cases vides (choix gardé sur l'appareil)
+  const CLE_VIDES='oeg_voir_vides';
+  function boutonVides(){
+    let b=$('voirVidesBtn');
+    if(!b){
+      b=document.createElement('button');b.type='button';b.id='voirVidesBtn';b.className='guide voirVidesBtn';
+      b.innerHTML='<span class="vvInter" aria-hidden="true"></span><span>Cases vides</span><span class="vvNb"></span>';
+      const on=()=>{let v=false;try{v=localStorage.getItem(CLE_VIDES)==='1'}catch(e){}return v};
+      const appliquer=v=>{document.body.classList.toggle('voirVides',v);b.setAttribute('aria-pressed',v?'true':'false');b.title=v?'Masquer le repère des cases à remplir':'Repérer les cases à remplir'};
+      b.onclick=()=>{const v=!document.body.classList.contains('voirVides');try{localStorage.setItem(CLE_VIDES,v?'1':'0')}catch(e){}appliquer(v)};
+      appliquer(on());document.body.appendChild(b);
+    }
+    b.classList.toggle('vu',!!($('new')?.classList.contains('active')&&ficheOuverte()));
   }
   function bilan(){
     if(!ficheOuverte())return [];
@@ -425,6 +440,7 @@
     const ht=top?top.getBoundingClientRect().bottom:0;
     const montre=!!(v&&surFiche&&v.getBoundingClientRect().bottom<ht+4);
     c.style.top=Math.max(0,ht)+'px';
+    boutonVides();
     if(c.classList.contains('vu')!==montre){c.classList.toggle('vu',montre);document.documentElement.classList.toggle('avecStation',montre)}
   }
   window.addEventListener('scroll',()=>{if(!rafCollante)rafCollante=requestAnimationFrame(()=>{rafCollante=0;majCollante()})},{passive:true});
@@ -549,7 +565,7 @@
       prevu=0;
       if(!st().station&&reprise)finReprise();
       intertitres();conditions();choixRapides();pictosParametres();stationVedette();titresIllustres();sessionBoutons();rechercheStation();conductiviteUnique();moyennesTurbidite();legende();clavier();mesurerChrome();
-      dernierBilan=bilan();compteurs(dernierBilan);majBouton(dernierBilan);marquerVides(dernierBilan);
+      dernierBilan=bilan();compteurs(dernierBilan);majBouton(dernierBilan);marquerVides(dernierBilan);boutonVides();
     },30);
   }
   document.addEventListener('input',rafraichir,true);
