@@ -577,7 +577,7 @@ body.sans-animations .attente{opacity:1;transform:none}
 @media screen{
   .gouttesVives{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:hidden}
   .gouttesVives .gVive{opacity:0;animation:scintille 9s ease-in-out infinite}
-  @keyframes scintille{0%,100%{opacity:0}45%,55%{opacity:.4}}
+  @keyframes scintille{0%,100%{opacity:0}50%{opacity:.45}}
   body.sans-motifFond .gouttesVives{display:none}
 }
 @media print{.gouttesVives{display:none!important}}

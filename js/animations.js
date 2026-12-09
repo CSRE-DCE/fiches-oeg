@@ -67,7 +67,7 @@
       const u=document.createElementNS(NS,'use');u.setAttribute('href','#gVive');u.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href','#gVive');
       u.setAttribute('class','gVive');u.setAttribute('x',String(3+52*c+(r%2?26:0)));u.setAttribute('y',String(70*r));
       u.setAttribute('fill',COULEURS[tirer(COULEURS.length)]);
-      const duree=6+Math.random()*8;u.style.animationDuration=duree.toFixed(1)+'s';u.style.animationDelay=(-Math.random()*duree).toFixed(1)+'s';
+      const duree=1.2+Math.random()*1.8;u.style.animationDuration=duree.toFixed(1)+'s';u.style.animationDelay=(-Math.random()*duree).toFixed(1)+'s';
       frag.appendChild(u);
     });
     g.replaceChildren(frag);
