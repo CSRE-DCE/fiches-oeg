@@ -388,4 +388,4 @@ body.sans-animations #networks.appel .chip{box-shadow:0 0 0 3px rgba(0,168,154,.
 /* Code sonde : libellé répété inutile, la colonne porte déjà ce titre */
 #insituCard .elProbeLabel{display:none}
 #insituCard .elProbeCell{background:none!important;border:0!important;padding:0!important}
-#insituCard td:has(>.elProbeCell){background:none!important}
+#insituCard tr[data-famille]>td:has(>.elProbeCell){background:var(--fam-fond)!important}
