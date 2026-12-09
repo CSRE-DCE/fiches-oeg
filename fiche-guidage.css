@@ -350,3 +350,5 @@ html.avecStation{scroll-padding-top:calc(var(--haut-chrome,90px) + 80px)}
 @keyframes appelHalo{0%{box-shadow:0 0 0 0 rgba(0,168,154,.55)}100%{box-shadow:0 0 0 12px rgba(0,168,154,0)}}
 @media(prefers-reduced-motion:reduce){#networks.appel,#networks.appel .chip{animation:none}#networks.appel .chip{box-shadow:0 0 0 3px rgba(0,168,154,.6)}}
 body.sans-animations #networks.appel .chip{box-shadow:0 0 0 3px rgba(0,168,154,.6)}
+/* Valeur dans la plage habituelle : pas de coche (seules les alertes hors plage restent affichées) */
+.valueStatus.ok{display:none!important}
