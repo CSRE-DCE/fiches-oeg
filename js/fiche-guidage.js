@@ -251,6 +251,43 @@
   const FAMILLES={ph:'jaune',temp:'jaune',air:'jaune',sal:'vert',cond:'vert',condus:'vert',condms:'vert',o2mg:'bleu',o2pc:'bleu',turb:'gris',redox:'gris'};
   const NOMS_ENTIERS={temp:'Température',ph:'pH',condus:'Conductivité',condms:'Conductivité',o2mg:'Oxygène dissous',o2pc:'Saturation en oxygène',turb:'Turbidité'};
 
+  // ---------- EL : conductivité sur une seule ligne, unité au choix ----------
+  // Le formulaire garde ses deux lignes (µS/cm et mS/cm, enregistrées et imprimées comme avant) ; à l'écran une
+  // seule est montrée, celle de l'unité choisie. Changer d'unité reporte les valeurs déjà tapées dans l'autre ligne.
+  const NIVEAUX=['surf','inter','fond'];
+  const valsCond=u=>NIVEAUX.map(d=>$('el_cond'+u+'_'+d)).filter(Boolean);
+  const condRempli=u=>valsCond(u).some(i=>String(i.value).trim()!=='');
+  function conductiviteUnique(){
+    const ru=$('el_condus_surf')?.closest('tr'),rm=$('el_condms_surf')?.closest('tr');if(!ru||!rm)return;
+    if(!ru._cond){
+      ru._cond=true;
+      const box=document.createElement('div');box.className='guide choixRapides condUnite';box.setAttribute('role','radiogroup');box.setAttribute('aria-label','Unité de la conductivité');
+      box.innerHTML='<button type="button" class="choix" role="radio" data-u="us">µS/cm</button><button type="button" class="choix" role="radio" data-u="ms">mS/cm</button>';
+      box.querySelectorAll('button').forEach(b=>b.onclick=()=>changerUnite(b.dataset.u,true));
+      ru._condBox=box;
+      // Conversion affichée sous chaque valeur en mS/cm
+      NIVEAUX.forEach(d=>{const i=$('el_condms_'+d);if(!i)return;const c=document.createElement('div');c.className='guide condConv';c.setAttribute('aria-live','polite');i.after(c);
+        const maj=()=>{const v=parseFloat(String(i.value).replace(',','.'));c.textContent=Number.isFinite(v)?'= '+(Math.round(v*1000*10)/10).toLocaleString('fr-FR')+' µS/cm':''};
+        i.addEventListener('input',maj);i._majConv=maj;maj()});
+      changerUnite(condRempli('ms')&&!condRempli('us')?'ms':'us',false);
+    }
+    // Fiche rouverte : la ligne remplie est celle qu'on montre
+    const vis=ru.classList.contains('condCachee')?'ms':'us',autre=vis==='us'?'ms':'us';
+    if(condRempli(autre)&&!condRempli(vis))changerUnite(autre,false);
+    NIVEAUX.forEach(d=>$('el_condms_'+d)?._majConv?.());
+    function changerUnite(u,reporter){
+      const de=u==='us'?'ms':'us';
+      if(reporter){
+        NIVEAUX.forEach(d=>{const a=$('el_cond'+de+'_'+d),b=$('el_cond'+u+'_'+d);if(a&&b&&String(a.value).trim()!==''&&String(b.value).trim()===''){b.value=a.value;a.value='';a.dispatchEvent(new Event('input',{bubbles:true}));b.dispatchEvent(new Event('input',{bubbles:true}))}});
+        const pa=$('el_probe_cond'+de),pb=$('el_probe_cond'+u);
+        if(pa&&pb&&pa.value&&!pb.value){if(![...pb.options].some(o=>o.value===pa.value))pb.add(new Option(pa.value,pa.value));pb.value=pa.value;pa.value='';pa.dispatchEvent(new Event('change',{bubbles:true}));pb.dispatchEvent(new Event('change',{bubbles:true}))}
+      }
+      ru.classList.toggle('condCachee',u!=='us');rm.classList.toggle('condCachee',u!=='ms');
+      const cible=(u==='us'?ru:rm).querySelector('td');(cible.querySelector('.nomLong')||cible.querySelector('.picParamBox')||cible.firstChild)?.after?.(ru._condBox);
+      ru._condBox.querySelectorAll('button').forEach(b=>{const on=b.dataset.u===u;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')});
+    }
+  }
+
   // ---------- Campagne / session : un bouton par session, période et saison en complément ----------
   // « S4 - Décembre 2026 (saison sèche) » → S4 / Décembre 2026 / saison sèche ; « Juillet 2026 » → Juillet 2026
   function decoupeSession(l){
@@ -444,7 +481,7 @@
     prevu=setTimeout(()=>{
       prevu=0;
       if(!st().station&&reprise)finReprise();
-      intertitres();conditions();choixRapides();pictosParametres();stationVedette();titresIllustres();sessionBoutons();rechercheStation();legende();clavier();mesurerChrome();
+      intertitres();conditions();choixRapides();pictosParametres();stationVedette();titresIllustres();sessionBoutons();rechercheStation();conductiviteUnique();legende();clavier();mesurerChrome();
       dernierBilan=bilan();compteurs(dernierBilan);majBouton(dernierBilan);
     },30);
   }

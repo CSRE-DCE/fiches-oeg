@@ -295,3 +295,10 @@
 .srItem small{color:var(--discret);font-weight:500}
 @media(hover:hover) and (pointer:fine){.srItem:hover{background:var(--fond-ciel,#EBF6FB)}}
 .srVide{font-size:14px;color:var(--discret);padding:6px 2px}
+
+/* ---------- EL : conductivité sur une seule ligne, unité au choix ---------- */
+#insituCard tr.condCachee{display:none}
+.condUnite{display:flex;gap:6px;margin-top:8px}
+.condUnite .choix{min-height:36px;padding:6px 12px 6px 10px;font-size:13px}
+.condConv{margin-top:4px;font-size:12px;font-weight:600;color:var(--oeg-turquoise);white-space:nowrap}
+#insituCard tr:has(#el_condus_surf)>td.tdParam>.hint,#insituCard tr:has(#el_condms_surf)>td.tdParam>.hint{display:none}
