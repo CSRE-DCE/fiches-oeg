@@ -562,8 +562,7 @@ function selectNetwork(n){
     RCO:'CCTP RCO 2026-27 : 4 sessions — octobre 2026, décembre 2026, février 2027 et avril 2027. Eau + Sédiments + IA + Diatomées constituent un prélèvement commun ; les 12 stations IA/Diat sont disponibles uniquement en S1.',
     BIO:'Type de suivi / opération : Eau dans le cours d’eau ou Poissons. Pour Eau dans le cours d’eau : PC+IA (stations uniquement PC+IA), PC+IA+ADNe ou PC+IA+Phyto.',
     ESO:'Onglet ESO calé sur la fiche terrain ESO transmise : ouvrage, purge, prélèvement, mesures in situ, filtration et remise.',
-    Chimie:'Fiche terrain Chimie transmise : prélèvement, filtration, conservation, caractérisation du site et mesures in situ.',
-    EL:'Réseau EL repris de l’application terrain OEG transmise.'
+    Chimie:'Fiche terrain Chimie transmise : prélèvement, filtration, conservation, caractérisation du site et mesures in situ.'
   };
   $('cctpNote').textContent=notes[n]||'';$('cctpNote').classList.toggle('hide',!notes[n]);
   fillStations();refreshSiteFields();hideForm();

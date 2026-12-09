@@ -270,3 +270,28 @@
 }
 
 @keyframes fgApparait{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- Réseau, marché et station : sessions en boutons, station à chercher en tapant ---------- */
+.sessionsBoutons{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sessionBtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:10px 12px;border:0;border-radius:var(--rayon-case,12px);
+  background:var(--fond-case);color:var(--oeg-bleu);text-align:left;cursor:pointer;font:inherit}
+.sessionBtn .sbCode{font-size:18px;line-height:1.1;font-weight:800}
+.sessionBtn .sbPeriode{font-size:14px;font-weight:600;line-height:1.25}
+.sessionBtn .sbSaison{font-size:12px;color:var(--discret);line-height:1.25}
+.sessionBtn.on{background:var(--oeg-bleu);color:#fff}
+.sessionBtn.on .sbSaison{color:rgba(255,255,255,.8)}
+.sessionBtn:focus-visible{outline:3px solid var(--oeg-cyan,#00B0EA);outline-offset:2px}
+.sessionBtn:active{transform:scale(.97)}
+@media(hover:hover) and (pointer:fine){.sessionBtn:not(.on):hover{background:var(--survol)}}
+.libImpr{display:none}
+.stationRecherche{margin-bottom:8px}
+.srChamp{position:relative}
+.srChamp .ic{position:absolute;left:12px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--discret);pointer-events:none}
+.srChamp input{width:100%;padding-left:40px}
+.srResultats{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.srResultats:empty{display:none}
+.srItem{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:8px 12px;border:0;border-radius:var(--rayon-case,12px);
+  background:#fff;box-shadow:inset 0 0 0 1px var(--filet,#dbe3ea);color:var(--oeg-bleu);font:inherit;font-weight:600;text-align:left;cursor:pointer}
+.srItem small{color:var(--discret);font-weight:500}
+@media(hover:hover) and (pointer:fine){.srItem:hover{background:var(--fond-ciel,#EBF6FB)}}
+.srVide{font-size:14px;color:var(--discret);padding:6px 2px}

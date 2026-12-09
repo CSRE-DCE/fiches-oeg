@@ -251,6 +251,67 @@
   const FAMILLES={ph:'jaune',temp:'jaune',air:'jaune',sal:'vert',cond:'vert',condus:'vert',condms:'vert',o2mg:'bleu',o2pc:'bleu',turb:'gris',redox:'gris'};
   const NOMS_ENTIERS={temp:'Température',ph:'pH',condus:'Conductivité',condms:'Conductivité',o2mg:'Oxygène dissous',o2pc:'Saturation en oxygène',turb:'Turbidité'};
 
+  // ---------- Campagne / session : un bouton par session, période et saison en complément ----------
+  // « S4 - Décembre 2026 (saison sèche) » → S4 / Décembre 2026 / saison sèche ; « Juillet 2026 » → Juillet 2026
+  function decoupeSession(l){
+    const el=(typeof DATA!=='undefined'&&DATA.EL_SESSIONS||[]).find(x=>x.label===l);
+    if(el)return {code:el.code,periode:el.mois,saison:el.saison};
+    const m=String(l).match(/^\s*(S\d+)\s*-\s*(.*?)\s*(?:\((.*)\))?\s*$/);
+    if(m)return {code:m[1],periode:m[2],saison:m[3]||''};
+    return {code:'',periode:String(l),saison:''};
+  }
+  function sessionBoutons(){
+    const sel=$('session');if(!sel)return;
+    const opts=[...sel.options].filter(o=>o.value!=='');
+    const sig=opts.map(o=>o.value).join('\u0002');
+    if(!opts.length){sel._sess?.remove();sel._sess=null;sel.classList.remove('choixMasque');return}
+    if(!sel._sess||sel._sess._sig!==sig||!sel._sess.isConnected){
+      sel._sess?.remove();
+      const box=document.createElement('div');box.className='guide sessionsBoutons';box.setAttribute('role','radiogroup');box.setAttribute('aria-label','Campagne / session');box._sig=sig;
+      opts.forEach(o=>{
+        const d=decoupeSession(o.value),b=document.createElement('button');b.type='button';b.className='sessionBtn';b.dataset.v=o.value;b.setAttribute('role','radio');
+        b.innerHTML=(d.code?'<b class="sbCode">'+escapeHTML(d.code)+'</b>':'')+'<span class="sbPeriode">'+escapeHTML(d.periode)+'</span>'+(d.saison?'<span class="sbSaison">'+escapeHTML(d.saison)+'</span>':'');
+        b.onclick=()=>{sel.value=o.value;sel.dispatchEvent(new Event('change',{bubbles:true}));syncSessions()};
+        box.appendChild(b);
+      });
+      sel.after(box);sel._sess=box;sel.classList.add('choixMasque');sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');
+    }
+    syncSessions();
+  }
+  function syncSessions(){
+    const sel=$('session'),box=sel&&sel._sess;if(!box)return;
+    box.querySelectorAll('.sessionBtn').forEach(b=>{const on=b.dataset.v===sel.value;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')});
+  }
+
+  // ---------- Station : libellé « Nom de la station » et recherche en tapant ----------
+  const sansAccent=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  function rechercheStation(){
+    const sel=$('station');if(!sel)return;const field=sel.closest('.field');if(!field)return;
+    const lab=field.querySelector(':scope > label');
+    // Écran : « Nom de la station » ; la fiche imprimée garde son libellé (le texte d'écran est un élément .guide)
+    if(lab&&!lab.querySelector('.libEcran')){lab.innerHTML='<span class="libImpr">'+escapeHTML(lab.textContent)+'</span><span class="guide libEcran">Nom de la station</span>'}
+    let box=field.querySelector('.stationRecherche');
+    if(!box){
+      box=document.createElement('div');box.className='guide stationRecherche';
+      box.innerHTML='<div class="srChamp"><svg class="ic" aria-hidden="true"><use href="#i-loupe"/></svg><input type="search" placeholder="Tapez un nom ou un code de station" aria-label="Rechercher une station" autocomplete="off" enterkeyhint="search"></div><div class="srResultats" role="listbox" aria-label="Stations trouvées"></div>';
+      sel.before(box);
+      const inp=box.querySelector('input'),res=box.querySelector('.srResultats');
+      const choisir=v=>{sel.value=v;sel.dispatchEvent(new Event('change',{bubbles:true}));inp.value='';res.innerHTML='';inp.blur()};
+      const lister=()=>{
+        const q=sansAccent(inp.value.trim());res.innerHTML='';if(!q)return;
+        const codes={};(typeof stationsFor==='function'?stationsFor(st().network,st().activity):[]).forEach(x=>codes[x.nom]=x.code||x.code_bss||'');
+        const hits=[...sel.options].filter(o=>o.value&&(sansAccent(o.text).includes(q)||sansAccent(codes[o.value]).includes(q))).slice(0,8);
+        if(!hits.length){res.innerHTML='<div class="srVide">Aucune station ne correspond</div>';return}
+        hits.forEach(o=>{const b=document.createElement('button');b.type='button';b.className='srItem';b.setAttribute('role','option');
+          b.innerHTML='<span>'+escapeHTML(o.text)+'</span>'+(codes[o.value]?'<small>'+escapeHTML(codes[o.value])+'</small>':'');
+          b.onclick=()=>choisir(o.value);res.appendChild(b)});
+      };
+      inp.addEventListener('input',lister);
+      inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();const f=res.querySelector('.srItem');if(f)f.click()}else if(e.key==='Escape'){inp.value='';res.innerHTML=''}});
+    }
+    box.hidden=sel.options.length<=1;
+  }
+
   // ---------- Informations station : nom de la station en grand, campagne / session dessous ----------
   function stationVedette(){
     const card=$('autoCard');if(!card)return;
@@ -383,7 +444,7 @@
     prevu=setTimeout(()=>{
       prevu=0;
       if(!st().station&&reprise)finReprise();
-      intertitres();conditions();choixRapides();pictosParametres();stationVedette();titresIllustres();legende();clavier();mesurerChrome();
+      intertitres();conditions();choixRapides();pictosParametres();stationVedette();titresIllustres();sessionBoutons();rechercheStation();legende();clavier();mesurerChrome();
       dernierBilan=bilan();compteurs(dernierBilan);majBouton(dernierBilan);
     },30);
   }
