@@ -553,3 +553,22 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 body.sans-motifFond::before{display:none}
 body.sans-animations *,body.sans-animations *::before,body.sans-animations *::after{animation:none!important;transition:none!important}
 body.sans-animations .attente{opacity:1;transform:none}
+
+/* ===================== Barre de défilement tactile (js/defilement.js) ===================== */
+.railDefil{position:fixed;z-index:44;display:none;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab}
+.railDefil.vu{display:block}
+.railDefil .rdPiste{position:absolute;inset:0;border-radius:999px;background:rgba(11,92,168,.08);transition:background-color .2s ease}
+.railDefil .rdReperes{position:absolute;inset:0}
+.railDefil .rdReperes i{position:absolute;left:25%;right:25%;height:2px;margin-top:-1px;border-radius:2px;background:rgba(11,92,168,.28)}
+.railDefil .rdPouce{position:absolute;left:0;right:0;top:0;border-radius:999px;background:var(--oeg-bleu);opacity:.55;
+  box-shadow:0 4px 12px rgba(8,71,126,.25);display:grid;place-items:center;transition:opacity .2s ease,background-color .2s ease;will-change:transform}
+.railDefil .rdPrise{width:40%;height:14px;border-top:2px solid rgba(255,255,255,.85);border-bottom:2px solid rgba(255,255,255,.85)}
+.railDefil.actif{cursor:grabbing}
+.railDefil.actif .rdPiste{background:rgba(11,92,168,.14)}
+.railDefil.actif .rdPouce{opacity:1;background:var(--oeg-turquoise)}
+.railDefil .rdBulle{position:absolute;right:calc(100% + 10px);top:0;margin-top:-18px;max-width:min(320px,60vw);padding:8px 14px;border-radius:12px;
+  background:var(--oeg-bleu);color:#fff;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 8px 20px rgba(8,71,126,.25);opacity:0;pointer-events:none;transition:opacity .15s ease}
+.railDefil.actif .rdBulle:not(.vide){opacity:1}
+@media(hover:hover) and (pointer:fine){.railDefil:hover .rdPouce{opacity:.85}}
+@media print{.railDefil{display:none!important}}

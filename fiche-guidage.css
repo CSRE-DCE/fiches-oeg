@@ -410,7 +410,7 @@ body.voirVides #insituCard td :is(input,select).aRemplir:not(:focus){background:
 }
 
 /* Bouton flottant « Cases vides » (marche / arrêt), sur la fiche seulement */
-.voirVidesBtn{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(var(--haut-barre,80px) + 14px + env(safe-area-inset-bottom,0px));z-index:45;
+.voirVidesBtn{position:fixed;right:calc(max(16px,env(safe-area-inset-right,0px)) + var(--rail-place,0px));bottom:calc(var(--haut-barre,80px) + 14px + env(safe-area-inset-bottom,0px));z-index:45;
   display:none;align-items:center;gap:8px;min-height:44px;padding:8px 14px 8px 10px;border:0;border-radius:999px;cursor:pointer;
   background:rgba(255,255,255,.92);color:var(--oeg-bleu);font:inherit;font-size:14px;font-weight:700;
   box-shadow:0 6px 18px rgba(8,71,126,.18),0 0 0 1px rgba(8,71,126,.08);touch-action:manipulation;-webkit-user-select:none;user-select:none;
@@ -424,5 +424,5 @@ body.voirVides #insituCard td :is(input,select).aRemplir:not(:focus){background:
 .voirVidesBtn[aria-pressed="true"] .vvInter::after{transform:translateX(14px)}
 .voirVidesBtn .vvNb{min-width:22px;padding:1px 6px;border-radius:999px;background:var(--a-remplir);color:#fff;font-size:12px;text-align:center}
 .voirVidesBtn .vvNb:empty{display:none}
-@media(max-width:599px){.voirVidesBtn{right:12px;padding:6px 12px 6px 8px;font-size:13px}}
+@media(max-width:599px){.voirVidesBtn{right:calc(12px + var(--rail-place,0px));padding:6px 12px 6px 8px;font-size:13px}}
 @media print{.voirVidesBtn{display:none!important}}
