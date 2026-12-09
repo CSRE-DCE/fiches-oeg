@@ -98,3 +98,19 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+/* En-tête réduit au défilement : la classe « enteteReduit » resserre bandeau et onglets (charte-oeg.css).
+ * Seuils écartés (on réduit au-delà de 220 px, on rétablit sous 40 px) et défilement compensé : la page ne
+ * saute pas quand l'en-tête change de hauteur, et l'état ne bascule pas d'avant en arrière. */
+(function(){
+  const REDUIRE=220,RETABLIR=40;let raf=0;
+  const haut=()=>(document.querySelector('.top')?.offsetHeight||0)+(document.querySelector('.tabs')?.offsetHeight||0);
+  function maj(){
+    raf=0;const y=window.scrollY,b=document.body,r=b.classList.contains('enteteReduit');
+    if(!r&&y>REDUIRE){const h=haut();b.classList.add('enteteReduit');const d=h-haut();if(d>0)window.scrollBy(0,-d)}
+    else if(r&&y<RETABLIR)b.classList.remove('enteteReduit');
+  }
+  function libelles(){document.querySelectorAll('.tabs button').forEach(t=>{if(!t.title)t.title=t.textContent.trim()})}
+  window.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(maj)},{passive:true});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',libelles);else libelles();
+})();

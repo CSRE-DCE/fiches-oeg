@@ -581,3 +581,23 @@ body.sans-animations .attente{opacity:1;transform:none}
   body.sans-motifFond .gouttesVives{display:none}
 }
 @media print{.gouttesVives{display:none!important}}
+
+/* ===================== En-tête réduit au défilement (écran) =====================
+   Dès qu'on descend dans la page, le bandeau et les onglets se resserrent : petit logo, titre seul,
+   onglets réduits à leur pictogramme (le libellé reste lu par les lecteurs d'écran et en info-bulle).
+   On retrouve l'en-tête complet en remontant en haut de la page. */
+@media screen{
+  body.enteteReduit .top{padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:4px}
+  body.enteteReduit .logo{width:34px;height:34px}
+  body.enteteReduit .top h1{font-size:15px}
+  body.enteteReduit .top small,body.enteteReduit .h1Suite,body.enteteReduit .backupPill .bpSub{display:none}
+  body.enteteReduit .backupPill{padding:4px 10px}
+  body.enteteReduit .tabs{grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;padding:6px 0}
+  body.enteteReduit .tabs button{min-height:44px;padding:6px 4px;gap:0}
+  body.enteteReduit .tabs button>span:not(.tabIcone){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  body.enteteReduit .tabs .tabIcone .ic{width:26px;height:26px}
+  @media(max-width:599px){body.enteteReduit .tabs{display:grid;overflow:visible;margin:0;padding:6px 0;gap:4px}
+    body.enteteReduit .tabs button{min-height:40px;padding:4px 2px}body.enteteReduit .tabs .tabIcone .ic{width:22px;height:22px}}
+  .tabs .tabIcone .ic,.logo{transition:width .2s var(--ease-out,ease-out),height .2s var(--ease-out,ease-out)}
+}
+@media(prefers-reduced-motion:reduce){.tabs .tabIcone .ic,.logo{transition:none}}
