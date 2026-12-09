@@ -42,6 +42,11 @@
     profondeur:'<path d="M12 4v15M7 14.5l5 5 5-5M5 4h14"/>',
     profil:'<path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/>',
     dupliquer:'<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>',
+    nouvelle:'<path d="M13.5 3.5h-7v17h11V7.5zM13.5 3.5v4h4M12 11v6M9 14h6"/>',
+    liste:'<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.8" cy="6.5" r="1"/><circle cx="4.8" cy="12" r="1"/><circle cx="4.8" cy="17.5" r="1"/>',
+    bouclier:'<path d="M12 3.5 19 6v5.5c0 4.4-3 7.7-7 9-4-1.3-7-4.6-7-9V6z"/><path d="m8.8 12 2.2 2.2 4.2-4.4"/>',
+    donnees:'<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/>',
+    synthese:'<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M8 16.5v-4M12 16.5v-8M16 16.5v-6"/>',
     note:'<path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5zM14 3.5v5h5M8.5 13h7M8.5 16.5h5"/>'
   };
   const sprite='<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">'+
