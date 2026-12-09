@@ -46,3 +46,41 @@
   // Avant une impression : tout est rendu visible
   window.addEventListener('beforeprint',()=>document.querySelectorAll('.attente').forEach(el=>el.classList.remove('attente')));
 })();
+
+/* Gouttes scintillantes : quelques gouttes du motif de fond, tirées au hasard, s'allument lentement l'une après
+ * l'autre, chacune dans une couleur de la charte. Elles reprennent exactement la place des gouttes du motif
+ * (img/fond-gouttes.svg, tuile 104 × 140 affichée à 52 × 70 px depuis le coin de l'écran). Écran seulement. */
+(function(){
+  const COULEURS=['#003D7A','#00AC9F','#AFDDF0','#60BDB2','#00B0EA','#A1BF1A']; // les six couleurs de la charte
+  const NOMBRE=7;
+  const NS='http://www.w3.org/2000/svg';
+  const tirer=n=>Math.floor(Math.random()*n);
+  async function init(){
+    let d='',tr='';
+    try{const t=await (await fetch('img/fond-gouttes.svg')).text();const m=t.match(/<path id="g"[^>]*>/);if(m){d=(m[0].match(/ d="([^"]+)"/)||[])[1]||'';tr=(m[0].match(/transform="([^"]+)"/)||[])[1]||''}}catch(e){}
+    if(!d)return;
+    const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','gouttesVives');svg.setAttribute('aria-hidden','true');
+    svg.innerHTML='<defs><path id="gVive" transform="'+tr+'" d="'+d+'"/></defs><g transform="scale(.5)"></g>';
+    document.body.prepend(svg);
+    const g=svg.querySelector('g'),pris=new Set();
+    // Place une goutte sur une case du motif encore libre et visible à l'écran
+    function placer(u){
+      const cols=Math.ceil(innerWidth/26)+1,rangs=Math.ceil(innerHeight/35)+1;
+      let k,essai=0;do{k=tirer(rangs)+'-'+tirer(cols);essai++}while(pris.has(k)&&essai<20);
+      if(u._k)pris.delete(u._k);pris.add(k);u._k=k;
+      const [r,c]=k.split('-').map(Number);
+      u.setAttribute('x',String(3+52*c+(r%2?26:0)));u.setAttribute('y',String(70*r));
+      u.setAttribute('fill',COULEURS[tirer(COULEURS.length)]);
+    }
+    for(let i=0;i<NOMBRE;i++){
+      const u=document.createElementNS(NS,'use');u.setAttribute('href','#gVive');u.setAttributeNS('http://www.w3.org/1999/xlink','xlink:href','#gVive');
+      u.setAttribute('class','gVive');
+      const duree=7+Math.random()*5;u.style.animationDuration=duree.toFixed(1)+'s';u.style.animationDelay=(-Math.random()*duree).toFixed(1)+'s';
+      placer(u);
+      // À chaque fin de scintillement (goutte éteinte), elle reparaît ailleurs dans une autre couleur
+      u.addEventListener('animationiteration',()=>placer(u));
+      g.appendChild(u);
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
