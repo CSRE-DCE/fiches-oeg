@@ -203,11 +203,207 @@
       const c=el.closest('.ficheEtape');const i=etapes().indexOf(c);if(i>=0&&i!==etape){aller2(i);setTimeout(()=>el.scrollIntoView({block:'center'}),60)}return}}
   }).observe(document.body,{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['class']});
 
+  /* =====================================================================
+     3. Écran de fin de fiche
+     Les mesures sont relevées dans le formulaire juste avant l'enregistrement (il est vidé ensuite) ;
+     l'écran ne s'ouvre que si la fiche a bien été enregistrée.
+     ===================================================================== */
+  const fr=v=>String(v).replace('.',',');
+  function releverMesures(){
+    const out=[];
+    document.querySelectorAll('#insituCard tr[data-famille]').forEach(tr=>{
+      if(!shown(tr))return;
+      const td=tr.querySelector('td');const n=td&&(td.querySelector('.nomLong')||td.querySelector('.nomEntier')||td.querySelector('b')||td.querySelector('.nomCourt'));
+      const nom=(n?.textContent||td?.textContent||'').replace(/\s+/g,' ').trim().split(/ (?=SANDRE)/)[0];
+      const unite=tr.querySelector('.uniteParam,.paramUnit')?.textContent.trim()||'';
+      const pic=tr.querySelector('.picParamBox')?.innerHTML||'';
+      const couleur=n&&shown(n)?getComputedStyle(n).color:'';
+      const ins=[...tr.querySelectorAll('input[type=number]:not([readonly])')].filter(i=>i.value!=='');
+      if(!ins.length)return;
+      const turb=ins.filter(i=>/turb/.test(i.id));
+      let valeurs;
+      if(turb.length&&turb.length===ins.length){
+        // Turbidité : moyenne des 3 mesures (par profondeur en EL)
+        const g={};turb.forEach(i=>{const k=(/_(surf|inter|fond)_/.exec(i.id)||[])[1]||'';(g[k]=g[k]||[]).push(+i.value)});
+        valeurs=Object.entries(g).map(([k,l])=>({p:k,v:(l.reduce((a,b)=>a+b,0)/l.length).toFixed(2),moy:true}));
+      }else valeurs=ins.map(i=>({p:(/_(surf|inter|fond)$/.exec(i.id)||[])[1]||'',v:i.value}));
+      out.push({nom,unite,pic,couleur,valeurs});
+    });
+    return out;
+  }
+  const PROF={surf:'surface',inter:'interm.',fond:'fond'};
+  let finEcran=null;
+  function fermerFin(){if(!finEcran)return;finEcran.classList.remove('ouvert');document.body.classList.remove('finOuverte');const f=finEcran;setTimeout(()=>{if(!f.classList.contains('ouvert'))f.hidden=true},300)}
+  function ecranFin(r,mesures,maj){
+    if(!finEcran){
+      finEcran=document.createElement('div');finEcran.className='guide finFiche';finEcran.hidden=true;
+      finEcran.innerHTML='<div class="ffFond"></div><div class="ffBoite" role="dialog" aria-modal="true" aria-labelledby="ffTitre" tabindex="-1"></div>';
+      finEcran.querySelector('.ffFond').onclick=fermerFin;
+      finEcran.addEventListener('keydown',e=>{if(e.key==='Escape')fermerFin()});
+      document.body.appendChild(finEcran);
+    }
+    let alertes=[];try{alertes=(qualityChecksFor(r)||[]).filter(c=>!c.ok&&c.level!=='info').map(c=>c.label||c.l).filter(Boolean)}catch(e){}
+    const photos=(r.photos||[]).length,signe=!!r.signature;
+    const suivante=prochaineStation(r);
+    const quand=[r.date&&new Date(r.date+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}),r.heurePassage||r.heureDebut].filter(Boolean).join(' · ');
+    const b=finEcran.querySelector('.ffBoite');
+    b.innerHTML='<div class="ffTete"><span class="ffCoche">'+ic('coche')+'</span><div><h2 id="ffTitre">'+(maj?'Fiche mise à jour':'Fiche enregistrée')+'</h2>'+
+      '<p class="ffStation">'+esc(r.station||'')+'</p><p class="ffSous">'+esc([typeof netLabel==='function'?netLabel(r.network):r.network,r.session,quand].filter(Boolean).join(' · '))+'</p></div></div>'+
+      (mesures.length?'<div class="ffMesures">'+mesures.map(m=>'<div class="ffMes" style="--c:'+esc(m.couleur||'var(--oeg-bleu)')+'"><span class="ffPic">'+m.pic+'</span><span class="ffNom">'+esc(m.nom)+'</span>'+
+        '<span class="ffVals">'+m.valeurs.map(v=>'<span class="ffVal"><b>'+esc(fr(v.v))+'</b>'+(v.p?'<small>'+esc(PROF[v.p]||v.p)+'</small>':'')+(v.moy&&!v.p?'<small>moyenne</small>':'')+'</span>').join('')+'</span>'+
+        '<span class="ffUnite">'+esc(m.unite)+'</span></div>').join('')+'</div>':'<p class="ffVide">Aucune mesure in situ saisie.</p>')+
+      '<div class="ffPuces"><span class="ffPuce'+(photos?' ok':'')+'">'+ic('photo')+photos+' photo'+(photos>1?'s':'')+'</span><span class="ffPuce'+(signe?' ok':'')+'">'+ic(signe?'coche':'alerte')+(signe?'Signée':'Non signée')+'</span></div>'+
+      (alertes.length?'<div class="ffAlertes"><b>'+ic('alerte')+' À vérifier</b><ul>'+alertes.slice(0,5).map(a=>'<li>'+esc(a)+'</li>').join('')+(alertes.length>5?'<li>… et '+(alertes.length-5)+' autre(s) (onglet Qualité)</li>':'')+'</ul></div>':'')+
+      '<div class="ffActions"><button type="button" class="btn primary ffSuiv">'+ic(suivante?'suivant':'nouvelle')+'<span>'+(suivante?'Station suivante : <b>'+esc(suivante.nom)+'</b>':'Fiche suivante')+'</span></button>'+
+      '<div class="ffLigne"><button type="button" class="btn ghost ffImpr">'+ic('imprimer')+'<span>Imprimer / PDF</span></button><button type="button" class="btn ghost ffFerme">Fermer</button></div></div>';
+    b.querySelector('.ffFerme').onclick=fermerFin;
+    b.querySelector('.ffImpr').onclick=()=>{fermerFin();imprimerFiche(r.id)};
+    b.querySelector('.ffSuiv').onclick=()=>{fermerFin();setTimeout(()=>ficheSuivante(r,suivante),150)};
+    finEcran.hidden=false;void finEcran.offsetWidth;finEcran.classList.add('ouvert');document.body.classList.add('finOuverte');
+    setTimeout(()=>b.querySelector('.ffSuiv')?.focus({preventScroll:true}),50);
+  }
+  // Impression d'une fiche déjà enregistrée : on la rouvre le temps de l'imprimer, puis le formulaire est revidé
+  function imprimerFiche(id){
+    if(typeof loadRecord!=='function')return;
+    loadRecord(id);if(typeof showTab==='function')showTab('new');
+    const finir=()=>{window.removeEventListener('afterprint',finir);setTimeout(()=>{if(st().editing===id&&typeof window.clearFormNoConfirm==='function')window.clearFormNoConfirm({keepDraft:true})},800)};
+    setTimeout(()=>{window.addEventListener('afterprint',finir);if(window.printFiche)window.printFiche();else $('printBtn')?.click()},900);
+  }
+  // Même réseau et même session ; station suivante de la tournée du jour si elle existe
+  function ficheSuivante(r,suivante){
+    if(typeof showTab==='function')showTab('new');
+    if(suivante){ouvrirStation(suivante.reseau||r.network,suivante.session||r.session,suivante.nom);return}
+    if(typeof selectNetwork!=='function')return;
+    selectNetwork(r.network);
+    const se=$('session');if(se&&r.session&&[...se.options].some(o=>o.value===r.session)){se.value=r.session;se.dispatchEvent(new Event('change',{bubbles:true}))}
+    setTimeout(()=>{const s=$('station');if(!s)return;s.scrollIntoView({block:'center',behavior:doux()?'smooth':'auto'});s.closest('.field')?.classList.add('cibleGuide');setTimeout(()=>s.closest('.field')?.classList.remove('cibleGuide'),1600)},120);
+  }
+  function brancherEnregistrement(){
+    const save=$('save');if(!save||save._finFiche||typeof save.onclick!=='function')return;
+    const orig=save.onclick;save._finFiche=true;
+    save.onclick=async function(ev){
+      if(typeof records==='undefined')return orig.call(this,ev);
+      const avant=new Map(records.map(x=>[x.id,typeof recordStamp==='function'?recordStamp(x):x.savedAt])),maj=!!st().editing,mesures=releverMesures();
+      const res=await orig.call(this,ev);
+      const r=records.find(x=>!avant.has(x.id)||avant.get(x.id)!==(typeof recordStamp==='function'?recordStamp(x):x.savedAt));
+      // (navigateur piloté par les tests automatiques : pas d'écran par-dessus la page, sauf demande explicite)
+      if(r)setTimeout(()=>{window.saisiePlus.surFiche?.(r);if(!navigator.webdriver||window.OEG_ECRAN_FIN)ecranFin(r,mesures,maj)},120);
+      return res;
+    };
+  }
+
+  /* =====================================================================
+     4. Tournée du jour (accueil de la saisie, tant qu'aucune station n'est ouverte)
+     Liste des stations prévues aujourd'hui, dans l'ordre choisi, enregistrée sur cet appareil.
+     Une station est « faite » dès qu'une fiche du jour existe pour elle (même réseau, même session).
+     ===================================================================== */
+  const CLE_TOURNEE='oeg_tournee';
+  const auj=()=>new Date().toLocaleDateString('sv'); // AAAA-MM-JJ, heure locale
+  function lireTournee(){try{const t=JSON.parse(localStorage.getItem(CLE_TOURNEE)||'null');return t&&t.date===auj()&&Array.isArray(t.stations)?t:null}catch(e){return null}}
+  function ecrireTournee(t){try{if(t)localStorage.setItem(CLE_TOURNEE,JSON.stringify(t));else localStorage.removeItem(CLE_TOURNEE)}catch(e){}}
+  function statut(t,nom){
+    const j=auj();
+    if(typeof records!=='undefined'&&records.some(x=>x.station===nom&&x.network===t.reseau&&(!t.session||x.session===t.session)&&(x.date===j||String(x.savedAt||'').slice(0,10)===j)))return 'faite';
+    if(st().station===nom&&st().network===t.reseau)return 'encours';
+    return 'afaire';
+  }
+  function prochaineStation(r){
+    const t=lireTournee();if(!t||(r&&r.network!==t.reseau))return null;
+    const i=r?t.stations.indexOf(r.station):-1;
+    const ordre=i>=0?[...t.stations.slice(i+1),...t.stations.slice(0,i)]:t.stations;
+    const nom=ordre.find(n=>statut(t,n)!=='faite');return nom?{nom,reseau:t.reseau,session:t.session}:null;
+  }
+  // Stations proposées pour un réseau et une session (la liste dépend de la session en RCO et en Chimie)
+  function stationsDe(n,session){
+    if(typeof stationsFor!=='function')return [];
+    const s0=state.session,b0=state.bioOperation;
+    try{state.session=session||null;state.bioOperation=null;
+      const a=n==='BIO'?(typeof BIO_EAU_ACTIVITY!=='undefined'?BIO_EAU_ACTIVITY:null):n==='RCO'&&typeof RCO_COMBINED_ACTIVITY!=='undefined'?RCO_COMBINED_ACTIVITY:null;
+      let l=stationsFor(n,a);if(n==='BIO'&&!l.length)l=(typeof DATA!=='undefined'&&DATA.BIO_CE)||[];
+      const vus=new Set();return l.map(x=>x.nom).filter(x=>x&&!vus.has(x)&&vus.add(x));
+    }finally{state.session=s0;state.bioOperation=b0}
+  }
+  function ouvrirStation(reseau,session,nom){
+    if(typeof window.leaveEditedFiche==='function'&&!window.leaveEditedFiche())return;
+    if(typeof selectNetwork!=='function')return;
+    if(typeof showTab==='function')showTab('new');
+    selectNetwork(reseau);
+    const pose=(id,v)=>{const e=$(id);if(e&&v&&[...e.options].some(o=>o.value===v)){e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}));return true}return false};
+    pose('session',session);
+    if(reseau==='BIO'&&typeof BIO_EAU_ACTIVITY!=='undefined')pose('activity',BIO_EAU_ACTIVITY);
+    if(!pose('station',nom)&&typeof window.openStation==='function'){
+      const x=(typeof stationsFor==='function'&&stationsFor(reseau,state.activity).find(s=>s.nom===nom))||{nom};
+      window.openStation({...x,network:reseau,nom});
+    }
+    window.scrollTo({top:0});
+  }
+  let carteT=null,editionT=null,cleT='';
+  function creerCarteT(){
+    carteT=document.createElement('div');carteT.className='card guide tourneeCarte';carteT.id='tourneeCarte';
+    const nw=$('new');const ref=$('draftBanner');if(ref)ref.after(carteT);else nw?.prepend(carteT);
+    carteT.addEventListener('click',clicT);
+    carteT.addEventListener('input',e=>{if(e.target.matches('.tvFiltre'))filtrerT(e.target.value)});
+    carteT.addEventListener('change',e=>{if(e.target.matches('.tvSession')){editionT.session=e.target.value;editionT.stations=[];dessinerT(true)}});
+  }
+  function filtrerT(q){q=q.trim().toLowerCase();carteT.querySelectorAll('.tvSt').forEach(b=>{b.hidden=!!q&&!b.dataset.nom.toLowerCase().includes(q)})}
+  function clicT(e){
+    const b=e.target.closest('button');if(!b)return;const t=lireTournee();
+    if(b.matches('.tvPreparer,.tvModifier')){editionT=t?{...t,stations:[...t.stations]}:{date:auj(),reseau:st().network||'',session:st().session||'',stations:[]};dessinerT(true);return}
+    if(b.matches('.tvAnnuler')){editionT=null;dessinerT(true);return}
+    if(b.matches('.tvValider')){if(!editionT.stations.length)return;ecrireTournee({...editionT,date:auj()});editionT=null;dessinerT(true);if(typeof toast==='function')toast('Tournée du jour enregistrée');return}
+    if(b.matches('.tvEffacer')){if(confirm('Effacer la tournée du jour ? (les fiches déjà enregistrées ne sont pas touchées)')){ecrireTournee(null);dessinerT(true)}return}
+    if(b.matches('.tvReseau')){editionT.reseau=b.dataset.n;const se=sessionsDe(b.dataset.n);editionT.session=se.length===1?se[0]:'';editionT.stations=[];dessinerT(true);return}
+    if(b.matches('.tvSt')){const n=b.dataset.nom,i=editionT.stations.indexOf(n);if(i>=0)editionT.stations.splice(i,1);else editionT.stations.push(n);majChoixT();return}
+    if(b.matches('.tvTous')){const l=[...carteT.querySelectorAll('.tvSt:not([hidden])')].map(x=>x.dataset.nom);const tous=l.every(n=>editionT.stations.includes(n));
+      editionT.stations=tous?editionT.stations.filter(n=>!l.includes(n)):[...editionT.stations,...l.filter(n=>!editionT.stations.includes(n))];majChoixT();return}
+    if(b.matches('.tvOuvrir')&&t){ouvrirStation(t.reseau,t.session,b.dataset.nom);return}
+  }
+  const sessionsDe=n=>typeof sessions==='function'?sessions(n):[];
+  function majChoixT(){
+    carteT.querySelectorAll('.tvSt').forEach(b=>{const i=editionT.stations.indexOf(b.dataset.nom);b.classList.toggle('sel',i>=0);b.setAttribute('aria-pressed',i>=0?'true':'false');b.querySelector('.tvOrdre').textContent=i>=0?String(i+1):''});
+    const v=carteT.querySelector('.tvValider');if(v){v.disabled=!editionT.stations.length;v.querySelector('span').textContent='Valider la tournée'+(editionT.stations.length?' ('+editionT.stations.length+')':'')}
+  }
+  function dessinerT(force){
+    if(!carteT)creerCarteT();
+    const t=lireTournee(),accueil=$('new')?.classList.contains('active')&&!st().station&&!st().editing;
+    carteT.hidden=!accueil&&!editionT;
+    if(carteT.hidden)return;
+    const cle=JSON.stringify([t,editionT&&[editionT.reseau,editionT.session],t&&t.stations.map(n=>statut(t,n))]);
+    if(!force&&cle===cleT)return;cleT=cle;
+    const lab=n=>typeof netLabel==='function'?netLabel(n):n;
+    if(editionT){
+      const e=editionT,se=e.reseau?sessionsDe(e.reseau):[],liste=e.reseau&&(!se.length||e.session)?stationsDe(e.reseau,e.session):[];
+      carteT.innerHTML='<h2>'+ic('tournee')+' Préparer la tournée du jour</h2>'+
+        '<p class="hint">Choisissez le réseau, la session puis les stations prévues aujourd’hui, dans l’ordre de passage.</p>'+
+        '<div class="tvReseaux">'+(typeof NETWORKS!=='undefined'?NETWORKS:[]).map(([n])=>'<button type="button" class="chip tvReseau'+(n===e.reseau?' sel':'')+'" data-n="'+esc(n)+'">'+esc(lab(n))+'</button>').join('')+'</div>'+
+        (se.length>1?'<label class="tvLab">Campagne / session<select class="tvSession"><option value="">— sélectionner —</option>'+se.map(x=>'<option'+(x===e.session?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>':'')+
+        (liste.length?'<div class="tvOutils"><input type="search" class="tvFiltre" placeholder="Rechercher une station" aria-label="Rechercher une station"><button type="button" class="btn ghost small tvTous">Tout / rien</button></div>'+
+          '<div class="tvListe">'+liste.map(n=>'<button type="button" class="tvSt" data-nom="'+esc(n)+'" aria-pressed="false"><span class="tvOrdre"></span><span class="tvNom">'+esc(n)+'</span></button>').join('')+'</div>'
+          :e.reseau&&(!se.length||e.session)?'<p class="hint">Aucune station programmée pour cette sélection.</p>':'')+
+        '<div class="tvActions"><button type="button" class="btn ghost tvAnnuler">Annuler</button><button type="button" class="btn primary tvValider" disabled><span>Valider la tournée</span></button></div>';
+      majChoixT();return;
+    }
+    if(!t){
+      carteT.innerHTML='<div class="tvVide"><span class="tvIc">'+ic('tournee')+'</span><div><h2>Tournée du jour</h2><p class="hint">Préparez la liste des stations prévues aujourd’hui : vous suivez l’avancement et passez d’une station à la suivante en un geste.</p></div>'+
+        '<button type="button" class="btn primary tvPreparer">Préparer ma tournée</button></div>';
+      return;
+    }
+    const sts=t.stations.map(n=>({n,s:statut(t,n)})),faites=sts.filter(x=>x.s==='faite').length,prochaine=sts.find(x=>x.s!=='faite');
+    const LIB={faite:'Faite',encours:'En cours',afaire:'À faire'};
+    carteT.innerHTML='<div class="tvTete"><h2>'+ic('tournee')+' Tournée du jour</h2><span class="tvCompte"><b>'+faites+'</b> / '+sts.length+' faite'+(faites>1?'s':'')+'</span></div>'+
+      '<p class="tvSous">'+esc([lab(t.reseau),t.session].filter(Boolean).join(' · '))+'</p>'+
+      '<div class="tvProg" role="progressbar" aria-valuemin="0" aria-valuemax="'+sts.length+'" aria-valuenow="'+faites+'"><span style="width:'+(sts.length?faites/sts.length*100:0)+'%"></span></div>'+
+      '<ol class="tvEtapes">'+sts.map((x,i)=>'<li><button type="button" class="tvOuvrir '+x.s+(prochaine&&x===prochaine?' prochaine':'')+'" data-nom="'+esc(x.n)+'">'+
+        '<span class="tvNum">'+(x.s==='faite'?ic('coche'):i+1)+'</span><span class="tvNom">'+esc(x.n)+'</span><span class="tvEtat">'+(prochaine&&x===prochaine&&x.s==='afaire'?'Suivante':LIB[x.s])+'</span>'+ic('suivant')+'</button></li>').join('')+'</ol>'+
+      (faites===sts.length&&sts.length?'<p class="tvBravo">'+ic('coche')+' Toutes les stations de la tournée sont faites.</p>':'')+
+      '<div class="tvActions"><button type="button" class="btn ghost small tvModifier">Modifier</button><button type="button" class="btn ghost small tvEffacer">Effacer la tournée</button></div>';
+  }
+
   /* ---------- Relais commun ---------- */
-  function cycle(){preparerChamps();appliquerEtapes()}
+  function cycle(){preparerChamps();appliquerEtapes();brancherEnregistrement();dessinerT()}
   setInterval(cycle,1500);
   document.addEventListener('DOMContentLoaded',cycle);
   document.addEventListener('change',()=>setTimeout(cycle,60),true);
   document.addEventListener('click',e=>{if(e.target.closest?.('.tab,#networks,.chip,#draftRestoreBtn,.listcard button'))setTimeout(cycle,80)},true);
-  window.saisiePlus={fermerPave:fermer};
+  window.saisiePlus={fermerPave:fermer,ecranFin,releverMesures,lireTournee,ecrireTournee,prochaineStation,ouvrirStation,surFiche:()=>dessinerT(true)};
 })();
