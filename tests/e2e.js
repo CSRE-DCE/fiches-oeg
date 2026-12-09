@@ -207,7 +207,8 @@ const rec=(id,upd,extra={})=>({id,network:'RCO',station:'ST'+id,date:'2026-10-01
     await p.waitForTimeout(500);
     ok(await pix('draw')==='vide/vide'&&await pix('signature')==='vide/vide','nouvelle fiche : schéma et signature vierges');
     // Un vrai tracé à la souris est bien conservé
-    await p.locator('#draw').scrollIntoViewIfNeeded();
+    // Schéma centré à l'écran : ni sous l'en-tête et le bandeau station, ni sous la barre du bas (fixes)
+    await p.evaluate(()=>$('draw').scrollIntoView({block:'center'}));await p.waitForTimeout(200);
     const box=await p.locator('#draw').boundingBox();
     await p.mouse.move(box.x+40,box.y+40);await p.mouse.down();await p.mouse.move(box.x+200,box.y+150,{steps:8});await p.mouse.up();
     ok(await p.evaluate(()=>canvasData('draw').length>500&&!!state.draw),'tracé à la souris : enregistré dans la fiche');
@@ -282,6 +283,8 @@ const rec=(id,upd,extra={})=>({id,network:'RCO',station:'ST'+id,date:'2026-10-01
       for(const id of ['session','activity'])await p.evaluate(id=>{const s=$(id);s.value=[...s.options].find(o=>o.value).value;s.dispatchEvent(new Event('change',{bubbles:true}))},id);
       await p.evaluate(i=>{const s=$('station');s.value=[...s.options].filter(o=>o.value)[i].value;s.dispatchEvent(new Event('change',{bubbles:true}))},i)};
     const fillA=async()=>{await p.fill('#date','2026-10-08');for(const n of [1,2,3])await p.fill('#iv_turb_'+n,'4');
+      // « Type de contrôle qualité » n'apparaît qu'une fois « Contrôle qualité : Oui » coché (guidage de la saisie)
+      await p.evaluate(()=>{const r=document.querySelector('input[name="qc"][value="Oui"]');r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))});await p.waitForTimeout(150);
       await p.fill('#obs','OBS A');await p.fill('#comment','COMMENT A');await p.fill('#qcType','QC A');await p.fill('#siteObs','SITE A');
       await p.evaluate(()=>{$('meteo').selectedIndex=1;$('signName').selectedIndex=1;document.querySelector('input[name="qc"][value="Oui"]').checked=true;document.querySelector('input[name="representative"][value="Oui"]').checked=true})};
     const leftovers=()=>p.evaluate(()=>({obs:$('obs').value,comment:$('comment').value,qcType:$('qcType').value,siteObs:$('siteObs').value,signName:$('signName').value,meteo:$('meteo').value,qc:radioValue('qc'),rep:radioValue('representative')}));
