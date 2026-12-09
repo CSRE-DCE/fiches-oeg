@@ -382,3 +382,4 @@ body.sans-animations #networks.appel .chip{box-shadow:0 0 0 3px rgba(0,168,154,.
 #insituCard .condUnite .choix.on::before{background:var(--fam-ic)!important;border-color:var(--fam-ic)!important}
 #insituCard .condUnite .choix{font-size:15px}
 #insituCard .condUnite .choix.on::before{box-shadow:inset 0 0 0 3px var(--fam-fond,#fff)!important}
+#insituCard tr[data-famille] .condConv{color:var(--fam-ic)}
