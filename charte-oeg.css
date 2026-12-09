@@ -66,12 +66,12 @@ html,body{background:var(--fond-page);color:var(--encre);font-family:var(--polic
   color:var(--oeg-bleu);border-bottom:0;padding-bottom:0;margin:0 0 16px}
 .card>h2::before{content:none;flex:none;width:32px;height:32px;background:var(--oeg-turquoise);
   -webkit-mask:var(--illus,var(--illus-document)) center/contain no-repeat;mask:var(--illus,var(--illus-document)) center/contain no-repeat}
-#new>.card:first-of-type{--illus:var(--illus-reseau)}
+#new>.card:has(#networks){--illus:var(--illus-reseau)}
 #autoCard{--illus:var(--illus-station)}#missionCard{--illus:var(--illus-mission)}#mediaCard{--illus:var(--illus-photo)}
 #sampleCard{--illus:var(--illus-flacon)}#specificCard{--illus:var(--illus-liste)}#siteCard{--illus:var(--illus-site)}
 #insituCard{--illus:var(--illus-mesure)}#obsCard{--illus:var(--illus-controle)}#signCard{--illus:var(--illus-signature)}
 /* Illustration seulement sur les dix parties de la fiche ; les autres cartes gardent leur titre seul. */
-:is(#new>.card:first-of-type,#autoCard,#missionCard,#mediaCard,#sampleCard,#specificCard,#siteCard,#insituCard,#obsCard,#signCard)>h2::before{content:""}
+:is(#new>.card:has(#networks),#autoCard,#missionCard,#mediaCard,#sampleCard,#specificCard,#siteCard,#insituCard,#obsCard,#signCard)>h2::before{content:""}
 h3{font-size:15px;color:var(--oeg-bleu);font-weight:700}
 .elSectionTitle,.bioModuleTitle{color:var(--oeg-bleu);border-left-color:var(--oeg-turquoise)}
 
@@ -243,4 +243,62 @@ h3{margin:24px 0 8px}
 .field label.btn.ghost,label.btn.ghost{color:var(--oeg-bleu);font-size:14px}
 @media(min-width:521px){.backupPill{max-width:260px;text-align:right}}
 @media(max-width:520px){.backupPill{max-width:44%;text-align:right}}
+
+/* Largeur unique pour toute la page : les chapitres 5 à 10 sont placés hors du conteneur .wrap (directement
+   dans <body>) et s'étalaient sur tout l'écran ; ils reprennent la largeur des autres. */
+:root{--largeur:880px}
+.topin,.wrap{max-width:var(--largeur)}
+body>.card{max-width:calc(var(--largeur) - 24px);margin:0 auto 16px}
+@media(max-width:904px){body>.card{margin-inline:12px}}
+
+/* ==========================================================================================================
+   Fiche : cases calculées, turbidité, dispositions (retours du 08/12/2026)
+   ========================================================================================================== */
+/* Cases calculées ou reprises du référentiel (lecture seule) : elles ne ressemblent plus à une case à remplir.
+   Valeur en texte bleu marine sur un filet pointillé, sans fond ni contour, et aucun contour turquoise au toucher. */
+.field input:read-only:not([type=checkbox]):not([type=radio]),input.readonly,input[readonly],
+.field.filled input[readonly],.field.filled input.readonly{
+  background:transparent!important;border:0!important;border-bottom:1px dashed var(--filet)!important;border-radius:0!important;
+  box-shadow:none!important;padding-inline:0!important;min-height:36px;color:var(--oeg-bleu);font-weight:700;cursor:default}
+.table input[readonly],.insituTable input[readonly]{padding-inline:4px!important;font-weight:400;color:var(--encre)}
+.field:has(input[readonly])>label::after{content:"automatique";margin-left:8px;padding:1px 8px;border-radius:99px;
+  background:var(--fond-case);color:var(--discret);font-size:var(--t-meta);font-weight:400;vertical-align:1px}
+input[readonly]:focus{outline:none}
+
+/* Turbidité : les trois mesures l'une sous l'autre, puis la moyenne calculée. */
+.turbReplicates,.insituTable .turbReplicates,.elTurbGrid{display:flex!important;flex-direction:column!important;gap:4px!important;max-width:160px}
+.turbReplicates input,.elTurbGrid input{width:100%;min-height:36px!important;font-size:var(--t-texte)!important;text-align:left;padding:6px 8px!important}
+.turbAvg,.elTurbAvg{margin-top:6px!important;padding-top:4px;border-top:1px dashed var(--filet);color:var(--oeg-bleu);font-size:var(--t-meta);font-weight:700}
+
+/* Champs côte à côte : la case est alignée en bas, même quand un libellé porte un code SANDRE sur 2 lignes. */
+.grid2>.field,.grid3>.field{display:flex;flex-direction:column;justify-content:flex-end;margin-bottom:0}
+.grid2,.grid3{margin-bottom:12px}
+.grid2>.field>.hint,.grid3>.field>.hint{order:9}
+
+/* Oui / Non et choix exclusifs : boutons compacts côte à côte au lieu de grandes tuiles sur toute la largeur. */
+.radioGrid{display:flex;flex-wrap:wrap;gap:8px}
+.radioGrid>.radio{flex:0 1 auto;min-width:104px;padding:8px 16px;margin:0}
+.radioGrid.filterModes{flex-direction:column}
+.radioGrid.filterModes>.radio{min-width:0}
+/* Cases à cocher (préleveurs, paramètres…) : pastilles qui s'enroulent, à la taille de leur texte. */
+.checkGrid{display:flex;flex-wrap:wrap;gap:8px}
+.checkGrid>.check{flex:0 1 auto;min-width:88px;padding:8px 16px;margin:0}
+
+/* Sous-groupes dans un chapitre (sédiments, organismes récepteurs, filtration) : un panneau bleu ciel sans bordure,
+   pas une carte dans la carte ; le brun hors charte des sédiments disparaît. */
+.sedimentPanel,.transportReceivers,.filterTable,.labBlock{border:0!important;border-radius:14px;background:var(--fond-ciel)!important;overflow:hidden}
+.sedimentTitle{background:transparent;color:var(--oeg-bleu);font-size:15px;font-weight:700;padding:12px 16px 4px;display:flex;align-items:center;gap:8px}
+.sedimentTitle .ic{color:var(--oeg-turquoise)}
+.sedimentRow{border-top:1px solid #fff}
+.sedimentLabel{background:transparent;color:var(--oeg-bleu);font-weight:700}
+.transportReceivers{grid-column:1/-1;padding:12px 16px}
+.receiverRow{border:0;border-top:1px solid #fff;background:transparent;border-radius:0;padding:8px 0;margin:0}
+.receiverRow:first-of-type{border-top:0}
+.filterBanner{background:transparent;border-bottom:1px solid #fff}
+.filterBanner>div,.filterCol{border-color:#fff}
+/* Carte dans une carte (traçabilité de l'échantillon…) : simple suite du chapitre, séparée par un filet. */
+.card .card{background:transparent;box-shadow:none;border-radius:0;padding:16px 0 0;margin:16px 0 0;border-top:1px solid var(--filet)}
+.card .card>h2,.card .card>h3:first-child{margin-top:0}
+/* Téléphone : les informations automatiques de la station restent sur deux colonnes (valeurs courtes). */
+@media(max-width:520px){#autoCard .grid2,#autoCard .grid3{grid-template-columns:1fr 1fr}}
 }
