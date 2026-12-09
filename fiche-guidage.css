@@ -317,3 +317,10 @@
 @media(max-width:599px){.stationCollante{padding:6px 12px}.stationCollante .svNom{font-size:16px}.stationCollante .svSous{font-size:12px;flex-basis:100%}}
 html.avecStation{scroll-padding-top:calc(var(--haut-chrome,90px) + 64px)}
 @media print{.stationCollante{display:none!important}}
+/* Bandeau station : plus généreux */
+.stationCollante{padding-top:12px;padding-bottom:12px;gap:6px 20px}
+.stationCollante .svSur{font-size:12px}
+.stationCollante .svNom{font-size:23px}
+.stationCollante .svSous{font-size:15px}
+@media(max-width:599px){.stationCollante{padding:10px 14px}.stationCollante .svNom{font-size:19px}.stationCollante .svSous{font-size:13px}}
+html.avecStation{scroll-padding-top:calc(var(--haut-chrome,90px) + 80px)}
