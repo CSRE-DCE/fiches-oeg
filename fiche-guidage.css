@@ -371,3 +371,6 @@ body.sans-animations #networks.appel .chip{box-shadow:0 0 0 3px rgba(0,168,154,.
   #siteCard .grid2:has(#elCoefMaree)>.field:has(#elCoefMaree){grid-column:1;order:1}
   #siteCard .grid2:has(#elCoefMaree)>.field:has(#elMaree){grid-column:2;order:2}
 }
+/* In situ : nom du paramètre dans la couleur de sa famille */
+#insituCard tr[data-famille]>td.tdParam,#insituCard tr[data-famille]>td.tdParam .nomLong,#insituCard tr[data-famille]>td.tdParam>b{color:var(--fam-ic)}
+#insituCard tr[data-famille]>td.tdParam .hint:not(.uniteParam){color:var(--discret)}
