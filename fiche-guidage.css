@@ -177,9 +177,12 @@
 .choixRapides .choix .pastille{width:22px;height:22px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.28)}
 #siteCard .choixRapides .choix.avecPicto{padding-block:6px}
 #siteCard .choixRapides .choix .pic{width:28px;height:28px}
+/* Conditions du site : le pictogramme suffit, pas de rond de bouton radio en plus (l'état choisi se lit au fond) */
+#siteCard .choixRapides .choix.avecPicto::before{display:none}
+#siteCard .choixRapides .choix.avecPicto{padding-left:12px}
 
 /* ---------- Mesures in situ : pictogramme et nom du paramètre plus lisibles ---------- */
-.picParamBox{display:grid;place-items:center;width:44px;height:44px;margin-bottom:8px;border-radius:12px;background:var(--fond-ciel);color:var(--oeg-bleu)}
+.picParamBox{display:grid;place-items:center;width:44px;height:44px;margin-bottom:8px;color:var(--oeg-bleu)}
 .picParamBox .pic{width:30px;height:30px}
 #insituCard .insituTable td:first-child>b{display:block;font-size:18px;line-height:1.2;color:var(--oeg-bleu)}
 #insituCard .insituTable td:first-child .paramUnit{font-size:var(--t-texte)}
