@@ -31,7 +31,7 @@ const APP_SHELL = [
   './fonts/barlow-condensed-latin-700-normal.woff2',
   './js/geo.js',
   './js/data.js',
-  './js/icones.js','./js/pictos.js','./js/animations.js','./js/reglages.js','./js/defilement.js','./img/fond-gouttes.svg',
+  './js/icones.js','./js/pictos.js','./js/animations.js','./js/reglages.js','./js/defilement.js','./js/saisie-plus.js','./img/fond-gouttes.svg',
   './js/fiche-guidage.js',
   './js/app-core.js',
   './js/suivi-el.js',

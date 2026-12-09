@@ -438,3 +438,39 @@ body.voirVides #insituCard td :is(input,select).aRemplir:not(:focus){background:
 @media(hover:hover) and (pointer:fine){.btnbar .barPrint:hover{background:#0b3f7a}}
 .btnbar .barPrint:active{transform:scale(.97)}
 @media(max-width:520px){.btnbar .btn{min-height:52px}.btnbar .barPrint{font-size:15px;gap:6px}.btnbar .barPrint .ic{width:20px;height:20px}.btnbar #save{font-size:14px}}
+
+/* ===================== Pavé numérique des mesures in situ (js/saisie-plus.js) ===================== */
+.paveNum{position:fixed;left:0;right:0;bottom:0;z-index:70;margin:0 auto;max-width:560px;
+  background:rgba(255,255,255,.96);border-radius:24px 24px 0 0;box-shadow:0 -10px 34px rgba(0,30,70,.18);
+  padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));transform:translateY(105%);visibility:hidden;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
+@supports (backdrop-filter:blur(1px)){.paveNum{background:rgba(255,255,255,.86);backdrop-filter:blur(18px) saturate(1.4)}}
+.paveNum.ouvert{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s}
+body.paveOuvert{padding-bottom:var(--haut-pave,360px)}
+body.paveOuvert .btnbar,body.paveOuvert .voirVidesBtn{visibility:hidden}
+.pnTete{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.pnQuoi{flex:1;min-width:0;display:flex;flex-direction:column}
+.pnNom{font-size:16px;font-weight:800;color:var(--oeg-bleu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pnDetail{font-size:13px;color:var(--discret)}
+.pnEcran{flex:none;min-width:44%;display:flex;align-items:baseline;justify-content:flex-end;gap:6px;
+  background:var(--fond-ciel,#EAF6FB);border-radius:14px;padding:8px 14px}
+.pnVal{font-size:30px;font-weight:800;color:var(--oeg-bleu);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.pnVal.vide{color:var(--discret);font-weight:600}
+.pnUnite{font-size:14px;font-weight:700;color:var(--discret)}
+.pnTouches{display:grid;grid-template-columns:repeat(3,1fr) 1.15fr;gap:8px}
+.pnT{min-height:58px;border:0;border-radius:14px;background:#fff;color:var(--oeg-bleu);font:inherit;font-size:26px;font-weight:700;
+  box-shadow:0 1px 3px rgba(0,30,70,.12);touch-action:manipulation;-webkit-user-select:none;user-select:none;
+  display:flex;align-items:center;justify-content:center;gap:8px;transition:transform 90ms ease-out,background-color 90ms}
+.pnT:active{transform:scale(.95);background:var(--survol,#EEF5FA)}
+.pnT .ic{width:26px;height:26px}
+.pnAux{background:var(--fond-ciel,#EAF6FB);font-size:24px}
+.pnTexte{font-size:15px}
+.pnSuivant{grid-row:span 2;background:var(--oeg-turquoise);color:#fff;font-size:17px;flex-direction:column;gap:4px}
+.pnSuivant:active{background:#009488}
+.pnPied{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+.pnLien{min-height:44px;font-size:15px;font-weight:700;background:none;box-shadow:none;padding:0 10px;color:var(--oeg-bleu)}
+.pnLien .ic{width:22px;height:22px}
+.pnOk{color:var(--oeg-turquoise)}
+input.pnChamp{outline:3px solid var(--oeg-turquoise)!important;outline-offset:2px;caret-color:transparent}
+@media(min-width:760px){.paveNum{bottom:16px;border-radius:24px}}
+@media(prefers-reduced-motion:reduce){.paveNum,.paveNum.ouvert{transition:none}}

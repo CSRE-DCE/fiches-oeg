@@ -18,8 +18,16 @@
   // Cases à cocher : clé, libellé, aide, valeur par défaut
   const REGLAGES_CASES=[
     ['animations','Animations de l’interface','Mouvements au toucher, au survol et à l’apparition des éléments. Les décocher rend l’appli plus sobre (et économise un peu la batterie).',true],
-    ['motifFond','Motif de gouttes en arrière-plan','Fond de l’application décoré du motif de gouttes OEG.',true]
+    ['motifFond','Motif de gouttes en arrière-plan','Fond de l’application décoré du motif de gouttes OEG.',true],
+    ['paveNumerique','Pavé numérique pour les mesures in situ','Sur écran tactile, un grand pavé de chiffres s’ouvre à la place du clavier de la tablette ; « Suivant » passe à la mesure suivante.',true],
+    ['etapeParEtape','Fiche étape par étape','Un chapitre de la fiche à la fois, avec une barre de progression ; on passe au suivant d’un glissement du doigt. Décoché : toute la fiche sur une page.',false]
   ];
+  // Lecture / écriture d'un réglage à case à cocher depuis le reste de l'appli (js/saisie-plus.js)
+  window.oegReglage=function(k,v){
+    const d=REGLAGES_CASES.find(c=>c[0]===k),r=reg();
+    if(v===undefined)return k in r?r[k]:(d?d[3]:undefined);
+    r[k]=v;enregistrer();appliquer();if(typeof render==='function')try{render()}catch(e){}return v;
+  };
 
   // Logo des documents, lu par js/fiche-print.js et js/crt-access.js (null : logo d'origine)
   window.oegLogoDocs=()=>reg().logoDocs||null;
