@@ -261,8 +261,11 @@
     const txt=id=>{const e=$(id);return e&&e.value&&shown(e.closest('.field')||e)?(e.selectedOptions?.[0]?.textContent||e.value).trim():''};
     const sous=[txt('session'),txt('activity')].filter(Boolean);
     if(!sous.length&&st().network)sous.push(typeof netLabel==='function'?netLabel(st().network):st().network);
-    const sig=nom+'|'+sous.join('|');if(v._sig===sig)return;v._sig=sig;
-    v.innerHTML='<div class="svNom">'+escapeHTML(nom)+'</div>'+(sous.length?'<div class="svSous">'+escapeHTML(sous.join(' · '))+'</div>':'');
+    // Surtitre : réseau et code de la station (code BSS pour les eaux souterraines)
+    const s=typeof getStation==='function'?getStation():null,code=s?(s.code||s.code_bss||''):'';
+    const sur=[st().network||'',code?'Station '+code:''].filter(Boolean).join(' · ');
+    const sig=sur+'|'+nom+'|'+sous.join('|');if(v._sig===sig)return;v._sig=sig;
+    v.innerHTML=(sur?'<div class="svSur">'+escapeHTML(sur)+'</div>':'')+'<div class="svNom">'+escapeHTML(nom)+'</div>'+(sous.length?'<div class="svSous">'+escapeHTML(sous.join(' · '))+'</div>':'');
   }
 
   // ---------- Échantillonnage : pictogramme devant les titres ----------

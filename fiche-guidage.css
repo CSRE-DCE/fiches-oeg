@@ -228,8 +228,8 @@
 
 
 /* ---------- Informations station : nom de la station en vedette ---------- */
-.stationVedette{margin:-4px 0 16px;padding:16px 18px;border-radius:var(--rayon-case,12px);
-  background:linear-gradient(135deg,#EAF6F8 0%,#F3F8FC 100%);border-left:4px solid var(--oeg-turquoise);animation:fgApparait .35s cubic-bezier(.2,.8,.2,1)}
+.stationVedette{margin:0 0 16px;padding:0 0 16px;border-bottom:1px solid var(--filet,#E3E8EE)}
+.stationVedette .svSur{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#00897E;margin-bottom:4px}
 .stationVedette .svNom{font-size:clamp(24px,4.2vw,34px);line-height:1.12;font-weight:800;letter-spacing:-.01em;color:var(--oeg-bleu);overflow-wrap:anywhere}
 .stationVedette .svSous{margin-top:6px;font-size:15px;font-weight:600;color:var(--discret)}
 

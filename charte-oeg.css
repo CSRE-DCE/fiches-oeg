@@ -452,8 +452,6 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     /* Pastille de sauvegarde : halo */
     .backupPill:hover{animation:pulse 1.4s ease-out infinite}
     /* Station en vedette */
-    .stationVedette{transition:transform .3s var(--ease-out),box-shadow .3s var(--ease-out)}
-    .stationVedette:hover{transform:translateX(3px);box-shadow:0 8px 20px rgba(8,71,126,.10)}
     /* Zones de signature et de dessin : contour invitant */
     canvas.sign,#draw{transition:box-shadow .25s ease}
     canvas.sign:hover,#draw:hover{box-shadow:0 0 0 2px #BFE3F1,0 8px 20px rgba(8,71,126,.08);cursor:crosshair}
