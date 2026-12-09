@@ -1,0 +1,130 @@
+/* Disposition de la fiche pour la saisie sur le terrain (écran seulement, chargée avec media="screen").
+   Elle va avec js/fiche-guidage.js. La fiche imprimée relit le formulaire avec cette feuille désactivée
+   (js/fiche-print.js) : ce qu'elle masque, réordonne ou remplace à l'écran ne change rien au PDF. */
+
+/* ---------- Une question par ligne ----------
+   Les champs se lisent de haut en bas sur une seule colonne : l'œil ne saute plus le champ de droite.
+   Restent côte à côte les valeurs qui se lisent ensemble (X / Y, heures de début / fin, températures…). */
+:is(#mediaCard,#sampleCard,#specificCard,#siteCard,#obsCard,#signCard) :is(.grid2,.grid3){grid-template-columns:minmax(0,1fr)}
+:is(.grid2,.grid3):is(:has(#tempDeparture),:has(#largeur)){grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid2:has(#largeur)>.field:has(#macro){grid-column:1/-1}
+/* Case à la taille de la réponse attendue (une heure ou un nombre n'occupe pas toute la largeur) */
+:is(#missionCard,#sampleCard,#specificCard,#siteCard,#obsCard) .field>input:is([type=number],[type=date],[type=time],[type=datetime-local]){max-width:20rem}
+
+/* Questions Oui / Non : la question à gauche, la réponse à droite, une ligne chacune (liste à cocher) */
+:is(#missionCard,#sampleCard,#specificCard,#siteCard,#obsCard) .field:has(>.radioGrid:not(.filterModes)){
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;
+  padding:8px 0;margin:0;border-bottom:1px solid var(--filet)}
+:is(#missionCard,#sampleCard,#specificCard,#siteCard,#obsCard) .field:has(>.radioGrid:not(.filterModes))>label{margin:0;flex:1 1 14rem}
+:is(#missionCard,#sampleCard,#specificCard,#siteCard,#obsCard) .field:has(>.radioGrid:not(.filterModes))>.radioGrid{flex:0 0 auto}
+
+/* Codes SANDRE : gardés (impression, export), mais discrets à l'écran, à la suite du libellé */
+.field>label .sandreCode,.sedimentLabel .sandreCode{display:inline;margin-left:8px;font-size:var(--t-meta);font-weight:400;font-style:normal;color:var(--discret);opacity:.8;letter-spacing:0}
+.insituTable .sandreCode{font-size:11px;font-style:normal;font-weight:400;opacity:.8}
+
+/* Champ conditionnel sans objet (ex. « Type de contrôle » tant que le contrôle qualité n'est pas « Oui ») */
+.siCache{display:none!important}
+
+/* ---------- Listes courtes en boutons à un appui ---------- */
+.field:has(>.choixMasque){position:relative}
+.choixMasque{position:absolute!important;inset:auto!important;width:1px!important;height:1px!important;min-height:0!important;
+  margin:0!important;padding:0!important;border:0!important;opacity:0!important;overflow:hidden;clip-path:inset(50%);pointer-events:none}
+.choixRapides{display:flex;flex-wrap:wrap;gap:8px}
+.choixRapides .choix{min-height:44px;padding:8px 16px;border:0;border-radius:var(--rayon-case);background:var(--fond-case);
+  color:var(--encre);font:inherit;font-size:var(--t-texte);line-height:1.25;text-align:left;cursor:pointer;touch-action:manipulation}
+.choixRapides .choix:hover{background:var(--survol)}
+.choixRapides .choix.on{background:var(--fond-ok);box-shadow:inset 0 0 0 1px var(--oeg-turquoise);color:var(--oeg-bleu);font-weight:700}
+.choixRapides .choix:focus-visible{outline:3px solid var(--oeg-cyan,#00B0EA);outline-offset:2px}
+.choixRapides .choix:active{transform:scale(.97)}
+.choixRapides .choix:disabled{opacity:.5;cursor:default}
+.choixRapides.fieldMissing{border-radius:var(--rayon-case);box-shadow:0 0 0 2px var(--erreur);background:var(--fond-erreur);padding:4px}
+/* La liste masquée ne colore plus son champ comme « rempli » : la réponse se lit sur le bouton */
+.field.filled:has(>.choixMasque){background:transparent}
+
+/* ---------- Compteur par chapitre ---------- */
+.card>h2[data-progres]::after{content:attr(data-progres);margin-left:auto;flex:none;padding:4px 12px;border-radius:99px;
+  background:var(--fond-case);color:var(--discret);font-size:var(--t-meta);font-weight:700;font-variant-numeric:tabular-nums}
+.card>h2.complet::after{content:"✓ " attr(data-progres);background:var(--fond-ok);color:var(--oeg-bleu)}
+
+/* ---------- Bouton « Reste N champs » ---------- */
+#resteBtn[hidden]{display:none!important}
+#resteBtn{white-space:nowrap}
+#resteBtn.complet{color:var(--oeg-bleu);background:var(--fond-ok);border-color:transparent}
+@media(max-width:520px){.btnbar .btn{padding-inline:8px;font-size:13px}#resteBtn .ic{display:none}}
+/* Champ atteint par le bouton : bref halo turquoise */
+.cibleGuide{animation:cibleGuide 1.6s ease-out;border-radius:var(--rayon-case)}
+@keyframes cibleGuide{0%,45%{box-shadow:0 0 0 4px var(--oeg-turquoise)}100%{box-shadow:0 0 0 4px transparent}}
+@media(prefers-reduced-motion:reduce){.cibleGuide{animation:none;box-shadow:0 0 0 4px var(--oeg-turquoise)}}
+
+/* ---------- Reprise de la fiche précédente ---------- */
+.repris{outline:2px dashed var(--oeg-turquoise)!important;outline-offset:2px}
+#preleveurs.repris{outline-offset:3px;border-radius:var(--rayon-case);margin-bottom:8px}
+.repriseBanniere{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.repriseBanniere>span{flex:1 1 16rem}
+
+/* ---------- Chapitre 3 : équipe, lieu, méthode ----------
+   Les blocs sont remis dans l'ordre du terrain à l'écran (les grilles d'origine s'effacent au profit d'une seule
+   grille de deux colonnes) ; le formulaire, son enregistrement et l'impression gardent l'ordre d'origine. */
+#missionCard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;align-items:end}
+#missionCard>*{grid-column:1/-1;min-width:0}
+#missionCard>.grid2{display:contents}
+#missionCard .field{margin:0 0 12px;grid-column:1/-1;min-width:0}
+#missionCard>h2{order:0}
+#missionCard>.repriseBanniere{order:1}
+#prelevementRealiseWrap{order:2;margin-bottom:4px}
+#nonRealiseNote{order:3}
+.gTitre{margin:24px 0 8px;font-size:15px;font-weight:700;color:var(--oeg-bleu)}
+.gEquipe{order:4;margin-top:16px}
+#missionCard .field:has(>#date){order:5}
+#missionCard .field:has(>#start){order:6;grid-column:auto}
+#missionCard .field:has(>#end){order:6;grid-column:auto}
+#missionCard .field:has(>#passage){order:6}
+#missionCard .field:has(>#org){order:7}
+#missionCard .field:has(>#preleveurs){order:8}
+.gLieu{order:10}
+#missionCard .field:has(>#projection){order:11}
+#missionCard>.actions{order:12;margin-bottom:12px}
+#missionCard .field:has(>#xTheo),#missionCard .field:has(>#yTheo){order:13;grid-column:auto}
+#missionCard .field:has(>#xT),#missionCard .field:has(>#yT){order:14;grid-column:auto}
+#xyTConverted{order:15}
+#distanceBox{order:16}
+.gMethode{order:20}
+#missionCard .field:has(>#methodRef){order:21}
+#missionCard .field:has(>#methodVersion){order:22}
+
+/* ---------- Mesures in situ : une fiche par paramètre au lieu d'un tableau de 8 colonnes ----------
+   Ligne 1 : mode et valeur · ligne 2 : sonde, étalonnage, contrôle · ligne 3 : nom et n° de série (automatiques).
+   Plus de défilement sur le côté sur tablette. */
+#insituCard .tableWrap:has(>.insituTable){overflow:visible}
+#insituCard .insituTable{display:block;width:100%;min-width:0;border:0}
+#insituCard .insituTable thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#insituCard .insituTable tbody{display:block}
+#insituCard .insituTable tbody tr{display:grid;grid-template-columns:minmax(8rem,1fr) repeat(3,minmax(0,1fr));
+  grid-template-areas:"p mode val val" "p sonde etal ctrl" "p nom nom serie";gap:8px 12px;padding:16px 0;border-top:1px solid var(--filet);background:none}
+#insituCard .insituTable tbody tr:first-child{border-top:0}
+#insituCard .insituTable td{display:block;padding:0;border:0;background:none;min-width:0;text-align:left}
+#insituCard .insituTable td:nth-child(1){grid-area:p}
+#insituCard .insituTable td:nth-child(2){grid-area:mode}
+#insituCard .insituTable td:nth-child(3){grid-area:val}
+#insituCard .insituTable td:nth-child(4){grid-area:sonde}
+#insituCard .insituTable td:nth-child(5){grid-area:nom}
+#insituCard .insituTable td:nth-child(6){grid-area:serie}
+#insituCard .insituTable td:nth-child(7){grid-area:etal}
+#insituCard .insituTable td:nth-child(8){grid-area:ctrl}
+#insituCard .insituTable td:nth-child(n+2)::before{display:block;margin-bottom:4px;font-size:var(--t-meta);font-weight:700;color:var(--oeg-bleu)}
+#insituCard .insituTable td:nth-child(2)::before{content:"Mode"}
+#insituCard .insituTable td:nth-child(3)::before{content:"Valeur"}
+#insituCard .insituTable td:nth-child(4)::before{content:"Code GMAO sonde"}
+#insituCard .insituTable td:nth-child(5)::before{content:"Nom (automatique)";font-weight:400;color:var(--discret)}
+#insituCard .insituTable td:nth-child(6)::before{content:"N° série (automatique)";font-weight:400;color:var(--discret)}
+#insituCard .insituTable td:nth-child(7)::before{content:"Étalonnage"}
+#insituCard .insituTable td:nth-child(8)::before{content:"Contrôle"}
+#insituCard .insituTable td :is(input,select){width:100%;min-width:0}
+#insituCard .insituTable td:nth-child(3) input:not([readonly]){font-size:var(--t-case);font-weight:700}
+#insituCard .insituTable td:is(:nth-child(5),:nth-child(6)) input{min-height:0;padding-block:2px;color:var(--discret)}
+/* Paramètre non mesuré : la ligne s'efface, seul le mode reste lisible */
+#insituCard .insituTable tr.nonMesure td:nth-child(n+3){opacity:.35}
+@media(max-width:599px){
+  #insituCard .insituTable tbody tr{grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-areas:"p p" "mode val" "sonde sonde" "etal ctrl" "nom serie"}
+}

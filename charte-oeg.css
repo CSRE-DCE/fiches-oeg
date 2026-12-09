@@ -271,9 +271,10 @@ input[readonly]:focus{outline:none}
 .turbAvg,.elTurbAvg{margin-top:6px!important;padding-top:4px;border-top:1px dashed var(--filet);color:var(--oeg-bleu);font-size:var(--t-meta);font-weight:700}
 
 /* Champs côte à côte : la case est alignée en bas, même quand un libellé porte un code SANDRE sur 2 lignes. */
-.grid2>.field,.grid3>.field{display:flex;flex-direction:column;justify-content:flex-end;margin-bottom:0}
-.grid2,.grid3{margin-bottom:12px}
-.grid2>.field>.hint,.grid3>.field>.hint{order:9}
+/* (alignement par la grille et non en passant les champs en flex : un champ masqué par sa classe, comme
+   « Heure de passage » hors prélèvement non réalisé, doit le rester) */
+.grid2,.grid3{align-items:end;margin-bottom:12px}
+.grid2>.field,.grid3>.field{margin-bottom:0}
 
 /* Oui / Non et choix exclusifs : boutons compacts côte à côte au lieu de grandes tuiles sur toute la largeur. */
 .radioGrid{display:flex;flex-wrap:wrap;gap:8px}

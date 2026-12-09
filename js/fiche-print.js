@@ -10,7 +10,7 @@
   const ASSETS={}; // logo, bandeau, légende : data: URL préparées au démarrage (voir plus bas)
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   // Éléments jamais imprimés : aides, boutons, outils de saisie
-  const SKIP='.hint,.note,.banner,.actions,button,.btn,.drawToolbar,.photoSourceBtns,.metrologyStatus,.elProbeLabel,script,style,datalist,option';
+  const SKIP='.hint,.note,.banner,.actions,.guide,button,.btn,.drawToolbar,.photoSourceBtns,.metrologyStatus,.elProbeLabel,script,style,datalist,option';
   const shown=el=>el.getClientRects().length>0;
   // Mentions de saisie ajoutées à une valeur (« ancienne saisie », « non référencé sur cette tablette »), coches
   // et pictogrammes des intertitres (🌊, 🐟…), absents des documents de l'Office
@@ -214,7 +214,11 @@
     if(!ficheActive())return false;
     // Formulaire à nouveau visible le temps de le relire (le mode impression d'une fiche précédente le masque)
     document.body.classList.remove('fpPrinting');
-    buildFichePrint();
+    // Disposition de saisie (fiche-guidage.css : une colonne, listes en boutons, champs conditionnels…) retirée le
+    // temps de relire le formulaire : la fiche imprimée reste celle du formulaire d'origine
+    const guidage=document.getElementById('ficheGuidageCss');
+    if(guidage)guidage.disabled=true;
+    try{buildFichePrint()}finally{if(guidage)guidage.disabled=false}
     let s=document.getElementById('fichePrintPage');
     if(!s){s=document.createElement('style');s.id='fichePrintPage';document.head.appendChild(s)}
     s.textContent=PAGE_CSS;document.body.classList.add('fpPrinting');

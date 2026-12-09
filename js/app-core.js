@@ -983,8 +983,10 @@ function buildInsitu(){
     sel._renderBadge=render;sel.addEventListener('change',render);render();
   });
   /* Colonne "Mode" (in-situ / seau) par sonde, ajoutée après coup (ancien correctif) */
+  /* « non mesuré » : une case vide n'est plus ambiguë (oubli ou paramètre non mesuré). Pas pour la turbidité,
+     dont les 3 mesures restent obligatoires à l'enregistrement. */
   setTimeout(()=>{
-    document.querySelectorAll('#insitu table').forEach(t=>{const th=t.querySelector('thead tr');if(th&&!th.querySelector('.modeHead')){const x=document.createElement('th');x.className='modeHead';x.textContent='Mode';th.insertBefore(x,th.children[1]);t.querySelectorAll('tbody tr').forEach(tr=>{const ig=tr.querySelector('select[id^="ig_"]');const key=ig?.id.slice(3);if(!key)return;const td=document.createElement('td');td.innerHTML='<select id="imode_'+key+'"><option value="">—</option><option value="in-situ">in-situ</option><option value="seau">seau / intermédiaire</option></select>';tr.insertBefore(td,tr.children[1]);const old=state.editing&&records.find(r=>r.id===state.editing)?.insitu?.[key]?.mode;if(old)td.firstElementChild.value=old})}});
+    document.querySelectorAll('#insitu table').forEach(t=>{const th=t.querySelector('thead tr');if(th&&!th.querySelector('.modeHead')){const x=document.createElement('th');x.className='modeHead';x.textContent='Mode';th.insertBefore(x,th.children[1]);t.querySelectorAll('tbody tr').forEach(tr=>{const ig=tr.querySelector('select[id^="ig_"]');const key=ig?.id.slice(3);if(!key)return;const td=document.createElement('td');td.innerHTML='<select id="imode_'+key+'"><option value="">—</option><option value="in-situ">in-situ</option><option value="seau">seau / intermédiaire</option>'+(key==='turb'?'':'<option value="non mesuré">non mesuré</option>')+'</select>';tr.insertBefore(td,tr.children[1]);const old=state.editing&&records.find(r=>r.id===state.editing)?.insitu?.[key]?.mode;if(old)td.firstElementChild.value=old})}});
   },0);
   /* Turbidité : trois mesures obligatoires par station + moyenne calculée automatiquement */
   (function buildInsituTurbCore(){

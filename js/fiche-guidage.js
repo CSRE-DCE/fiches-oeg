@@ -1,0 +1,277 @@
+/* Guidage de la saisie d'une fiche terrain, à l'écran seulement (fiche-guidage.css, media="screen") :
+ *  - compteur par chapitre dans le titre (« 5/7 », puis « Complet ») et bouton « Reste N champs » dans la barre
+ *    du bas, qui amène au prochain champ vide ;
+ *  - listes courtes (5 choix au plus) remplacées à l'écran par des boutons à un appui ; la liste reste dans la
+ *    page, cachée visuellement, et porte toujours la valeur (enregistrement, brouillon, impression inchangés) ;
+ *  - champs conditionnels (« Type de contrôle » si contrôle qualité = Oui…) affichés seulement quand la réponse
+ *    les demande, ou s'ils contiennent déjà quelque chose ;
+ *  - reprise de la fiche précédente du jour pour ce qui ne change pas d'une station à l'autre (organisme,
+ *    préleveurs, boîtier, sondes…), signalée et annulable ;
+ *  - intertitres du chapitre 3.
+ * Tout élément ajouté porte la classe « guide » : la fiche imprimée l'ignore (js/fiche-print.js), et la feuille
+ * fiche-guidage.css est désactivée le temps de relire le formulaire pour l'impression. */
+(function(){
+  const $=id=>document.getElementById(id);
+  const CARDS=['missionCard','mediaCard','sampleCard','specificCard','siteCard','insituCard','obsCard','signCard'];
+  const shown=el=>!!el&&el.getClientRects().length>0;
+  const st=()=>(typeof state!=='undefined'&&state)||{};
+  const radioVal=name=>document.querySelector('input[type=radio][name="'+CSS.escape(name)+'"]:checked')?.value||'';
+  const nonRealise=()=>document.body.classList.contains('nonRealise');
+  const ficheOuverte=()=>!!($('new')?.classList.contains('active')&&st().network&&st().station);
+
+  // Champs facultatifs : jamais comptés comme oubliés (texte libre, aides, valeurs relevées au laboratoire…)
+  const FACULTATIFS=new Set(['photoGroup','photoAnnexeObs','legendeAutre','uncertaintySource','tempReception','custodyObs','siteObs','comment','rcoBioObs']);
+  // Champs affichés seulement quand la réponse les demande (ou s'ils contiennent déjà quelque chose)
+  const CONDITIONS=[
+    {id:'qcType',name:'qc',value:'Oui'},
+    {id:'representativeJustification',name:'representative',value:'Non'},
+    {id:'rcoInvRef',name:'rcoInv',value:'Oui'},
+    {id:'rcoDiaRef',name:'rcoDia',value:'Oui'}
+  ];
+  const condition=id=>CONDITIONS.find(c=>c.id===id);
+
+  // ---------- Champs conditionnels ----------
+  function conditions(){
+    CONDITIONS.forEach(c=>{
+      const el=$(c.id);if(!el)return;
+      const garde=radioVal(c.name)===c.value||String(el.value||'').trim()!=='';
+      (el.closest('.field')||el).classList.toggle('siCache',!garde);
+    });
+  }
+
+  // ---------- Boutons à un appui pour les listes courtes ----------
+  const CHOIX_CARDS=['missionCard','sampleCard','specificCard','siteCard'];
+  const CHOIX_EXCLUS=/^(station|session|activity|bioOperation|org|signName|photoGroup|insituBoitier|ig_|imode_|iq_|el_probe_)/;
+  const texteChoix=t=>String(t||'').replace(/^\s*\[\d+\]\s*/,'').trim(); // « [1] Ensoleillé » → « Ensoleillé »
+  function syncChoix(sel){
+    const box=sel._choix;if(!box)return;
+    box.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===sel.value;b.setAttribute('aria-checked',on?'true':'false');b.classList.toggle('on',on);b.disabled=sel.disabled});
+    box.classList.toggle('fieldMissing',sel.classList.contains('fieldMissing'));
+  }
+  function choixRapides(){
+    document.querySelectorAll(CHOIX_CARDS.map(c=>'#'+c+' select').join(',')).forEach(sel=>{
+      if(!sel.id||sel.multiple||CHOIX_EXCLUS.test(sel.id)||sel.closest('table,.guide'))return;
+      const opts=[...sel.options].filter(o=>o.value!=='');
+      const sig=opts.map(o=>o.value+'\u0001'+o.text).join('\u0002');
+      if(opts.length<2||opts.length>5){if(sel._choix){sel._choix.remove();sel._choix=null;sel.classList.remove('choixMasque');sel.removeAttribute('tabindex');sel.removeAttribute('aria-hidden')}return}
+      if(!sel._choix||sel._choix._sig!==sig||!sel._choix.isConnected){
+        sel._choix?.remove();
+        const box=document.createElement('div');box.className='guide choixRapides';box.setAttribute('role','radiogroup');box._sig=sig;
+        const lab=sel.closest('.field')?.querySelector(':scope > label');
+        if(lab)box.setAttribute('aria-label',texteChoix(lab.childNodes[0]?.textContent||lab.textContent));
+        opts.forEach(o=>{
+          const b=document.createElement('button');b.type='button';b.className='choix';b.dataset.v=o.value;b.setAttribute('role','radio');
+          b.textContent=texteChoix(o.text);
+          b.onclick=()=>{
+            const vide=[...sel.options].some(x=>x.value==='');
+            sel.value=(sel.value===o.value&&vide)?'':o.value; // second appui : réponse retirée (si la liste le permet)
+            sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));
+            syncChoix(sel);rafraichir();
+          };
+          box.appendChild(b);
+        });
+        sel.after(box);sel._choix=box;
+        sel.classList.add('choixMasque');sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');
+      }
+      syncChoix(sel);
+    });
+  }
+
+  // ---------- Compteur par chapitre ----------
+  function saisissable(e){
+    if(e.disabled||e.readOnly||e.closest('.guide'))return false;
+    if(['file','hidden','button','submit'].includes(e.type))return false;
+    return shown(e.type==='radio'||e.type==='checkbox'?(e.closest('label')||e):e);
+  }
+  function facultatif(e){
+    if(FACULTATIFS.has(e.id))return true;
+    if(condition(e.id))return false; // affiché parce que la réponse le demande : à remplir
+    if(e.id==='obs')return !nonRealise(); // motif obligatoire quand le prélèvement n'est pas réalisé
+    if(e.tagName==='TEXTAREA')return true;
+    return /préciser|facultatif/i.test(e.placeholder||'');
+  }
+  const rempli=e=>String(e.value||'').trim()!=='';
+  const cible=e=>e._choix||e;
+  function unites(card){
+    const out=[],vus=new Set();
+    // Mesures in situ (hors EL) : une ligne « non mesuré » vaut une case remplie
+    card.querySelectorAll('table.insituTable tbody tr').forEach(tr=>{
+      tr.querySelectorAll('input,select,textarea').forEach(e=>vus.add(e));
+      const mode=tr.querySelector('select[id^="imode_"]');
+      tr.classList.toggle('nonMesure',!!mode&&mode.value==='non mesuré');
+      if(!shown(tr))return;
+      if(mode&&mode.value==='non mesuré'){out.push({el:mode,ok:true});return}
+      tr.querySelectorAll('input,select').forEach(e=>{if(saisissable(e))out.push({el:e,ok:rempli(e)})});
+    });
+    const radios=new Set();
+    card.querySelectorAll('input,select,textarea').forEach(e=>{
+      if(vus.has(e))return;
+      if(e.type==='checkbox'){
+        // Préleveurs : au moins un ; les autres cases à cocher sont des choix facultatifs
+        if(e.closest('#preleveurs')&&!radios.has('#preleveurs')&&shown($('preleveurs'))){radios.add('#preleveurs');out.push({el:$('preleveurs'),ok:(st().preleveurs||[]).length>0})}
+        return;
+      }
+      if(!saisissable(e))return;
+      if(e.type==='radio'){
+        if(radios.has(e.name))return;radios.add(e.name);
+        const groupe=[...card.querySelectorAll('input[type=radio][name="'+CSS.escape(e.name)+'"]')];
+        out.push({el:e.closest('.radioGrid')||e.closest('label')||e,ok:groupe.some(x=>x.checked)});return;
+      }
+      if(facultatif(e))return;
+      out.push({el:cible(e),ok:rempli(e),id:e.id});
+    });
+    if(card.id==='mediaCard')out.push({el:card.querySelector('.photoSourceBtns')||card,ok:(st().photos||[]).length>0});
+    if(card.id==='signCard'){const c=$('signature');if(shown(c))out.push({el:c,ok:typeof canvasData==='function'&&!!canvasData('signature')})}
+    return out;
+  }
+  let dernierBilan=[];
+  function bilan(){
+    if(!ficheOuverte())return [];
+    return CARDS.map($).filter(c=>c&&shown(c)).map(card=>{const u=unites(card);return {card,unites:u,ok:u.filter(x=>x.ok).length,total:u.length}});
+  }
+  function compteurs(b){
+    CARDS.forEach(id=>{const h=$(id)?.querySelector(':scope > h2');if(!h)return;const c=b.find(x=>x.card.id===id);
+      if(!c||!c.total){delete h.dataset.progres;h.classList.remove('complet');return}
+      h.dataset.progres=c.ok===c.total?'Complet':c.ok+'/'+c.total;h.classList.toggle('complet',c.ok===c.total);
+    });
+  }
+
+  // ---------- Bouton « Reste N champs » ----------
+  let bouton=null,derniere=null;
+  function assurerBouton(){
+    if(bouton&&bouton.isConnected)return bouton;
+    const save=$('save');if(!save)return null;
+    bouton=document.createElement('button');bouton.type='button';bouton.id='resteBtn';bouton.className='btn ghost guide';
+    bouton.onclick=allerAuSuivant;
+    save.before(bouton);return bouton;
+  }
+  const posY=el=>el.getBoundingClientRect().top+window.scrollY;
+  function allerAuSuivant(){
+    dernierBilan=bilan();
+    const manquants=dernierBilan.flatMap(c=>c.unites.filter(u=>!u.ok)).filter(u=>shown(u.el)).sort((a,b)=>posY(a.el)-posY(b.el));
+    if(!manquants.length)return;
+    const r=derniere&&derniere.isConnected?derniere.getBoundingClientRect():null;
+    const y0=r&&r.bottom>0&&r.top<innerHeight?posY(derniere)+1:window.scrollY+140;
+    const u=manquants.find(x=>posY(x.el)>=y0)||manquants[0];
+    derniere=u.el;
+    u.el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+    u.el.classList.remove('cibleGuide');void u.el.offsetWidth;u.el.classList.add('cibleGuide');
+    setTimeout(()=>u.el.classList.remove('cibleGuide'),1600);
+    // Pas de clavier qui s'ouvre tout seul sur tablette : focus seulement sans écran tactile
+    const f=u.el.matches('input,select,textarea,button')?u.el:u.el.querySelector('input,select,textarea,button');
+    if(f&&!matchMedia('(pointer: coarse)').matches)f.focus({preventScroll:true});
+  }
+  function majBouton(b){
+    const btn=assurerBouton();if(!btn)return;
+    const reste=b.reduce((n,c)=>n+c.total-c.ok,0),total=b.reduce((n,c)=>n+c.total,0);
+    btn.hidden=!ficheOuverte()||!total;
+    btn.classList.toggle('complet',!reste);
+    btn.innerHTML=reste?(typeof icone==='function'?icone('loupe'):'')+'<span>Reste '+reste+' champ'+(reste>1?'s':'')+'</span>':(typeof icone==='function'?icone('coche'):'')+'<span>Fiche complète</span>';
+    btn.setAttribute('aria-label',reste?'Aller au prochain champ à remplir ('+reste+' restant'+(reste>1?'s':'')+')':'Tous les champs à remplir le sont');
+  }
+
+  // ---------- Intertitres du chapitre 3 ----------
+  function intertitres(){
+    const m=$('missionCard');if(!m||m.querySelector('.gTitre'))return;
+    [['gEquipe','Équipe et horaires'],['gLieu','Localisation'],['gMethode','Méthode']].forEach(([c,t])=>{
+      const d=document.createElement('div');d.className='guide gTitre '+c;d.setAttribute('role','heading');d.setAttribute('aria-level','3');d.textContent=t;m.appendChild(d);
+    });
+  }
+
+  // ---------- Reprise de la fiche précédente du jour ----------
+  const REPRISE_FICHE=['insituBoitier','transportFroid','transportSuivi','transportAgent'];
+  const REPRISE_PREFIXES=/^(ig_|ic_|el_probe_)/;
+  let reprise=null; // {annuler:[{el,avant}], preleveursAvant, banniere}
+  const jour=d=>{const x=new Date(d);return isNaN(x)?'':x.toLocaleDateString('fr-FR')};
+  function ficheDuJour(){
+    if(typeof records==='undefined')return null;
+    const auj=new Date().toLocaleDateString('fr-FR');
+    return records.filter(r=>r&&!r.conflict&&jour(r.savedAt||r.lifecycle?.createdAt)===auj)
+      .sort((a,b)=>String(b.savedAt||'').localeCompare(String(a.savedAt||'')))[0]||null;
+  }
+  function poser(el,v,annuler){
+    if(!el||v===undefined||v===null||v===''||rempli(el))return false;
+    if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v))return false; // appareil absent de cette tablette
+    annuler.push({el,avant:el.value});el.value=v;el.classList.add('repris');
+    el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));
+    return true;
+  }
+  function reprendre(){
+    if(st().editing||!st().station)return;
+    const prev=ficheDuJour();if(!prev)return;
+    const v=prev.formValues?.v||{},annuler=[];let n=0;
+    // Organisme et préleveurs, si aucun préleveur n'est encore coché
+    let preleveursAvant=null;
+    if(!(st().preleveurs||[]).length&&(prev.preleveurs||[]).length&&prev.organisme&&$('org')){
+      const org=$('org');
+      if(org.value!==prev.organisme&&[...org.options].some(o=>o.value===prev.organisme)){annuler.push({el:org,avant:org.value});org.value=prev.organisme;org.dispatchEvent(new Event('change',{bubbles:true}))}
+      if(org.value===prev.organisme){preleveursAvant=[];state.preleveurs=[...prev.preleveurs];if(typeof refreshPreUI==='function')refreshPreUI();$('preleveurs')?.classList.add('repris');n++}
+    }
+    if(prev.network===st().network){if(poser($('methodRef'),prev.methodRef,annuler))n++;if(poser($('methodVersion'),prev.methodVersion,annuler))n++}
+    REPRISE_FICHE.forEach(id=>{if(poser($(id),v[id],annuler))n++});
+    Object.keys(v).filter(id=>REPRISE_PREFIXES.test(id)).forEach(id=>{if(poser($(id),v[id],annuler))n++});
+    if(!n)return;
+    reprise?.banniere?.remove();
+    const b=document.createElement('div');b.className='guide banner info repriseBanniere';
+    const h=prev.heureFin||prev.heureDebut||'',nom=prev.stationInfo?.nom||prev.station||'';
+    b.innerHTML=(typeof icone==='function'?icone('dupliquer'):'')+' <span><b>'+n+' champ'+(n>1?'s':'')+' repris de la fiche précédente</b>'+(nom?' ('+escapeHTML(nom)+(h?', '+escapeHTML(h):'')+')':'')+' : organisme, préleveurs, boîtier, sondes, transport… Vérifie-les, ils sont encadrés en pointillés.</span>';
+    const annulerBtn=document.createElement('button');annulerBtn.type='button';annulerBtn.className='btn ghost small';annulerBtn.textContent='Annuler la reprise';
+    annulerBtn.onclick=annulerReprise;b.appendChild(annulerBtn);
+    const m=$('missionCard');m?.querySelector(':scope > h2')?.after(b);
+    reprise={annuler,preleveursAvant,banniere:b};
+    rafraichir();
+  }
+  function annulerReprise(){
+    if(!reprise)return;
+    reprise.annuler.reverse().forEach(({el,avant})=>{el.value=avant;el.classList.remove('repris');el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))});
+    if(reprise.preleveursAvant){state.preleveurs=reprise.preleveursAvant;if(typeof refreshPreUI==='function')refreshPreUI()}
+    finReprise();rafraichir();
+  }
+  function finReprise(){
+    reprise?.banniere?.remove();reprise=null;
+    document.querySelectorAll('.repris').forEach(e=>e.classList.remove('repris'));
+  }
+  const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  // ---------- Rafraîchissement ----------
+  let prevu=0;
+  function rafraichir(){
+    if(prevu)return;
+    // (minuterie et non requestAnimationFrame : le compteur doit rester juste même page masquée)
+    prevu=setTimeout(()=>{
+      prevu=0;
+      if(!st().station&&reprise)finReprise();
+      intertitres();conditions();choixRapides();
+      dernierBilan=bilan();compteurs(dernierBilan);majBouton(dernierBilan);
+    },30);
+  }
+  document.addEventListener('input',rafraichir,true);
+  document.addEventListener('change',e=>{
+    // Une valeur reprise que l'agent modifie n'est plus « à vérifier »
+    if(e.isTrusted&&e.target?.classList?.contains('repris'))e.target.classList.remove('repris');
+    if(e.isTrusted&&e.target?.closest?.('#preleveurs'))$('preleveurs')?.classList.remove('repris');
+    rafraichir();
+  },true);
+  document.addEventListener('click',rafraichir,true);
+  // Valeurs chargées par programme (fiche rouverte, brouillon, photo ajoutée…) : sans événement, d'où ce relais
+  setInterval(()=>{if($('new')?.classList.contains('active'))rafraichir()},1500);
+  // Nouvelle fiche : reprise après le choix de la station par l'agent (jamais à l'ouverture d'une fiche ou d'un brouillon)
+  document.addEventListener('change',e=>{if(e.isTrusted&&e.target?.id==='station'&&!st().editing)setTimeout(reprendre,150)});
+  document.addEventListener('DOMContentLoaded',rafraichir);
+  rafraichir();
+
+  // Pour le contrôle avant enregistrement (js/terrain.js)
+  window.ficheGuidage={
+    incomplets(){
+      dernierBilan=bilan();
+      return dernierBilan.filter(c=>c.ok<c.total).map(c=>({
+        titre:c.card.querySelector(':scope > h2')?.textContent.trim()||'',
+        reste:c.total-c.ok,
+        ids:c.unites.filter(u=>!u.ok).map(u=>u.id||u.el.id).filter(Boolean)
+      }));
+    },
+    rafraichir,
+    reprendre,
+    allerAuSuivant
+  };
+})();

@@ -140,6 +140,10 @@
       const line=`${describe(i.id)} = ${i.value} : ${r.text.replace(/^[❌⚠] /,'')}`;
       (r.level==='bad'?blocking:warnings).push(line);fields.push(i.id);
     });
+    // Chapitres où il reste des champs à remplir (js/fiche-guidage.js) : rappel, sans bloquer l'enregistrement
+    if(window.ficheGuidage)window.ficheGuidage.incomplets().forEach(c=>{
+      warnings.push(c.titre+' : '+c.reste+' champ'+(c.reste>1?'s':'')+' à remplir');fields.push(...c.ids);
+    });
     return {blocking,warnings,fields};
   }
   function highlight(ids){
