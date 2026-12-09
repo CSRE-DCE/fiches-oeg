@@ -137,6 +137,16 @@
     return out;
   }
   let dernierBilan=[];
+  // Cases obligatoires encore vides : classe « aRemplir » (repère orange à l'écran, rien à l'impression)
+  function marquerVides(b){
+    const vides=new Set();
+    b.forEach(c=>c.unites.forEach(u=>{
+      if(u.ok||!u.el)return;vides.add(u.el);
+      const f=u.el.closest&&u.el.closest('.field');if(f&&!u.el.closest('td'))vides.add(f);
+    }));
+    document.querySelectorAll('.aRemplir').forEach(e=>{if(!vides.has(e))e.classList.remove('aRemplir')});
+    vides.forEach(e=>e.classList.add('aRemplir'));
+  }
   function bilan(){
     if(!ficheOuverte())return [];
     return CARDS.map($).filter(c=>c&&shown(c)).map(card=>{const u=unites(card);return {card,unites:u,ok:u.filter(x=>x.ok).length,total:u.length}});
@@ -539,7 +549,7 @@
       prevu=0;
       if(!st().station&&reprise)finReprise();
       intertitres();conditions();choixRapides();pictosParametres();stationVedette();titresIllustres();sessionBoutons();rechercheStation();conductiviteUnique();moyennesTurbidite();legende();clavier();mesurerChrome();
-      dernierBilan=bilan();compteurs(dernierBilan);majBouton(dernierBilan);
+      dernierBilan=bilan();compteurs(dernierBilan);majBouton(dernierBilan);marquerVides(dernierBilan);
     },30);
   }
   document.addEventListener('input',rafraichir,true);

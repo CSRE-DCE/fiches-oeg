@@ -393,3 +393,18 @@ body.sans-animations #networks.appel .chip{box-shadow:0 0 0 3px rgba(0,168,154,.
 #insituCard tr[data-famille] .elProbeSelect{font-size:16px!important;font-weight:700;color:var(--fam-ic);padding:9px 10px;min-height:44px}
 #insituCard tr[data-famille] .elProbeSelect option{font-weight:400;color:var(--encre,#10202b)}
 #insituCard tr[data-famille] .elProbeSelect:has(option[value=""]:checked){font-weight:400;color:var(--discret)}
+
+/* ---------- Cases obligatoires encore vides : repère orange doux, visible en défilant ---------- */
+:root{--a-remplir:#E39A2D;--fond-a-remplir:#FFF6E8}
+.field.aRemplir{position:relative}
+.field.aRemplir::before{content:"";position:absolute;left:-10px;top:2px;bottom:2px;width:4px;border-radius:4px;background:var(--a-remplir)}
+.field.aRemplir>label::after{content:"à remplir";display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--fond-a-remplir);
+  color:#8A5300;font-size:11px;font-weight:700;letter-spacing:.02em;vertical-align:1px;text-transform:none}
+:is(input,select,textarea).aRemplir:not(:focus){background:var(--fond-a-remplir)!important;box-shadow:inset 0 0 0 1.5px var(--a-remplir)!important}
+:is(.choixRapides,.radioGrid,#preleveurs,.photoGroups,.photoSourceBtns,canvas).aRemplir,label.aRemplir{outline:2px dashed var(--a-remplir);outline-offset:4px;border-radius:12px}
+#insituCard td :is(input,select).aRemplir:not(:focus){background:#fff!important}
+@media(max-width:599px){.field.aRemplir::before{left:-7px;width:3px}}
+@media screen and (prefers-reduced-motion:no-preference){
+  .field::before{transition:opacity .3s ease}
+  :is(input,select,textarea){transition:background-color .25s ease,box-shadow .25s ease}
+}
