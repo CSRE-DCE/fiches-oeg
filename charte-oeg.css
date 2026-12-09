@@ -4,8 +4,6 @@
 @media screen{:root{
   /* Illustrations des parties, au trait (icônes du kit charte OEG), utilisées en masque */
   --illus-reseau:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s-6.5-5.8-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 15.2 12 21 12 21z'/%3E%3Ccircle cx='12' cy='9.8' r='2.4'/%3E%3C/g%3E%3C/svg%3E");
-  /* Goutte officielle de l'Office de l'eau (fichier « Goutte OEG.svg » de la communication) */
-  --goutte-oeg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='163.8 199.2 266.3 441.5'%3E%3Cpath d='M428.09,549.87c-1.7,10.65-4.66,20.06-5.61,23.02c-1.23,3.94-2.34,6.87-3.76,9.95c0,0-2.49,5.48-5.94,10.73 c-9.16,13.99-24.54,24.87-24.54,24.87c-16.92,11.91-33.08,15.79-42.21,17.88c-7.12,1.62-12.83,2.34-20.42,2.93 c-3.06,0.23-6.43,0.44-10.29,0.69c-5.32,0.33-11.47,0.59-18.36,0.69c-6.89-0.1-13.04-0.36-18.36-0.69 c-3.86-0.26-7.23-0.46-10.29-0.69c-7.59-0.59-13.3-1.31-20.42-2.93c-9.13-2.08-25.28-5.97-42.21-17.88c0,0-15.38-10.88-24.54-24.87 c-3.45-5.25-5.94-10.73-5.94-10.73c-1.41-3.09-2.52-6.02-3.76-9.95c-0.95-2.96-3.91-12.37-5.63-23.02 c-3.19-19.91-1.49-40.64-1.26-43.18c1.23-14.02,4.81-41.98,17.59-82.41c0,0,12.68-40.15,37.91-91.77 c6.76-13.89,14.22-27.86,14.22-27.86s4.94-9.21,10.65-19.32c9.29-16.38,27.62-47.02,52.03-86.06 c24.41,39.04,42.75,69.68,52.03,86.06c5.71,10.11,10.65,19.32,10.65,19.32s7.46,13.97,14.22,27.86 c25.23,51.62,37.91,91.77,37.91,91.77c12.78,40.43,16.36,68.39,17.59,82.41C429.61,509.24,431.31,529.97,428.09,549.87z'/%3E%3C/svg%3E");
   --illus-info:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v6M12 7.5v.01' stroke-width='2.4'/%3E%3C/g%3E%3C/svg%3E");
   --illus-station:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20.5V9l8-5.5L20 9v11.5M3 20.5h18'/%3E%3Cpath d='M9.5 20.5v-5.5h5v5.5M8 11h.01M12 11h.01M16 11h.01'/%3E%3C/g%3E%3C/svg%3E");
   --illus-mission:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5.5' width='16' height='15' rx='3'/%3E%3Cpath d='M4 10.5h16M8.5 3.5v4M15.5 3.5v4'/%3E%3C/g%3E%3C/svg%3E");
@@ -342,15 +340,12 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 @media(pointer:coarse) and (max-height:560px){
   body:has(:is(input:not([type=checkbox]):not([type=radio]):not([type=date]):not([type=time]):not([type=datetime-local]):not([type=file]),textarea):focus) .btnbar{display:none}
 }
-/* Onglets illustrés : pictogramme posé dans la goutte officielle, au-dessus du libellé (sur une ligne quand les
-   onglets défilent, téléphone). La goutte prend la couleur du libellé de l'onglet, le pictogramme se détache dessus. */
-.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
-.tabs .goutte{position:relative;isolation:isolate;flex:none;display:grid;place-items:end center;width:30px;height:50px;padding-bottom:8px;box-sizing:border-box}
-.tabs .goutte::before{content:"";position:absolute;inset:0;z-index:-1;background:currentColor;
-  -webkit-mask:var(--goutte-oeg) center/contain no-repeat;mask:var(--goutte-oeg) center/contain no-repeat;}
-.tabs .goutte .ic{width:17px;height:17px;flex:none;color:#fff}
-.tabs button.active .goutte .ic{color:var(--oeg-bleu)}
-@media(max-width:767px){.tabs button{flex-direction:row;gap:7px}.tabs .goutte{width:22px;height:37px;padding-bottom:6px}.tabs .goutte .ic{width:13px;height:13px}}
+/* Onglets illustrés : grand pictogramme au-dessus du libellé (à gauche quand les onglets défilent, téléphone) ;
+   il prend la couleur du libellé */
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.tabs .tabIcone{flex:none;display:grid;place-items:center}
+.tabs .tabIcone .ic{width:34px;height:34px;stroke-width:1.75}
+@media(max-width:767px){.tabs button{flex-direction:row;gap:8px}.tabs .tabIcone .ic{width:24px;height:24px}}
 
 /* ===================== Animations (écran seulement) =====================
    Retour immédiat à l'appui, entrées douces, survol à la souris. Courbe commune : sortie rapide, arrivée douce.
@@ -374,8 +369,8 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
   .card>h2::before{transition:transform .35s var(--ease-ressort)}
 
   /* Onglets : l'icône de l'onglet actif rebondit, soulignement doux */
-  .tabs .goutte{transition:transform .35s var(--ease-ressort);transform-origin:50% 100%}
-  .tabs button.active .goutte{animation:goutteTombe .6s var(--ease-ressort)}
+  .tabs .tabIcone{transition:transform .35s var(--ease-ressort);transform-origin:50% 100%}
+  .tabs button.active .tabIcone{animation:goutteTombe .6s var(--ease-ressort)}
   @keyframes goutteBalance{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-7deg) translateY(-2px)}75%{transform:rotate(7deg) translateY(-2px)}}
   @keyframes reflet{from{transform:translateX(-120%) skewX(-20deg)}to{transform:translateX(220%) skewX(-20deg)}}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(0,174,234,.35)}50%{box-shadow:0 0 0 6px rgba(0,174,234,0)}}
@@ -412,7 +407,7 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
     .btn,.chip,.tabs button,.backupPill{transition:transform .18s var(--ease-out),box-shadow .18s var(--ease-out),background-color .15s ease}
     .btn:hover,.chip:hover,.backupPill:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(8,71,126,.14)}
     .tabs button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(8,71,126,.12)}
-    .tabs button:hover .goutte{animation:goutteBalance .9s ease-in-out infinite}
+    .tabs button:hover .tabIcone{animation:goutteBalance .9s ease-in-out infinite}
     .card:hover>h2::before{transform:scale(1.12) rotate(-6deg)}
     .choixRapides .choix:hover{transform:translateY(-1px)}
     .choixRapides .choix:hover .pic{transform:scale(1.12)}
