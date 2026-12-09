@@ -249,7 +249,7 @@
   // Famille de couleur de chaque paramètre : pH et températures en jaune, salinité et conductivités en vert,
   // oxygène en bleu, turbidité en gris
   const FAMILLES={ph:'jaune',temp:'jaune',air:'jaune',sal:'vert',cond:'vert',condus:'vert',condms:'vert',o2mg:'bleu',o2pc:'bleu',turb:'gris',redox:'gris'};
-  const NOMS_ENTIERS={temp:'Température',ph:'pH',condus:'Conductivité',condms:'Conductivité',o2mg:'Oxygène dissous',o2pc:'Saturation en oxygène',turb:'Turbidité'};
+  const NOMS_ENTIERS={temp:'Température',ph:'pH',sal:'Salinité',condus:'Conductivité',condms:'Conductivité',o2mg:'Oxygène dissous',o2pc:'Saturation en oxygène',turb:'Turbidité'};
 
   // ---------- Turbidité : moyenne des 3 mesures affichée en grand (petit libellé, valeur à la taille des mesures) ----------
   // Le texte d'origine (« Moyenne des 3 mesures : … NTU ») reste dans le formulaire pour la fiche imprimée.
