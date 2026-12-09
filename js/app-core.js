@@ -1944,6 +1944,10 @@ const FICHE_CARDS=['autoCard','missionCard','siteCard','insituCard','sampleCard'
 function showTab(v){
   const view=$(v);if(!view)return;
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===v));
+  // Téléphone : les onglets forment une bande qui défile ; on y garde l'onglet ouvert visible.
+  const activeTab=document.querySelector('.tabs .tab.active'),strip=activeTab?.parentElement;
+  // (après le rendu de l'onglet : un défilement lancé pendant ce rendu était annulé)
+  if(strip)setTimeout(()=>{if(strip.scrollWidth>strip.clientWidth)strip.scrollTo({left:activeTab.offsetLeft-12,behavior:'smooth'})},0);
   document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));view.classList.add('active');
   // Les cartes de la fiche sont hors de #new (enfants directs de <body>) : sans cela, une fiche
   // en cours de saisie restait affichée sous les autres onglets (Données, Qualité...).

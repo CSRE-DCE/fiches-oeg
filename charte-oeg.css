@@ -142,6 +142,77 @@ input.valueWarn{border-color:var(--alerte)!important;background:var(--fond-alert
 .miBadgeChanged{background:var(--fond-alerte);color:var(--alerte)}
 
 @media(max-width:520px){.topin{flex-wrap:nowrap;gap:8px}.top small{display:none}.logo{width:40px;height:40px}.top h1{font-size:14px;line-height:1.2}
-  .tabs{top:56px}.backupPill{flex:none;max-width:42%;padding:4px 8px;font-size:10px}.backupPill .bpSub{font-size:9px}.card{padding:12px;border-radius:18px}.card>h2{font-size:17px}}
+  .tabs{top:56px}.backupPill{flex:none;max-width:42%;padding:4px 8px;font-size:var(--t-meta)}.card{padding:12px;border-radius:18px}.card>h2{font-size:17px}}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.top,.btnbar{backdrop-filter:none;background:#fff}}
+
+/* ==========================================================================================================
+   Harmonisation (audit du 08/12/2026) : une seule échelle de texte, des tuiles et des états cohérents,
+   des retours au toucher immédiats et des repères de focus visibles.
+   Échelle : 12 (méta, plancher) · 13 (aides, tableaux) · 14 (texte courant) · 16 (cases) · 20 (titres) · 24 (chiffres)
+   ========================================================================================================== */
+:root{--t-meta:12px;--t-aide:13px;--t-texte:14px;--t-case:16px;--t-titre:20px;--t-chiffre:24px}
+body{font-size:var(--t-texte);line-height:1.45;-webkit-text-size-adjust:100%}
+::selection{background:var(--fond-ok);color:var(--oeg-bleu)}
+input,textarea{caret-color:var(--oeg-turquoise)}
+
+/* Texte : plus rien sous 12 px à l'écran */
+.hint,.note,.paramUnit,.meta,.suiviStationMeta,.suiviLegend,.suiviDepthLegend,.turbMeas,.turbAvg,.miDiffDetail{font-size:var(--t-aide);line-height:1.45}
+.sandreCode,.suiviParamUnit,.backupPill .bpSub,.suiviTip{font-size:var(--t-meta)}
+.badge,.valueStatus,.auditBadge,.metrologyStatus,.suiviStationBadge,.miBadgeNew,.miBadgeChanged{font-size:var(--t-meta);font-weight:700;padding:4px 10px;border-radius:99px}
+.banner{font-size:var(--t-texte);font-weight:400;line-height:1.5;padding:12px 16px}
+.banner b,.banner strong{font-weight:700}
+.empty{font-size:var(--t-texte);padding:32px 16px}
+
+/* Onglets : libellés sur une ligne, rangées qui s'enroulent proprement */
+/* Tablette et ordinateur : grille régulière (4 colonnes, 8 sur grand écran) ; téléphone : bande qui défile au doigt. */
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tabs button{min-height:44px;padding:8px 12px;font-size:var(--t-aide);line-height:1.2;text-wrap:balance}
+@media(min-width:1000px){.tabs{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:599px){
+  .tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;
+    margin:0 -12px;padding:8px 12px;scroll-padding-inline:12px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button,.tabs .tab{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start}
+}
+
+/* Tuiles de chiffres (Synthèse, Qualité, Suivi) : un seul modèle */
+.dashKpi,.qualityStat,.suiviStat,.suiviMiniStat{border:0;border-radius:14px;background:var(--fond-ciel);padding:12px}
+.dashKpi .k,.qualityStat .k,.suiviStat .k,.suiviMiniStat .k{font-size:var(--t-meta);font-weight:700;text-transform:none;letter-spacing:0;color:var(--discret)}
+.dashKpi .v,.qualityStat .v,.suiviStat .v{font-size:var(--t-chiffre);font-weight:700;line-height:1.1;margin-top:4px;color:var(--oeg-bleu)}
+.suiviMiniStat .v{font-size:var(--t-texte);font-weight:700}
+.metric,.suiviParamValue,.dashKpi .v,.qualityStat .v,.suiviStat .v,.suiviMiniStat .v,.table td,.suiviTable td,.suiviTrendTable td{font-variant-numeric:tabular-nums}
+.dashProgress{height:6px;background:#fff}
+.dashProgress span{background:var(--degrade)}
+
+/* États : ok = turquoise pâle, à surveiller = orangé, hors délai = rouge pâle (mêmes teintes partout) */
+.qualityCheck{border:0;border-radius:var(--rayon-case);padding:12px;font-size:var(--t-texte);color:var(--encre)}
+.qualityCheck.ok,.auditOK,.metrologyOK{background:var(--fond-ok);color:var(--oeg-bleu)}
+.qualityCheck.warn,.metrologyWarn{background:var(--fond-alerte);color:var(--alerte)}
+.qualityCheck.bad,.auditBad,.metrologyBad{background:var(--fond-erreur);color:var(--erreur)}
+.qualityCheck b{color:inherit}
+.campOk{color:var(--oeg-bleu)}.campNr{color:var(--erreur)}.campTodo{color:var(--alerte)}
+.camp_aFaire td{background:color-mix(in srgb,var(--fond-alerte) 45%,#fff)}
+
+/* Tableaux : en-têtes lisibles, lignes aérées */
+.table,.suiviTable,.suiviTrendTable{font-size:var(--t-aide)}
+.table th,.suiviTable th,.suiviTrendTable th{font-size:var(--t-meta);font-weight:700;padding:8px}
+.table td,.suiviTable td,.suiviTrendTable td{padding:8px}
+.table th,.table td,.suiviTable th,.suiviTable td,.suiviTrendTable th,.suiviTrendTable td{border-color:var(--filet)}
+.tableWrap{border-radius:14px;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* Rythme : plus d'air au-dessus d'un sous-titre qu'en dessous, champs espacés de 12 px */
+.field{margin-bottom:12px}
+h3{margin:24px 0 8px}
+.card>h2+h3{margin-top:0}
+.grid2,.grid3{gap:12px}
+.actions,.photoSourceBtns{gap:8px}
+
+/* Toucher : retour dès l'appui, repère de focus au clavier */
+.btn,.chip,.tabs button,.check,.radio,.backupPill{-webkit-tap-highlight-color:transparent;transition:transform 100ms ease-out,background-color 120ms ease-out}
+.btn:active,.chip:active,.tabs button:active,.backupPill:active{transform:scale(.97)}
+.check:active,.radio:active{transform:scale(.99)}
+:is(button,.btn,.chip,a,summary,[tabindex]):focus-visible{outline:2px solid var(--oeg-turquoise);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.btn,.chip,.tabs button,.check,.radio,.backupPill{transition:none}.btn:active,.chip:active,.tabs button:active,.check:active,.radio:active,.backupPill:active{transform:none}}
+
+@media(max-width:520px){.dashKpi .v,.qualityStat .v,.suiviStat .v{font-size:var(--t-titre)}}
 }
