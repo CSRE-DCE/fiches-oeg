@@ -598,6 +598,4 @@ body.sans-animations .attente{opacity:1;transform:none}
   body.enteteReduit .tabs .tabIcone .ic{width:26px;height:26px}
   @media(max-width:599px){body.enteteReduit .tabs{display:grid;overflow:visible;margin:0;padding:6px 0;gap:4px}
     body.enteteReduit .tabs button{min-height:40px;padding:4px 2px}body.enteteReduit .tabs .tabIcone .ic{width:22px;height:22px}}
-  .tabs .tabIcone .ic,.logo{transition:width .2s var(--ease-out,ease-out),height .2s var(--ease-out,ease-out)}
 }
-@media(prefers-reduced-motion:reduce){.tabs .tabIcone .ic,.logo{transition:none}}
