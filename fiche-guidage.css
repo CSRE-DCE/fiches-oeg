@@ -352,3 +352,6 @@ html.avecStation{scroll-padding-top:calc(var(--haut-chrome,90px) + 80px)}
 body.sans-animations #networks.appel .chip{box-shadow:0 0 0 3px rgba(0,168,154,.6)}
 /* Valeur dans la plage habituelle : pas de coche (seules les alertes hors plage restent affichées) */
 .valueStatus.ok{display:none!important}
+/* In situ : valeurs saisies en gras, dans la couleur de leur famille de paramètres */
+#insituCard tr[data-famille] input:not([type=checkbox]):not([type=radio]):not([readonly]){font-weight:700;color:var(--fam-ic)}
+#insituCard tr[data-famille] input::placeholder{font-weight:400;color:var(--discret)}
