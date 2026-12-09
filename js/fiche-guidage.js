@@ -354,7 +354,7 @@
     const card=$('autoCard');if(!card)return;
     let v=card.querySelector('.stationVedette');
     const nom=st().station||'';
-    if(!nom){v?.remove();return}
+    if(!nom){v?.remove();majCollante();return}
     if(!v){v=document.createElement('div');v.className='guide stationVedette';card.querySelector(':scope > h2')?.after(v)}
     const txt=id=>{const e=$(id);return e&&e.value&&shown(e.closest('.field')||e)?(e.selectedOptions?.[0]?.textContent||e.value).trim():''};
     const sous=[txt('session'),txt('activity')].filter(Boolean);
@@ -364,7 +364,28 @@
     const sur=[st().network||'',code?'Station '+code:''].filter(Boolean).join(' · ');
     const sig=sur+'|'+nom+'|'+sous.join('|');if(v._sig===sig)return;v._sig=sig;
     v.innerHTML=(sur?'<div class="svSur">'+escapeHTML(sur)+'</div>':'')+'<div class="svNom">'+escapeHTML(nom)+'</div>'+(sous.length?'<div class="svSous">'+escapeHTML(sous.join(' · '))+'</div>':'');
+    const c=stationCollante();c.innerHTML='<div class="scTexte">'+(sur?'<span class="svSur">'+escapeHTML(sur)+'</span>':'')+'<span class="svNom">'+escapeHTML(nom)+'</span></div>'+(sous.length?'<span class="svSous">'+escapeHTML(sous.join(' · '))+'</span>':'');
+    majCollante();
   }
+  // Bandeau station collé sous l'en-tête : visible dès que le bloc station est passé sous l'en-tête en défilant
+  function stationCollante(){
+    let c=$('stationCollante');
+    if(!c){c=document.createElement('div');c.id='stationCollante';c.className='guide stationCollante';c.setAttribute('aria-hidden','true');document.body.appendChild(c)}
+    return c;
+  }
+  let rafCollante=0;
+  function majCollante(){
+    const c=$('stationCollante');if(!c)return;
+    const v=document.querySelector('#autoCard .stationVedette'),top=document.querySelector('.top');
+    const surFiche=$('new')?.classList.contains('active');
+    const ht=top?top.getBoundingClientRect().bottom:0;
+    const montre=!!(v&&surFiche&&v.getBoundingClientRect().bottom<ht+4);
+    c.style.top=Math.max(0,ht)+'px';
+    if(c.classList.contains('vu')!==montre){c.classList.toggle('vu',montre);document.documentElement.classList.toggle('avecStation',montre)}
+  }
+  window.addEventListener('scroll',()=>{if(!rafCollante)rafCollante=requestAnimationFrame(()=>{rafCollante=0;majCollante()})},{passive:true});
+  window.addEventListener('resize',()=>majCollante());
+  document.addEventListener('click',e=>{if(e.target.closest('.tab'))setTimeout(majCollante,0)});
 
   // ---------- Échantillonnage : pictogramme devant les titres ----------
   const TITRES_PICTO=[[/^Gants nitriles/i,'gants'],[/^Moyen d.échantillonnage/i,'echantillonnage'],[/^Moyen de refroidissement/i,'froid'],

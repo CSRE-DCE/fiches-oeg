@@ -302,3 +302,18 @@
 .condUnite .choix{min-height:36px;padding:6px 12px 6px 10px;font-size:13px}
 .condConv{margin-top:4px;font-size:12px;font-weight:600;color:var(--oeg-turquoise);white-space:nowrap}
 #insituCard tr:has(#el_condus_surf)>td.tdParam>.hint,#insituCard tr:has(#el_condms_surf)>td.tdParam>.hint{display:none}
+
+/* ---------- Bandeau station collé sous l'en-tête au défilement ---------- */
+.stationCollante{position:fixed;left:0;right:0;z-index:40;display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;
+  padding:8px max(16px,calc((100vw - 1180px)/2 + 16px));background:rgba(255,255,255,.92);border-bottom:1px solid var(--filet,#E3E8EE);
+  box-shadow:0 6px 16px rgba(8,71,126,.08);transform:translateY(-110%);opacity:0;pointer-events:none;visibility:hidden;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s ease,visibility 0s linear .28s}
+@supports (backdrop-filter:blur(1px)){.stationCollante{background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}}
+.stationCollante.vu{transform:none;opacity:1;pointer-events:auto;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .2s ease,visibility 0s}
+.stationCollante .scTexte{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;min-width:0}
+.stationCollante .svSur{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#00897E}
+.stationCollante .svNom{font-size:19px;line-height:1.2;font-weight:800;color:var(--oeg-bleu);overflow-wrap:anywhere}
+.stationCollante .svSous{font-size:13px;font-weight:600;color:var(--discret)}
+@media(max-width:599px){.stationCollante{padding:6px 12px}.stationCollante .svNom{font-size:16px}.stationCollante .svSous{font-size:12px;flex-basis:100%}}
+html.avecStation{scroll-padding-top:calc(var(--haut-chrome,90px) + 64px)}
+@media print{.stationCollante{display:none!important}}
