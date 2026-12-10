@@ -17,7 +17,7 @@ const EL_DEPTHS=[
   {key:'inter',field:'intermediaire',label:'Intermédiaire',short:'Interm.',color:'#1baf7a',shape:'square'},
   {key:'fond',field:'fond',label:'Fond',short:'Fond',color:'#2a78d6',shape:'triangle'}
 ];
-const EL_SUIVI_DEFS=[['temp','Température de l’eau','°C'],['ph','pH','u.pH'],['sal','Salinité',''],['cond','Conductivité','µS/cm'],['condms','Conductivité','mS/cm'],['o2mg','Oxygène dissous','mg O₂/L'],['o2pc','Saturation O₂','%'],['turb','Turbidité','NTU']];
+const EL_SUIVI_DEFS=[['temp','Température de l’eau','°C'],['ph','pH','u.pH'],['sal','Salinité',''],['cond','Conductivité','µS/cm'],['o2mg','Oxygène dissous','mg O₂/L'],['o2pc','Saturation O₂','%'],['turb','Turbidité','NTU']];
 // Couleur d'une session = sa place dans le calendrier EL (S1 violet, S2 rouge, S3 jaune…), quelle que
 // soit la vue ou les sessions présentes : une session garde toujours la même couleur.
 const EL_SESSION_COLORS=['#6250d6','#e34948','#eda100','#008300','#e87ba4','#2a78d6','#eb6834','#1baf7a'];
@@ -284,7 +284,7 @@ const SUIVI_PROFILE_NETS={
   BIO:{data:['BIO_CE','BIO_FISH','BIO_PHYTO','BIO_ADNE'],place:'Bassin versant',down:'aval →'}
 };
 // Paramètres in situ des cours d'eau, dans l'ordre des graphes
-const RIVER_PROFILE_PARAMS=['temp','ph','cond','condms','sal','o2mg','o2pc','turb','air'];
+const RIVER_PROFILE_PARAMS=['temp','ph','cond','sal','o2mg','o2pc','turb','air'];
 function netStationsAll(net){
   // Référentiel, stations ajoutées, puis stations connues seulement par les fiches (station ajoutée sur une
   // autre tablette, supprimée ici, ou renommée) — le référentiel l'emporte en cas de même nom
