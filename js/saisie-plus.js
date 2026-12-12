@@ -399,8 +399,28 @@
       '<div class="tvActions"><button type="button" class="btn ghost small tvModifier">Modifier</button><button type="button" class="btn ghost small tvEffacer">Effacer la tournée</button></div>';
   }
 
+  /* =====================================================================
+     5. Photos du site placées autour d'un petit plan de la rivière
+     Courant de gauche à droite : amont à gauche, aval à droite, rive gauche en haut (à gauche en regardant
+     vers l'aval), rive droite en bas. Seule la disposition change (fiche-guidage.css) : prise de vue et
+     classement des photos restent ceux de js/people-stations-core.js.
+     ===================================================================== */
+  const VUES=['Amont','Aval','Rive gauche','Rive droite'];
+  function planPhotos(){
+    const h=document.querySelector('.photoGroups');if(!h)return;
+    if(!h.classList.contains('planRiviere')){
+      h.classList.add('planRiviere');
+      const r=document.createElement('div');r.className='guide pgRiviere';r.setAttribute('aria-hidden','true');
+      r.innerHTML='<span class="pgFleche">'+ic('suivant')+'</span><span class="pgPoint">'+ic('repere')+'</span><span class="pgFleche">'+ic('suivant')+'</span>';
+      h.prepend(r);
+      const c=document.createElement('div');c.className='guide pgCompte';h.before(c);
+    }
+    const faites=VUES.filter(v=>h.querySelector('.photoGroup[data-vue="'+v+'"]')?.classList.contains('fait')).length;
+    const c=h.previousElementSibling;if(c?.classList.contains('pgCompte')){c.textContent=faites+' / 4 vues';c.classList.toggle('complet',faites===4)}
+  }
+
   /* ---------- Relais commun ---------- */
-  function cycle(){preparerChamps();appliquerEtapes();brancherEnregistrement();dessinerT()}
+  function cycle(){preparerChamps();appliquerEtapes();brancherEnregistrement();dessinerT();planPhotos()}
   setInterval(cycle,1500);
   document.addEventListener('DOMContentLoaded',cycle);
   document.addEventListener('change',()=>setTimeout(cycle,60),true);

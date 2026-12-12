@@ -611,3 +611,40 @@ body.finOuverte{overflow:hidden}
 .tvSt .tvNom{font-size:15px;font-weight:600}
 .tvSt.sel{background:#fff;border-color:var(--oeg-turquoise)}
 .tvSt.sel .tvOrdre{background:var(--oeg-turquoise);border-color:var(--oeg-turquoise);color:#fff}
+
+/* ===================== Photos autour d'un plan de la rivière (js/saisie-plus.js) ===================== */
+.pgCompte{display:inline-block;margin:6px 0 0;padding:3px 12px;border-radius:999px;font-size:14px;font-weight:700;background:var(--fond-alerte,#FFF4E0);color:var(--alerte,#B26A00)}
+.pgCompte.complet{background:var(--fond-ok,#E6F6F3);color:#007A70}
+.photoGroups.planRiviere{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:". rg ." "am riv av" ". rd ." "ann ann ann";align-items:center}
+.planRiviere .pgRiviere{grid-column:1/-1;grid-row:2;align-self:center;height:64px;border-radius:32px;background:#CFE8F6;
+  display:flex;align-items:center;justify-content:center;gap:10px}
+.pgFleche{display:grid;color:#3A7CB8}.pgFleche .ic{width:22px;height:22px;stroke-width:2.4}
+.pgPoint{width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid var(--oeg-bleu);display:grid;place-items:center}
+.pgPoint .ic{width:20px;height:20px}
+.planRiviere .photoGroup[data-vue="Amont"]{grid-area:am;position:relative;z-index:1}
+.planRiviere .photoGroup[data-vue="Aval"]{grid-area:av;position:relative;z-index:1}
+.planRiviere .photoGroup[data-vue="Rive gauche"]{grid-area:rg}
+.planRiviere .photoGroup[data-vue="Rive droite"]{grid-area:rd}
+.planRiviere .photoGroup.photoAnnexe{grid-area:ann}
+.planRiviere .photoGroup:not(.photoAnnexe):not(.fait){border:2px dashed #B9C8D4;background:#fff}
+.planRiviere .photoGroup.fait{border:2px solid var(--oeg-turquoise)}
+.planRiviere .photoGroup:not(.photoAnnexe){padding:10px;gap:8px}
+.planRiviere .photoGroup:not(.photoAnnexe) .vueTete{flex-direction:column;text-align:center;gap:4px}
+.planRiviere .photoGroup:not(.photoAnnexe) .vueTete small,.planRiviere .photoGroup:not(.photoAnnexe) .vueEtat{display:none}
+.planRiviere .photoGroup:not(.photoAnnexe) .vueTete h4{font-size:15px}
+.planRiviere .photoGroup:not(.photoAnnexe) .mediaGrid{display:flex;gap:4px;margin:0;justify-content:center;flex-wrap:wrap}
+.planRiviere .photoGroup:not(.photoAnnexe) .mediaGrid .thumb{width:72px;height:52px;aspect-ratio:auto;flex:none}
+.planRiviere .photoGroup:not(.photoAnnexe) .mediaGrid .thumb img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.planRiviere .photoGroup:not(.photoAnnexe) .mediaGrid .thumb button{min-width:24px;min-height:24px;width:24px;height:24px;font-size:15px;top:-6px;right:-6px}
+.planRiviere .photoGroup:not(.photoAnnexe) .vueBtns .btn{min-height:46px;font-size:15px}
+@media(max-width:699px){
+  .photoGroups.planRiviere{gap:8px}
+  .planRiviere .photoGroup:not(.photoAnnexe){padding:8px;gap:6px}
+  .planRiviere .photoGroup:not(.photoAnnexe) .vueTete .picVue{width:36px;height:36px}
+  .planRiviere .photoGroup:not(.photoAnnexe) .vueTete h4{font-size:14px}
+  .planRiviere .photoGroup:not(.photoAnnexe) .vueBtns .btn{min-height:44px}
+  .planRiviere .photoGroup:not(.photoAnnexe) .vueBtns .vuePhoto{font-size:0;gap:0;padding:0}
+  .planRiviere .photoGroup:not(.photoAnnexe) .vuePhoto .ic{width:22px;height:22px}
+  .planRiviere .photoGroup:not(.photoAnnexe) .vueGalerie{width:44px}
+  .planRiviere .pgRiviere{height:52px}
+}
