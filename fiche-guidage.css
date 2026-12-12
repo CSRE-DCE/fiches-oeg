@@ -698,3 +698,11 @@ body.schemaPlein #draw{flex:none;width:min(100%,calc((100dvh - 230px)*1.5));marg
 .spSymboles .spAide{flex:0 0 100%;display:none}
 body.schemaPlein .card:has(#draw){transform:none!important;animation:none!important;filter:none!important;z-index:1000}
 @media(max-width:599px){.spOutils{display:grid;grid-template-columns:repeat(5,1fr);overflow:visible}}
+.spPerso{position:relative;overflow:hidden}
+.spPerso::after{background:conic-gradient(#e53935,#fdd835,#43a047,#1e88e5,#8e24aa,#e53935)!important}
+.spPerso.sel::after{background:var(--c)!important}
+.spPerso input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.spTir.sel{background:var(--oeg-bleu);color:#fff}
+.spLien{border:0;background:none;padding:0 0 0 6px;font:inherit;font-weight:700;color:var(--oeg-bleu);text-decoration:underline;cursor:pointer}
+.spBarre>.spAide{margin:0}
+@media(max-width:599px){.spOutils{grid-template-columns:repeat(6,1fr)}}
