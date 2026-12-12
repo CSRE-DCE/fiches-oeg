@@ -786,3 +786,10 @@ canvas#draw.spCible{outline:3px solid var(--oeg-turquoise);outline-offset:2px}
 .planRiviere .pgEtiquette{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 @media(max-width:699px){.planRiviere .pgRiviere{height:auto}.photoGroups.planRiviere{padding:10px}.planRiviere .pgRiviere{margin:-10px}}
 .planRiviere .pgRiviere{margin-bottom:0!important}
+/* Partie 5 : choix sélectionné sur fond turquoise de la charte */
+#sampleCard :is(label.radio,label.check).avecPicChoix,#sampleCard .choixRapides .choix.avecPicChoix{border-radius:12px!important;padding:8px 14px 8px 10px!important;transition:background-color .15s ease,color .15s ease}
+#sampleCard :is(label.radio,label.check).avecPicChoix::after,#sampleCard .choix.avecPicChoix::after{display:none}
+#sampleCard :is(label.radio,label.check).avecPicChoix:has(input:checked),#sampleCard .choixRapides .choix.avecPicChoix.on{background:var(--oeg-turquoise)!important;color:#fff!important;box-shadow:0 3px 10px rgba(0,150,140,.28)!important}
+#sampleCard :is(label.radio,label.check).avecPicChoix:has(input:checked) .picChoix,#sampleCard .choix.avecPicChoix.on .picChoix,
+#sampleCard :is(label.radio,label.check).avecPicChoix:has(input:checked) .picChoix .pic,#sampleCard .choix.avecPicChoix.on .picChoix .pic{color:#fff!important}
+#sampleCard :is(label.radio,label.check).avecPicChoix:has(input:checked) .picChoix,#sampleCard .choix.avecPicChoix.on .picChoix{transform:none}

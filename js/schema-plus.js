@@ -205,11 +205,17 @@
     if(!selEl||selEl.parentElement!==c.parentElement){selEl?.remove();selEl=document.createElement('div');selEl.className='guide spSel';
       selEl.innerHTML='<div class="spSelCadre" data-m="move"><span class="spSelRot" data-m="rot" title="Pivoter"></span><span class="spSelTaille" data-m="size" title="Agrandir / réduire"></span></div>'+
         '<div class="spSelOutils"><button type="button" data-s="moins" aria-label="Plus petit">−</button><button type="button" data-s="plus" aria-label="Plus grand">+</button>'+
-        '<button type="button" data-s="tourner" aria-label="Pivoter de 45°">⟳</button><button type="button" data-s="suppr" aria-label="Supprimer le symbole">'+svg('<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>')+'</button><button type="button" data-s="ok" class="spSelOk">OK</button></div>';
+        '<button type="button" data-s="tourner" aria-label="Pivoter de 45°">⟳</button><button type="button" data-s="dupliquer" aria-label="Dupliquer le symbole" title="Dupliquer">'+svg('<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>')+'</button><button type="button" data-s="suppr" aria-label="Supprimer le symbole">'+svg('<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>')+'</button><button type="button" data-s="ok" class="spSelOk">OK</button></div>';
       c.parentElement.appendChild(selEl);
       selEl.addEventListener('pointerdown',debutSel);
       selEl.querySelector('.spSelOutils').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||!sel)return;const k=b.dataset.s;
         if(k==='ok')return finSel();
+        if(k==='dupliquer'){
+          // copie posée à côté (décalée), qui devient le symbole sélectionné ; « Annuler » la retire
+          const g=c.getContext('2d'),q=c.getBoundingClientRect(),d=Math.max(24,sel.t*.9);let base=null;try{base=g.getImageData(0,0,c.width,c.height)}catch(_){}
+          const n={...sel,x:Math.min(q.width-sel.t/2,sel.x+d),y:Math.min(q.height-sel.t/2,sel.y+d)};const avant=state.draw;
+          g.save();g.globalCompositeOperation='source-over';g.globalAlpha=1;g.setLineDash([]);dessinerSymbole(g,n.sym,n.x,n.y,n.t,n.ang,n.coul);g.restore();
+          vibrer();valider(avant);selectionner(n.sym,n.x,n.y,n.t,n.ang,n.coul,base);return}
         if(k==='suppr'){const g=c.getContext('2d');g.putImageData(sel.base,0,0);utilises.delete(sel.sym);sel=null;selEl.remove();selEl=null;enregistrerSel();return}
         if(k==='plus')sel.t=Math.min(300,sel.t*1.2);if(k==='moins')sel.t=Math.max(14,sel.t/1.2);if(k==='tourner')sel.ang+=Math.PI/4;
         redessinerSel(true)});
