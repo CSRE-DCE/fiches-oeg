@@ -805,3 +805,11 @@ label.radio:has(input:checked) input{accent-color:#fff}
 #insituCard tr label.radio:has(input:checked),#insituCard tr .choixRapides .choix.on.on,#insituCard .condUnite .choix.on.on{background:var(--fam-ic,var(--oeg-turquoise))!important;color:#fff!important;box-shadow:none!important;padding:6px 12px 6px 10px!important}
 #insituCard .condUnite .choix.on.on::before{border-color:#fff!important;background:radial-gradient(circle,#fff 0 4px,transparent 4.5px)!important;box-shadow:none!important}
 #insituCard .condUnite .choix.on.on .pic{color:#fff!important}
+
+/* ===================== Choix sélectionnés : bleu de la charte, partout (in situ compris) ===================== */
+label.radio:has(input:checked),.choixRapides .choix.on,
+#sampleCard :is(label.radio,label.check).avecPicChoix:has(input:checked),#sampleCard .choixRapides .choix.avecPicChoix.on,
+#insituCard tr label.radio:has(input:checked),#insituCard tr .choixRapides .choix.on.on,#insituCard .condUnite .choix.on.on{background:var(--oeg-bleu)!important;color:#fff!important;box-shadow:0 3px 10px rgba(0,61,122,.25)!important}
+/* Mesures in situ : plus d'espaces blancs entre les cases d'un paramètre */
+#insituCard tr[data-famille]{background:var(--fam-fond);box-shadow:inset 4px 0 0 var(--fam-trait)}
+#insituCard tr[data-famille]>td:first-child{box-shadow:none}
