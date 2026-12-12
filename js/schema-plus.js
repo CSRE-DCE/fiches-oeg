@@ -193,30 +193,86 @@
     g.restore();valider(avant);
   }
   const tailleSymbole=()=>({fin:28,moyen:42,epais:62})[pref.ep]||42;
+  /* ---------- Encre : tracé fluide façon Word / S Pen ----------
+     Le trait en cours est dessiné sur un calque à faible latence (canevas « desynchronized ») posé sur le
+     schéma : forme pleine à épaisseur variable (pression du stylet lissée), entrée stabilisée, points
+     intermédiaires (getCoalescedEvents) et points prédits (getPredictedEvents) pour coller à la pointe.
+     Au lever du stylet, le trait final est reporté sur le schéma, en une fois. */
+  let calque=null,cg=null;
+  function preparerCalque(){
+    const c=toile(),bloc=c.parentElement;
+    if(!calque||calque.parentElement!==bloc){calque=document.createElement('canvas');calque.className='guide spEncre';bloc.appendChild(calque);
+      try{cg=calque.getContext('2d',{desynchronized:true})}catch(_){cg=null}if(!cg)cg=calque.getContext('2d')}
+    const dpr=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;
+    calque.style.left=(c.offsetLeft+c.clientLeft)+'px';calque.style.top=(c.offsetTop+c.clientTop)+'px';calque.style.width=w+'px';calque.style.height=h+'px';
+    if(calque.width!==Math.round(w*dpr)||calque.height!==Math.round(h*dpr)){calque.width=Math.round(w*dpr);calque.height=Math.round(h*dpr)}
+    // même correspondance que le schéma (js/app-core.js dimensionne son image sur la boîte bordure comprise)
+    const q=c.getBoundingClientRect();cg.setTransform(dpr*w/q.width,0,0,dpr*h/q.height,0,0);effacerCalque();
+  }
+  function effacerCalque(){if(!cg)return;cg.save();cg.setTransform(1,0,0,1,0,0);cg.clearRect(0,0,calque.width,calque.height);cg.restore()}
+  // Point d'encre : position stabilisée et pression lissée
+  function ajouterEncre(gst,c,ev){
+    const q=c.getBoundingClientRect(),x=ev.clientX-q.left,y=ev.clientY-q.top;
+    const brut=ev.pointerType==='pen'&&ev.pressure>0?ev.pressure:.5,pts=gst.pts,der=pts[pts.length-1];
+    if(!der){pts.push({x,y,p:brut});return}
+    const k=ev.pointerType==='pen'?.62:.5,nx=der.x+(x-der.x)*k,ny=der.y+(y-der.y)*k;
+    if(Math.hypot(nx-der.x,ny-der.y)<.4)return;
+    pts.push({x:nx,y:ny,p:der.p+(brut-der.p)*.35});
+  }
+  function contourEncre(g,pts,base,stylet){
+    const n=pts.length;if(!n)return;
+    const rayon=q=>Math.max(.6,base/2*(stylet?.3+q.p*1.25:1));
+    g.beginPath();
+    if(n<3){const q=pts[n-1],r=rayon(q);g.arc(q.x,q.y,r,0,Math.PI*2);if(n===2){g.moveTo(pts[0].x+r,pts[0].y);g.arc(pts[0].x,pts[0].y,rayon(pts[0]),0,Math.PI*2)}g.fill();
+      if(n===2){g.lineWidth=rayon(pts[1])*2;g.lineCap='round';g.beginPath();g.moveTo(pts[0].x,pts[0].y);g.lineTo(pts[1].x,pts[1].y);g.stroke()}return}
+    const G=[],D=[];
+    for(let i=0;i<n;i++){
+      const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)];let tx=b.x-a.x,ty=b.y-a.y;const l=Math.hypot(tx,ty)||1;tx/=l;ty/=l;
+      // effilement léger au début et à la fin du trait, comme l'encre de Word
+      const fin=Math.min(1,(i+1)/4,(n-i)/3),r=rayon(pts[i])*(stylet?.55+.45*fin:1);
+      G.push([pts[i].x-ty*r,pts[i].y+tx*r]);D.push([pts[i].x+ty*r,pts[i].y-tx*r]);
+    }
+    const lisse=L=>{for(let i=1;i<L.length-1;i++){const m=[(L[i][0]+L[i+1][0])/2,(L[i][1]+L[i+1][1])/2];g.quadraticCurveTo(L[i][0],L[i][1],m[0],m[1])}g.lineTo(L[L.length-1][0],L[L.length-1][1])};
+    g.moveTo(G[0][0],G[0][1]);lisse(G);
+    const z=pts[n-1],az=Math.atan2(G[n-1][1]-z.y,G[n-1][0]-z.x);g.arc(z.x,z.y,Math.hypot(G[n-1][0]-z.x,G[n-1][1]-z.y),az,az-Math.PI,true);
+    D.reverse();lisse(D);
+    const o=pts[0],ao=Math.atan2(D[n-1][1]-o.y,D[n-1][0]-o.x);g.arc(o.x,o.y,Math.hypot(D[n-1][0]-o.x,D[n-1][1]-o.y),ao,ao-Math.PI,true);
+    g.closePath();g.fill('nonzero');
+  }
+  function rendreEncre(gst,pred){
+    effacerCalque();
+    cg.fillStyle=gst.coul;cg.strokeStyle=gst.coul;contourEncre(cg,pred&&pred.length?gst.pts.concat(pred):gst.pts,gst.ep,gst.stylet);
+  }
+
   function down(e){
     const c=toile();
     if(e.pointerType==='pen'&&!styletVu){styletVu=true;pref.styletSeul=true;garder();dessinerBarre()}
     if(pref.styletSeul&&e.pointerType==='touch')return; // paume ou doigt pendant l'usage du stylet
-    if(e.button>0)return;
+    // Bouton latéral du S Pen ou bout gomme : gomme le temps du trait
+    const gommePen=e.pointerType==='pen'&&((e.buttons&32)||(e.buttons&2)||e.button===5||e.button===2);
+    if(e.button>0&&!gommePen)return;
     if(typeof fitCanvas==='function')fitCanvas(c);
     e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}
-    const g=c.getContext('2d'),p=pos(c,e),o=pref.outil;
+    const g=c.getContext('2d'),p=pos(c,e),o=gommePen?'gomme':pref.outil;
     if(o==='texte'){geste={o,p,id:e.pointerId};return}
     if(o==='numero'){const avant=state.draw;dessinerNumero(g,numero,p[0],p[1]);numero++;vibrer();valider(avant);return}
     let base=null;if(o!=='crayon'&&o!=='gomme'){try{base=g.getImageData(0,0,c.width,c.height)}catch(_){}}
     geste={o,p,pts:[p],base,avant:state.draw,id:e.pointerId};
+    if(o==='crayon'){geste.pts=[];geste.coul=pref.couleur;geste.ep=epPx()*1.15;geste.stylet=e.pointerType==='pen';preparerCalque();ajouterEncre(geste,c,e);rendreEncre(geste);return}
     styler(g,o);
-    if(o==='crayon'||o==='gomme'){if(e.pointerType==='pen'&&e.pressure)g.lineWidth*=.5+e.pressure;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(p[0]+.01,p[1]+.01);g.stroke()}
+    if(o==='gomme'){g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(p[0]+.01,p[1]+.01);g.stroke()}
     else if(o==='symbole')dessinerSymbole(g,pref.symbole,p[0],p[1],tailleSymbole(),0,coulSym());
   }
   function move(e){
     if(!geste||geste.id!==e.pointerId||geste.o==='texte'||!geste.pts)return;
     const c=toile(),g=c.getContext('2d'),p=pos(c,e),o=geste.o;
     const evts=e.getCoalescedEvents?e.getCoalescedEvents():[e];
-    if(o==='crayon'||o==='gomme'){
+    if(o==='crayon'){for(const ev of evts.length?evts:[e])ajouterEncre(geste,c,ev);
+      let pred=[];try{const pe=e.getPredictedEvents?e.getPredictedEvents():[];if(pe.length){const t={pts:[geste.pts[geste.pts.length-1]]};pe.slice(0,2).forEach(ev=>ajouterEncre(t,c,ev));pred=t.pts.slice(1)}}catch(_){}
+      rendreEncre(geste,pred);return}
+    if(o==='gomme'){
       for(const ev of evts.length?evts:[e]){
         const q=pos(c,ev),pts=geste.pts;pts.push(q);styler(g,o);
-        if(ev.pointerType==='pen'&&ev.pressure)g.lineWidth*=.5+ev.pressure;
         const n=pts.length;
         if(n<3){g.beginPath();g.moveTo(pts[0][0],pts[0][1]);g.lineTo(q[0],q[1]);g.stroke()}
         else{const a=pts[n-3],b=pts[n-2],m1=[(a[0]+b[0])/2,(a[1]+b[1])/2],m2=[(b[0]+q[0])/2,(b[1]+q[1])/2];
@@ -239,6 +295,8 @@
     const gst=geste;geste=null;
     const g=toile().getContext('2d');g.globalAlpha=1;g.globalCompositeOperation='source-over';
     if(gst.o==='texte'){if(e.type==='pointerup')saisirTexte(gst.p);return}
+    if(gst.o==='crayon'){const cw=toile();g.save();g.setLineDash([]);g.fillStyle=gst.coul;g.strokeStyle=gst.coul;contourEncre(g,gst.pts,gst.ep,gst.stylet);g.restore();
+      effacerCalque()}
     if(gst.o==='symbole'){utilises.add(pref.symbole);vibrer()}
     valider(gst.avant);
   }
@@ -305,8 +363,8 @@
     if(pref.outil==='numero')h+='<p class="spAide">Touchez le schéma pour poser le repère n° '+numero+' (numérotation automatique). <button type="button" class="spLien" data-a="num1">Recommencer à 1</button></p>';
     if(pref.outil==='zone')h+='<p class="spAide">Entourez une zone (forêt, dépôt, zone polluée…) : elle est colorée en transparence.</p>';
     if(pref.outil==='symbole'||panneau==='symboles'){
-      h+='<label class="spStylet"><input type="checkbox" data-a="symo"'+(pref.symOrigine?' checked':'')+'> Symboles dans leurs couleurs d’origine (sinon, couleur choisie)</label><div class="spPanneau spSymboles" aria-label="Symboles de la légende">'+SYMBOLES.map(([k,t])=>'<button type="button" class="spSym'+(pref.symbole===k?' sel':'')+'" data-a="s:'+k+'" title="'+t+'"><canvas width="44" height="44" data-sym="'+k+'"></canvas><span>'+t+'</span></button>').join('')+
-        '</div><p class="spAide">Touchez le schéma pour poser le symbole, glissez pour l’orienter. Faites défiler la bande pour voir les 24 symboles.</p>';
+      h+='<label class="spStylet"><input type="checkbox" data-a="symo"'+(pref.symOrigine?' checked':'')+'> Symboles dans leurs couleurs d’origine (sinon, couleur choisie)</label><div class="spPanneau spSymboles" aria-label="Symboles de la légende">'+SYMBOLES.map(([k,t])=>'<button type="button" class="spSym'+(pref.symbole===k?' sel':'')+'" data-a="s:'+k+'" data-glisse-sym="'+k+'" title="'+t+' — touchez pour choisir, glissez dans le schéma"><canvas width="44" height="44" data-sym="'+k+'"></canvas><span>'+t+'</span></button>').join('')+
+        '</div><p class="spAide">Touchez le schéma pour poser le symbole (glissez pour l’orienter), ou faites glisser un symbole de la bande ou de la légende jusque dans le schéma.</p>';
     }
     if(panneau==='modeles')h+='<div class="spPanneau spModeles">'+MODELES.map(([k,t])=>'<button type="button" class="spMod" data-a="m:'+k+'"><canvas width="150" height="100" data-mod="'+k+'"></canvas><span>'+t+'</span></button>').join('')+
       '<p class="spAide">Le modèle se place sous votre dessin. « Annuler » le retire.</p></div>';
@@ -349,6 +407,58 @@
     dessinerBarre();
   }
 
+  /* ---------- Glisser un symbole (bande des symboles ou légende sous le schéma) jusque dans le schéma ----------
+     Souris / stylet : on glisse directement. Doigt : appui long (¼ s), puis on glisse. */
+  const LEG2SYM={preleEau:'prelEau',preleSed:'prelSed',courant:'sens',bateauMoteur:'bateauM',humaine:'humain',pontRoutier:'pontRoute'};
+  let glisse=null;
+  function finGlisse(){if(!glisse)return;clearTimeout(glisse.t);glisse.fant?.remove();toile()?.classList.remove('spCible');glisse=null}
+  function debutGlisse(){
+    if(!glisse||glisse.actif)return;glisse.actif=true;vibrer();
+    const f=document.createElement('canvas'),dpr=devicePixelRatio||1,t=Math.max(44,tailleSymbole());
+    f.className='guide spFantome';f.width=f.height=Math.round(t*1.4*dpr);f.style.width=f.style.height=Math.round(t*1.4)+'px';
+    const g=f.getContext('2d');g.scale(dpr,dpr);dessinerSymbole(g,glisse.sym,t*.7,t*.7,t,0,coulSym());
+    document.body.appendChild(f);glisse.fant=f;placerFantome(glisse.x,glisse.y);
+  }
+  function placerFantome(x,y){
+    if(!glisse?.fant)return;glisse.fant.style.transform='translate('+(x-glisse.fant.offsetWidth/2)+'px,'+(y-glisse.fant.offsetHeight/2)+'px)';
+    const q=toile().getBoundingClientRect(),dedans=x>=q.left&&x<=q.right&&y>=q.top&&y<=q.bottom;toile().classList.toggle('spCible',dedans);
+    if(y<90)scrollBy(0,-14);else if(y>innerHeight-110)scrollBy(0,14);
+  }
+  document.addEventListener('pointerdown',e=>{
+    const el=e.target.closest('[data-glisse-sym]');if(!el||e.button>0)return;
+    finGlisse();glisse={sym:el.dataset.glisseSym,id:e.pointerId,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,type:e.pointerType,el};
+    if(e.pointerType==='touch')glisse.t=setTimeout(debutGlisse,250);
+  },true);
+  document.addEventListener('pointermove',e=>{
+    if(!glisse||e.pointerId!==glisse.id)return;glisse.x=e.clientX;glisse.y=e.clientY;
+    const d=Math.hypot(e.clientX-glisse.x0,e.clientY-glisse.y0);
+    if(!glisse.actif){if(glisse.type==='touch'){if(d>10)finGlisse()}else if(d>6)debutGlisse();return}
+    e.preventDefault();placerFantome(e.clientX,e.clientY);
+  },{capture:true,passive:false});
+  document.addEventListener('touchmove',e=>{if(glisse&&(glisse.actif||glisse.type==='pen'))e.preventDefault()},{capture:true,passive:false});
+  document.addEventListener('pointerup',e=>{
+    if(!glisse||e.pointerId!==glisse.id)return;
+    const gl=glisse;
+    if(gl.actif){
+      const c=toile(),q=c.getBoundingClientRect();
+      if(e.clientX>=q.left&&e.clientX<=q.right&&e.clientY>=q.top&&e.clientY<=q.bottom){
+        if(typeof fitCanvas==='function')fitCanvas(c);
+        const avant=state.draw;dessinerSymbole(c.getContext('2d'),gl.sym,e.clientX-q.left,e.clientY-q.top,tailleSymbole(),0,coulSym());
+        utilises.add(gl.sym);pref.symbole=gl.sym;garder();vibrer();valider(avant);
+      }
+      gl.el.addEventListener('click',ev=>{ev.stopPropagation();ev.preventDefault()},{capture:true,once:true});
+    }
+    finGlisse();
+  },true);
+  document.addEventListener('pointercancel',e=>{if(glisse&&e.pointerId===glisse.id)finGlisse()},true);
+  document.addEventListener('contextmenu',e=>{if(glisse)e.preventDefault()},true);
+  function brancherLegende(){
+    document.querySelectorAll('.legendeSymboles li:not([data-glisse-sym])').forEach((li,i)=>{
+      const k=window.LEGENDE_SCHEMA?.[i]?.cle;if(!k)return;const s=LEG2SYM[k]||k;
+      if(SYMBOLES.some(x=>x[0]===s)){li.dataset.glisseSym=s;li.title='Glisser dans le schéma';}
+    });
+  }
+
   /* ---------- Branchement ---------- */
   function brancher(){
     const c=toile(),tb=document.querySelector('.schemaBlock .drawToolbar');if(!c||!tb)return;
@@ -370,6 +480,7 @@
     }
     // Autre fiche ouverte, nouvelle fiche… : l'historique repart de zéro
     if(state.draw!==connu&&!geste){annuler=[];refaire=[];connu=state.draw;if(!state.draw){numero=1;utilises.clear()}majBoutons()}
+    brancherLegende();
     const np=(state.photos||[]).length;if(np!==brancher.np){brancher.np=np;if(!geste&&!document.querySelector('.spTexte'))dessinerBarre()}
   }
   brancher();

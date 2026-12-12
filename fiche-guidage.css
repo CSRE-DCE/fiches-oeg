@@ -706,3 +706,34 @@ body.schemaPlein .card:has(#draw){transform:none!important;animation:none!import
 .spLien{border:0;background:none;padding:0 0 0 6px;font:inherit;font-weight:700;color:var(--oeg-bleu);text-decoration:underline;cursor:pointer}
 .spBarre>.spAide{margin:0}
 @media(max-width:599px){.spOutils{grid-template-columns:repeat(6,1fr)}}
+
+/* ===================== Partie 5 : choix sous leur intitulé, pictogrammes (js/saisie-plus.js) ===================== */
+#sampleCard .field:has(>.radioGrid:not(.filterModes)){flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px}
+#sampleCard .field:has(>.radioGrid:not(.filterModes))>label{flex:none}
+#sampleCard label.avecPicTitre,#sampleCard h3.avecPicTitre{display:flex;align-items:center;gap:10px}
+#sampleCard .radioGrid{gap:6px 18px}
+.picChoix{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:9px;background:#EAF6F8;color:var(--oeg-bleu)}
+.picChoix .pic{width:20px;height:20px}
+label.avecPicChoix{display:inline-flex;align-items:center;gap:10px}
+label.radio:has(input:checked) .picChoix,label.check:has(input:checked) .picChoix,.choix.on .picChoix{background:var(--oeg-bleu);color:#fff}
+
+/* ===================== Boutons radio sans case colorée, sur toute la fiche ===================== */
+label.radio,label.radio:has(input:checked),.choixRapides .choix,.choixRapides .choix.on{background:transparent!important;box-shadow:none!important;border:0!important}
+.radioGrid>.radio{min-width:0;padding:6px 4px}
+.choixRapides .choix{padding:6px 4px}
+@media(hover:hover) and (pointer:fine){label.radio:hover,.choixRapides .choix:hover{background:transparent!important;box-shadow:none!important;color:var(--oeg-bleu)}}
+label.radio:has(input:checked){font-weight:700;color:var(--oeg-bleu)}
+label.radio input[type=radio]{width:20px;height:20px}
+.choixRapides .choix.on .pic{color:var(--oeg-bleu)}
+
+/* ===================== Mesures in situ : contenu décollé de la barre de couleur ===================== */
+#insituCard tr[data-famille]>td:first-child{padding-left:18px!important;padding-right:10px!important}
+.spEncre{position:absolute;z-index:3;pointer-events:none;touch-action:none}
+@media print{.spEncre{display:none!important}}
+.spFantome{position:fixed;left:0;top:0;z-index:2000;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(8,71,126,.25))}
+canvas#draw.spCible{outline:3px solid var(--oeg-turquoise);outline-offset:2px}
+.legendeSymboles li[data-glisse-sym]{cursor:grab;border-radius:10px;padding:2px 6px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media(hover:hover) and (pointer:fine){.legendeSymboles li[data-glisse-sym]:hover{background:#EEF4F8}}
+.legendeSymboles li[data-glisse-sym] .picLegende{touch-action:none}
+.spSym{-webkit-touch-callout:none}
+.choixRapides .choix.on .picChoix .pic,label:has(input:checked) .picChoix .pic{color:#fff}

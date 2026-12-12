@@ -419,8 +419,65 @@
     const c=h.previousElementSibling;if(c?.classList.contains('pgCompte')){c.textContent=faites+' / 4 vues';c.classList.toggle('complet',faites===4)}
   }
 
+  /* =====================================================================
+     6. Échantillonnage (partie 5) : pictogrammes sur les intitulés et sur les choix
+     Écran seulement (éléments .guide, ignorés par la fiche imprimée).
+     ===================================================================== */
+  const G='fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"';
+  const pic=(corps,cls)=>'<svg class="pic '+cls+'" viewBox="0 0 24 24" aria-hidden="true"><g '+G+'>'+corps+'</g></svg>';
+  const P5={
+    goutte:'<path d="M12 3.5s-6 6.6-6 11a6 6 0 0 0 12 0c0-4.4-6-11-6-11z"/>',
+    gouttes:'<path d="M7 4s-3.5 3.8-3.5 6.4a3.5 3.5 0 0 0 7 0C10.5 7.8 7 4 7 4zM17 4s-3.5 3.8-3.5 6.4a3.5 3.5 0 0 0 7 0C20.5 7.8 17 4 17 4zM12 12s-3.5 3.8-3.5 6.4a3.5 3.5 0 0 0 7 0c0-2.6-3.5-6.4-3.5-6.4z"/>',
+    autre:'<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',
+    direct:'<rect x="9" y="2.5" width="6" height="11" rx="1.5"/><path d="M10.5 2.5V1.5h3v1"/><path d="M3 15.5c2-1.5 4 1.5 6 0s4 1.5 6 0 4 1.5 6 0M3 20c2-1.5 4 1.5 6 0s4 1.5 6 0 4 1.5 6 0"/>',
+    seau:'<path d="M4.5 9h15l-1.8 11.5H6.3z"/><path d="M6.5 9a5.5 5.5 0 0 1 11 0"/><path d="M6 13.5h12" stroke-opacity=".5"/>',
+    oui:'<circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.7 2.7 5.3-5.5"/>',
+    non:'<circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/>',
+    pompe:'<rect x="3.5" y="11" width="10" height="9" rx="1.5"/><path d="M8.5 11V6.5h8V20M16.5 9.5h4M18.5 7.5v4M6.5 15.5h4"/>',
+    seringue:'<path d="M18 3l3 3M19.5 4.5l-3 3M16.5 7.5l-9 9-3.5 1 1-3.5 9-9z"/><path d="M5.5 18.5 3 21M10.5 9.5l2 2M8.5 11.5l2 2"/>',
+    glaciere:'<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 12.5h18M9 9V6h6v3"/><path d="M12 14.5v4M10.3 15.5l3.4 2M10.3 17.5l3.4-2" stroke-opacity=".7"/>',
+    camion:'<path d="M2.5 6.5h11v10h-11zM13.5 10h4l3 3.5v3h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/><path d="M8 8.5v5.5M5.6 9.8l4.8 2.9M5.6 12.7l4.8-2.9" stroke-opacity=".8"/>',
+    pastilles:'<circle cx="8" cy="12" r="4.5"/><circle cx="17.5" cy="12" r="3.5"/><path d="M8 9.5v5M6 11.5l2-2 2 2M17.5 10.5v3M16 12l1.5 1.5L19 12"/>',
+    thermo:'<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v7.5"/>',
+    enregistreur:'<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M6.5 14.5l3-3.5 3 2.5 4.5-5.5"/>',
+    feuille:'<path d="M5 19c0-8 5-13.5 14-14-.5 9-6 14-14 14zM5 19l7.5-7.5"/>',
+    metaux:'<path d="M3 18l3-7h12l3 7zM7.5 11l1.5-4h6l1.5 4"/>',
+    flacon:'<path d="M10 2.5h4M10.5 2.5v4L7 11v9a1.5 1.5 0 0 0 1.5 1.5h7A1.5 1.5 0 0 0 17 20v-9l-3.5-4.5v-4"/><path d="M7 14h10"/>',
+    entonnoir:'<path d="M3.5 4h17l-6.5 8v6l-4 2.5V12z"/>',
+    calendrier:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
+    horloge:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
+    eprouvette:'<path d="M7 3h10M8.5 3v16a2 2 0 0 0 2 2h3a2 2 0 0 0 2-2V3M8.5 8h3M8.5 12h3M8.5 16h3"/>',
+    pipette:'<path d="M14.5 3.5l6 6M17.5 6.5l-9 9-3 1 1-3 9-9"/><path d="M5 19.5c0 1-1.5 1.8-1.5 1.8S2 20.5 2 19.5s1.5-2.3 1.5-2.3S5 18.5 5 19.5z"/>',
+    code:'<path d="M4 6v12M7 6v12M10.5 6v12M13 6v12M16.5 6v12M20 6v12"/>',
+    note:'<path d="M5 3.5h10l4 4v13H5z"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4"/>',
+    personne:'<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5a7 7 0 0 1 14 0"/>'
+  };
+  const CHOIX5={'Ponctuel':'goutte','Composite':'gouttes','Autre':'autre','Direct':'direct','Seau / intermédiaire':'seau','Oui':'oui','Non':'non',
+    'Sous vide à l’aide d’une pompe':'pompe','À l’aide d’une seringue + filtre':'seringue','Glacières + blocs eutectiques':'glaciere',
+    'Véhicule réfrigéré':'camion','Pastilles min/max':'pastilles','Thermomètre flacon':'thermo','Enregistreur':'enregistreur',
+    'Chlorophylle':'feuille','Métaux':'metaux','Déjà présent dans le flacon':'flacon','Glacière + blocs eutectiques':'glaciere'};
+  const TITRES5=[[/^Type d.échantillonnage/i,'flacon'],[/^Mode de prélèvement/i,'seau'],[/^Échantillons filtrés/i,'entonnoir'],
+    [/^Date de filtration/i,'calendrier'],[/^Heure de filtration/i,'horloge'],[/^Volume filtré/i,'eprouvette'],[/^Mode de filtration/i,'pompe'],
+    [/^Agents de conservation/i,'pipette'],[/^Date (et|\/) heure/i,'horloge'],[/^ID échantillon/i,'code'],[/^Référence flaconnage/i,'flacon'],
+    [/^Température (au départ|à réception)/i,'thermo'],[/^Transporteur/i,'camion'],[/^Observations/i,'note'],[/^Transport$/i,'camion']];
+  function illustrerEchantillonnage(){
+    const card=$('sampleCard');if(!card||card.classList.contains('hide'))return;
+    card.querySelectorAll('.field > label:not(.radio):not(.check), h3').forEach(l=>{
+      if(l.querySelector('.picTitre'))return;
+      const t=(l.textContent||'').trim(),m=TITRES5.find(([re])=>re.test(t));if(!m)return;
+      l.insertAdjacentHTML('afterbegin','<span class="guide picTitre">'+pic(P5[m[1]],'picTitreSvg')+'</span>');l.classList.add('avecPicTitre');
+    });
+    card.querySelectorAll('label.radio, label.check, .choixRapides .choix').forEach(l=>{
+      if(l.querySelector('.picChoix'))return;
+      const tx=(l.textContent||'').trim(),k=CHOIX5[tx]||CHOIX5[(l.dataset.v||'').trim()]||(!tx?CHOIX5[(l.querySelector('input')?.value||'').trim()]:null);if(!k)return;
+      const h='<span class="guide picChoix">'+pic(P5[k],'')+'</span>';
+      const inp=l.querySelector('input');if(inp)inp.insertAdjacentHTML('afterend',h);else l.insertAdjacentHTML('afterbegin',h);
+      l.classList.add('avecPicChoix');
+    });
+  }
+
   /* ---------- Relais commun ---------- */
-  function cycle(){preparerChamps();appliquerEtapes();brancherEnregistrement();dessinerT();planPhotos()}
+  function cycle(){preparerChamps();appliquerEtapes();brancherEnregistrement();dessinerT();planPhotos();illustrerEchantillonnage()}
   setInterval(cycle,1500);
   document.addEventListener('DOMContentLoaded',cycle);
   document.addEventListener('change',()=>setTimeout(cycle,60),true);
