@@ -737,3 +737,52 @@ canvas#draw.spCible{outline:3px solid var(--oeg-turquoise);outline-offset:2px}
 .legendeSymboles li[data-glisse-sym] .picLegende{touch-action:none}
 .spSym{-webkit-touch-callout:none}
 .choixRapides .choix.on .picChoix .pic,label:has(input:checked) .picChoix .pic{color:#fff}
+
+/* ===================== Partie 5 : choix illustrés, sans rond ni case, sélection bien visible ===================== */
+#sampleCard .picTitre{background:none!important;width:30px;height:30px}
+#sampleCard .picTitre .pic{width:26px;height:26px}
+#sampleCard .picChoix{background:none!important;width:30px;height:30px;color:var(--discret);transition:transform .2s var(--ease-ressort,ease),color .15s ease}
+#sampleCard .picChoix .pic{width:26px;height:26px}
+#sampleCard :is(label.radio,label.check).avecPicChoix{position:relative;padding:8px 6px 10px;gap:8px;color:var(--discret);font-weight:600;border-radius:0}
+#sampleCard :is(label.radio,label.check).avecPicChoix>input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+#sampleCard .choixRapides .choix.avecPicChoix::before{display:none}
+#sampleCard .choixRapides .choix.avecPicChoix{position:relative;padding:8px 6px 10px;gap:8px;color:var(--discret);font-weight:600}
+#sampleCard :is(label.radio,label.check).avecPicChoix::after,#sampleCard .choix.avecPicChoix::after{content:"";position:absolute;left:4px;right:4px;bottom:0;height:3px;border-radius:3px;background:transparent;transition:background-color .15s ease}
+#sampleCard :is(label.radio,label.check).avecPicChoix:has(input:checked),#sampleCard .choix.avecPicChoix.on{color:var(--oeg-bleu)!important;font-weight:800}
+#sampleCard :is(label.radio,label.check).avecPicChoix:has(input:checked)::after,#sampleCard .choix.avecPicChoix.on::after{background:var(--oeg-turquoise)}
+#sampleCard :is(label.radio,label.check).avecPicChoix:has(input:checked) .picChoix,#sampleCard .choix.avecPicChoix.on .picChoix{color:var(--oeg-turquoise)!important;transform:scale(1.18)}
+#sampleCard :is(label.radio,label.check).avecPicChoix:has(input:checked) .picChoix .pic,#sampleCard .choix.avecPicChoix.on .picChoix .pic{color:var(--oeg-turquoise)!important}
+#sampleCard :is(label.radio,label.check).avecPicChoix:has(input:focus-visible){outline:3px solid var(--oeg-cyan,#00B0EA);outline-offset:2px}
+#sampleCard :is(label.radio,label.check).avecPicChoix:has(input:disabled){opacity:.45}
+#sampleCard label.check.avecPicChoix{background:transparent!important;box-shadow:none!important}
+/* Plan des photos : vrai petit cours d'eau */
+.planRiviere .pgRiviere{height:150px;border-radius:18px;overflow:hidden;background:#A9D18E;padding:0}
+.planRiviere .photoGroup:not(.photoAnnexe){background:rgba(255,255,255,.96)}
+.pgPaysage{position:absolute;inset:0;width:100%;height:100%}
+.pgVagues{animation:pgFlot 4s linear infinite}
+@keyframes pgFlot{from{transform:translateX(-120px)}to{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){.pgVagues{animation:none}}
+.pgEtiquette{position:relative;display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.88);box-shadow:0 2px 8px rgba(8,71,126,.15)}
+.pgEtiquette .pgFleche{color:#1d6fb8}
+@media(max-width:699px){.planRiviere .pgRiviere{height:120px}.pgEtiquette{padding:4px 10px}.pgSens{font-size:12.5px}}
+.planRiviere .pgRiviere{position:relative;display:flex;align-items:center;justify-content:center}
+/* Symbole sélectionné dans le schéma */
+.spSel{position:absolute;inset:0;pointer-events:none;z-index:4}
+.spSelCadre{position:absolute;pointer-events:auto;border:2px dashed var(--oeg-turquoise);border-radius:6px;cursor:move;touch-action:none;box-sizing:border-box}
+.spSelTaille,.spSelRot{position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;border:2.5px solid var(--oeg-turquoise);box-shadow:0 2px 6px rgba(8,71,126,.25);touch-action:none}
+.spSelTaille{right:-14px;bottom:-14px;cursor:nwse-resize}
+.spSelRot{left:50%;top:-38px;margin-left:-13px;cursor:grab}
+.spSelRot::after{content:"";position:absolute;left:50%;top:24px;width:2px;height:12px;margin-left:-1px;background:var(--oeg-turquoise)}
+.spSelOutils{position:absolute;transform:translateX(-50%);pointer-events:auto;display:flex;gap:2px;padding:3px;border-radius:12px;background:#fff;box-shadow:0 4px 14px rgba(8,71,126,.2);white-space:nowrap}
+.spSelOutils button{min-width:40px;min-height:40px;border:0;border-radius:9px;background:transparent;font:inherit;font-size:18px;font-weight:700;color:var(--oeg-bleu);display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+.spSelOutils button .ic{width:20px;height:20px}
+.spSelOutils .spSelOk{background:var(--oeg-bleu);color:#fff;font-size:14px;padding:0 12px}
+@media print{.spSel{display:none!important}}
+.photoGroups.planRiviere{position:relative;padding:14px;border-radius:20px;overflow:hidden}
+.planRiviere .pgRiviere{grid-column:1/-1;grid-row:1/4;align-self:stretch;height:auto;margin:-14px;border-radius:0;z-index:0}
+.planRiviere .photoGroup{position:relative;z-index:1}
+.planRiviere .photoGroup:not(.photoAnnexe):not(.fait){border-color:rgba(255,255,255,.9)}
+.planRiviere .photoGroup.photoAnnexe{position:relative;z-index:1;margin-top:6px}
+.planRiviere .pgEtiquette{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+@media(max-width:699px){.planRiviere .pgRiviere{height:auto}.photoGroups.planRiviere{padding:10px}.planRiviere .pgRiviere{margin:-10px}}
+.planRiviere .pgRiviere{margin-bottom:0!important}

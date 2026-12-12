@@ -144,8 +144,8 @@
     if(typeof setCanvasContent==='function')setCanvasContent(c,data||'');
     if(window.markDraftDirty)window.markDraftDirty();majBoutons();
   }
-  function defaire(){if(!annuler.length)return;refaire.push(state.draw||'');appliquer(annuler.pop())}
-  function redo(){if(!refaire.length)return;annuler.push(state.draw||'');appliquer(refaire.pop())}
+  function defaire(){finSel();if(!annuler.length)return;refaire.push(state.draw||'');appliquer(annuler.pop())}
+  function redo(){finSel();if(!refaire.length)return;annuler.push(state.draw||'');appliquer(refaire.pop())}
 
   /* ---------- Saisie au doigt / stylet ---------- */
   let geste=null;
@@ -192,6 +192,52 @@
     liste.forEach(([k,t],i)=>{const y=y0+fs*2.4+i*ls+ls/2-fs*.4;dessinerSymbole(g,k,x0+fs*.8+ss/2,y,ss,0,coulSym());g.fillStyle='#17212b';g.fillText(t,x0+fs*1.6+ss,y,larg-ss-fs*2.2)});
     g.restore();valider(avant);
   }
+  /* ---------- Symbole posé : redimensionner, déplacer, pivoter, supprimer ----------
+     Le dernier symbole posé reste sélectionné (cadre avec poignées) tant qu'on ne fait rien d'autre :
+     poignée d'angle = taille, poignée du haut = rotation, glisser le cadre = déplacer. */
+  let sel=null,selEl=null;
+  function selectionner(sym,x,y,t,ang,coul,base){
+    if(!base)return;sel={sym,x,y,t,ang:ang||0,coul,base};afficherSel();
+  }
+  function versBloc(c){const q=c.getBoundingClientRect();return {sx:c.clientWidth/q.width,sy:c.clientHeight/q.height,ox:c.offsetLeft+c.clientLeft,oy:c.offsetTop+c.clientTop}}
+  function afficherSel(){
+    const c=toile();if(!sel||!c)return;
+    if(!selEl||selEl.parentElement!==c.parentElement){selEl?.remove();selEl=document.createElement('div');selEl.className='guide spSel';
+      selEl.innerHTML='<div class="spSelCadre" data-m="move"><span class="spSelRot" data-m="rot" title="Pivoter"></span><span class="spSelTaille" data-m="size" title="Agrandir / réduire"></span></div>'+
+        '<div class="spSelOutils"><button type="button" data-s="moins" aria-label="Plus petit">−</button><button type="button" data-s="plus" aria-label="Plus grand">+</button>'+
+        '<button type="button" data-s="tourner" aria-label="Pivoter de 45°">⟳</button><button type="button" data-s="suppr" aria-label="Supprimer le symbole">'+svg('<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>')+'</button><button type="button" data-s="ok" class="spSelOk">OK</button></div>';
+      c.parentElement.appendChild(selEl);
+      selEl.addEventListener('pointerdown',debutSel);
+      selEl.querySelector('.spSelOutils').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||!sel)return;const k=b.dataset.s;
+        if(k==='ok')return finSel();
+        if(k==='suppr'){const g=c.getContext('2d');g.putImageData(sel.base,0,0);utilises.delete(sel.sym);sel=null;selEl.remove();selEl=null;enregistrerSel();return}
+        if(k==='plus')sel.t=Math.min(300,sel.t*1.2);if(k==='moins')sel.t=Math.max(14,sel.t/1.2);if(k==='tourner')sel.ang+=Math.PI/4;
+        redessinerSel(true)});
+    }
+    const m=versBloc(c),cote=sel.t*1.15*m.sx,cadre=selEl.querySelector('.spSelCadre');
+    cadre.style.cssText='left:'+(m.ox+sel.x*m.sx-cote/2)+'px;top:'+(m.oy+sel.y*m.sy-cote/2)+'px;width:'+cote+'px;height:'+cote+'px;transform:rotate('+sel.ang+'rad)';
+    const o=selEl.querySelector('.spSelOutils');o.style.left=(m.ox+sel.x*m.sx)+'px';o.style.top=(m.oy+sel.y*m.sy+cote/2+18)+'px';
+  }
+  function enregistrerSel(){const c=toile();try{state.draw=c.toDataURL('image/png')}catch(_){}c._hasContent=true;connu=state.draw;if(window.markDraftDirty)window.markDraftDirty();majBoutons()}
+  function redessinerSel(final){
+    const c=toile(),g=c.getContext('2d');g.save();g.setTransform(1,0,0,1,0,0);g.putImageData(sel.base,0,0);g.restore();
+    g.save();g.globalCompositeOperation='source-over';g.globalAlpha=1;g.setLineDash([]);dessinerSymbole(g,sel.sym,sel.x,sel.y,sel.t,sel.ang,sel.coul);g.restore();
+    afficherSel();if(final)enregistrerSel();
+  }
+  function finSel(){if(selEl){selEl.remove();selEl=null}sel=null}
+  let manip=null;
+  function debutSel(e){
+    const m=e.target.closest('[data-m]');if(!m||!sel)return;e.preventDefault();e.stopPropagation();
+    const c=toile(),p=pos(c,e);manip={m:m.dataset.m,id:e.pointerId,p0:p,x0:sel.x,y0:sel.y};
+    try{selEl.setPointerCapture(e.pointerId)}catch(_){}
+    selEl.onpointermove=ev=>{if(!manip||ev.pointerId!==manip.id)return;const q=pos(c,ev);
+      if(manip.m==='move'){sel.x=manip.x0+q[0]-manip.p0[0];sel.y=manip.y0+q[1]-manip.p0[1]}
+      else if(manip.m==='size'){sel.t=Math.max(14,Math.min(300,Math.hypot(q[0]-sel.x,q[1]-sel.y)*2/(1.15*Math.SQRT2)))}
+      else{let a=Math.atan2(q[1]-sel.y,q[0]-sel.x)+Math.PI/2;const pas=Math.PI/12,k=Math.round(a/pas)*pas;if(Math.abs(a-k)<.06)a=k;sel.ang=a}
+      redessinerSel(false)};
+    selEl.onpointerup=selEl.onpointercancel=ev=>{if(!manip||ev.pointerId!==manip.id)return;manip=null;selEl.onpointermove=null;redessinerSel(true)};
+  }
+
   const tailleSymbole=()=>({fin:28,moyen:42,epais:62})[pref.ep]||42;
   /* ---------- Encre : tracé fluide façon Word / S Pen ----------
      Le trait en cours est dessiné sur un calque à faible latence (canevas « desynchronized ») posé sur le
@@ -245,7 +291,7 @@
   }
 
   function down(e){
-    const c=toile();
+    const c=toile();if(sel)finSel();
     if(e.pointerType==='pen'&&!styletVu){styletVu=true;pref.styletSeul=true;garder();dessinerBarre()}
     if(pref.styletSeul&&e.pointerType==='touch')return; // paume ou doigt pendant l'usage du stylet
     // Bouton latéral du S Pen ou bout gomme : gomme le temps du trait
@@ -299,6 +345,7 @@
       effacerCalque()}
     if(gst.o==='symbole'){utilises.add(pref.symbole);vibrer()}
     valider(gst.avant);
+    if(gst.o==='symbole'&&e.type==='pointerup')selectionner(pref.symbole,gst.p[0],gst.p[1],tailleSymbole(),gst.ang||0,coulSym(),gst.base);
   }
   function saisirTexte(p){
     const c=toile(),bloc=c.parentElement,qb=bloc.getBoundingClientRect(),qc=c.getBoundingClientRect();
@@ -364,7 +411,7 @@
     if(pref.outil==='zone')h+='<p class="spAide">Entourez une zone (forêt, dépôt, zone polluée…) : elle est colorée en transparence.</p>';
     if(pref.outil==='symbole'||panneau==='symboles'){
       h+='<label class="spStylet"><input type="checkbox" data-a="symo"'+(pref.symOrigine?' checked':'')+'> Symboles dans leurs couleurs d’origine (sinon, couleur choisie)</label><div class="spPanneau spSymboles" aria-label="Symboles de la légende">'+SYMBOLES.map(([k,t])=>'<button type="button" class="spSym'+(pref.symbole===k?' sel':'')+'" data-a="s:'+k+'" data-glisse-sym="'+k+'" title="'+t+' — touchez pour choisir, glissez dans le schéma"><canvas width="44" height="44" data-sym="'+k+'"></canvas><span>'+t+'</span></button>').join('')+
-        '</div><p class="spAide">Touchez le schéma pour poser le symbole (glissez pour l’orienter), ou faites glisser un symbole de la bande ou de la légende jusque dans le schéma.</p>';
+        '</div><p class="spAide">Touchez le schéma pour poser le symbole, ou faites-le glisser depuis la bande ou la légende. Le symbole posé reste encadré : poignée d’angle pour la taille, poignée du haut pour pivoter, glisser pour déplacer.</p>';
     }
     if(panneau==='modeles')h+='<div class="spPanneau spModeles">'+MODELES.map(([k,t])=>'<button type="button" class="spMod" data-a="m:'+k+'"><canvas width="150" height="100" data-mod="'+k+'"></canvas><span>'+t+'</span></button>').join('')+
       '<p class="spAide">Le modèle se place sous votre dessin. « Annuler » le retire.</p></div>';
@@ -385,6 +432,7 @@
     if(a)a.classList.toggle('inactif',!annuler.length);if(r)r.classList.toggle('inactif',!refaire.length);if(x)x.classList.toggle('inactif',!state.draw);const l=barre.querySelector('[data-a="legende"]');if(l)l.classList.toggle('inactif',!utilises.size);
   }
   function action(a,el){
+    if(sel&&!/^(e|c|cp|symo)$/.test(a.split(':')[0]))finSel();
     const [k,v]=a.split(/:(.*)/s);
     if(k==='o'){pref.outil=v;if(v!=='symbole'&&panneau==='symboles')panneau='';garder()}
     else if(k==='c'){pref.couleur=v;if(pref.outil==='gomme')pref.outil='crayon';if(pref.outil==='symbole')pref.symOrigine=false;garder()}
@@ -443,8 +491,9 @@
       const c=toile(),q=c.getBoundingClientRect();
       if(e.clientX>=q.left&&e.clientX<=q.right&&e.clientY>=q.top&&e.clientY<=q.bottom){
         if(typeof fitCanvas==='function')fitCanvas(c);
-        const avant=state.draw;dessinerSymbole(c.getContext('2d'),gl.sym,e.clientX-q.left,e.clientY-q.top,tailleSymbole(),0,coulSym());
-        utilises.add(gl.sym);pref.symbole=gl.sym;garder();vibrer();valider(avant);
+        if(sel)finSel();const g0=c.getContext('2d');let base=null;try{base=g0.getImageData(0,0,c.width,c.height)}catch(_){}
+        const avant=state.draw,x=e.clientX-q.left,y=e.clientY-q.top;dessinerSymbole(g0,gl.sym,x,y,tailleSymbole(),0,coulSym());
+        utilises.add(gl.sym);pref.symbole=gl.sym;garder();vibrer();valider(avant);selectionner(gl.sym,x,y,tailleSymbole(),0,coulSym(),base);
       }
       gl.el.addEventListener('click',ev=>{ev.stopPropagation();ev.preventDefault()},{capture:true,once:true});
     }
@@ -479,7 +528,7 @@
       connu=state.draw;dessinerBarre();
     }
     // Autre fiche ouverte, nouvelle fiche… : l'historique repart de zéro
-    if(state.draw!==connu&&!geste){annuler=[];refaire=[];connu=state.draw;if(!state.draw){numero=1;utilises.clear()}majBoutons()}
+    if(state.draw!==connu&&!geste&&!manip){finSel();annuler=[];refaire=[];connu=state.draw;if(!state.draw){numero=1;utilises.clear()}majBoutons()}
     brancherLegende();
     const np=(state.photos||[]).length;if(np!==brancher.np){brancher.np=np;if(!geste&&!document.querySelector('.spTexte'))dessinerBarre()}
   }

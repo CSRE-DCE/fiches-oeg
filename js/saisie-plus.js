@@ -406,12 +406,34 @@
      classement des photos restent ceux de js/people-stations-core.js.
      ===================================================================== */
   const VUES=['Amont','Aval','Rive gauche','Rive droite'];
+  // Petit paysage de rivière vu du dessus : berges en herbe avec arbres, grève de sable, eau qui s'écoule
+  // de gauche à droite (vaguelettes animées, immobiles si l'appareil demande moins d'animations).
+  function riviereSvg(){
+    const W=1200,H=700,vag=[],T=[];
+    for(let row=0;row<6;row++){const y=300+row*22,dx=(row%2)*40;let d='';
+      for(let x=-160+dx;x<W+160;x+=120)d+='M'+x+' '+y+'q15 -7 30 0t30 0 ';vag.push('<path d="'+d+'"/>')}
+    // arbres sur les deux berges (positions fixes : le dessin est le même à chaque affichage)
+    [[40,60],[130,150],[250,40],[330,190],[470,90],[560,200],[690,50],[760,170],[880,110],[990,40],[1080,180],[1170,90],
+     [60,640],[170,530],[290,660],[400,560],[520,650],[640,540],[740,660],[850,580],[960,670],[1050,550],[1150,640]]
+      .forEach(([x,y],i)=>T.push([x,y,20+i%4*6]));
+    const arbres=T.map(([x,y,r])=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#5E9E48"/><circle cx="'+(x-r*.25)+'" cy="'+(y-r*.25)+'" r="'+Math.round(r*.55)+'" fill="#7DBB62"/>').join('');
+    const herbes=[[200,250],[420,240],[600,250],[820,236],[1000,248],[120,470],[360,460],[700,466],[930,458],[1120,468]]
+      .map(([x,y])=>'<path d="M'+x+' '+y+'l4-10M'+(x+6)+' '+y+'v-12M'+(x+12)+' '+y+'l-4-10"/>').join('');
+    return '<svg class="pgPaysage" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+
+      '<rect width="'+W+'" height="'+H+'" fill="#B7DA9C"/>'+
+      '<path d="M0 252C200 236 380 270 600 254S1000 236 1200 252V452C1000 468 820 440 600 456S200 470 0 452Z" fill="#E8D9A8"/>'+
+      '<path d="M0 268C200 252 380 286 600 270S1000 252 1200 268V436C1000 452 820 424 600 440S200 454 0 436Z" fill="#6FB6E3"/>'+
+      '<path d="M0 316C250 304 450 330 650 318S1000 304 1200 316V390C1000 402 800 380 600 394S200 404 0 390Z" fill="#4E9FD6"/>'+
+      '<g class="pgVagues" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round">'+vag.join('')+'</g>'+
+      '<g fill="#8C9AA6"><ellipse cx="300" cy="446" rx="13" ry="7"/><ellipse cx="322" cy="450" rx="8" ry="5"/><ellipse cx="900" cy="262" rx="12" ry="6"/></g>'+
+      arbres+'<g stroke="#5E9E48" stroke-width="3" stroke-linecap="round">'+herbes+'</g></svg>';
+  }
   function planPhotos(){
     const h=document.querySelector('.photoGroups');if(!h)return;
     if(!h.classList.contains('planRiviere')){
       h.classList.add('planRiviere');
       const r=document.createElement('div');r.className='guide pgRiviere';r.setAttribute('aria-hidden','true');
-      r.innerHTML='<span class="pgFleche">'+ic('suivant')+'</span><span class="pgSens">Sens du courant</span><span class="pgFleche">'+ic('suivant')+'</span>';
+      r.innerHTML=riviereSvg()+'<span class="pgEtiquette"><span class="pgFleche">'+ic('suivant')+'</span><span class="pgSens">Sens du courant</span><span class="pgFleche">'+ic('suivant')+'</span></span>';
       h.prepend(r);
       const c=document.createElement('div');c.className='guide pgCompte';h.before(c);
     }
