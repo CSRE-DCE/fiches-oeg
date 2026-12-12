@@ -649,3 +649,52 @@ body.finOuverte{overflow:hidden}
   .planRiviere .pgRiviere{height:52px}
 }
 .pgSens{font-size:14px;font-weight:700;color:var(--oeg-bleu);white-space:nowrap}
+
+/* ===================== Schéma : boîte à outils (js/schema-plus.js) ===================== */
+.drawToolbar.spPret{display:block}
+.drawToolbar.spPret>#drawColors,.drawToolbar.spPret>#drawEraser{display:none}
+.spBarre{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
+.spLigne{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.spOutils{background:#EEF4F8;border-radius:14px;padding:4px;gap:2px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+.spB{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 10px;border:0;border-radius:11px;
+  background:transparent;color:var(--oeg-bleu);font:inherit;font-size:14px;font-weight:600;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.spB .ic{width:20px;height:20px;flex:none}
+.spOutil{flex:1 0 auto;flex-direction:column;gap:2px;padding:6px 8px;font-size:12px}
+.spB.sel{background:#fff;box-shadow:0 1px 4px rgba(8,71,126,.18);color:var(--oeg-bleu)}
+.spOutils .spB.sel{background:var(--oeg-bleu);color:#fff}
+.spB:active{transform:scale(.96)}
+.spB.inactif{opacity:.35;cursor:default}
+.spGroupe{display:flex;align-items:center;gap:4px;padding:3px;border-radius:12px;background:#F3F6F8}
+.spDroite{margin-left:auto}
+.spCoul{min-width:36px;min-height:36px;width:36px;padding:0;border-radius:50%}
+.spCoul::after{content:"";width:24px;height:24px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.spCoul.sel{background:#fff;box-shadow:0 0 0 2.5px var(--oeg-bleu)}
+.spEpB{min-width:40px}
+.spEpB i{display:block;width:22px;border-radius:9px;background:currentColor}
+.spStylet{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--discret)}
+.spStylet .ic{width:18px;height:18px;color:var(--oeg-bleu)}
+.spStylet input{width:20px;height:20px}
+.spPanneau{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;padding:8px;border:1px solid var(--filet);border-radius:14px;background:#fff}
+.spModeles,.spPhotos{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.spSym,.spMod{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;border:1.5px solid transparent;border-radius:10px;background:#F7F9FB;
+  font:inherit;font-size:11.5px;line-height:1.2;color:var(--texte,#17212b);text-align:center;cursor:pointer;touch-action:manipulation}
+.spSym.sel{border-color:var(--oeg-bleu);background:#E8F1F8}
+.spSym canvas{width:44px;height:44px}
+.spMod canvas,.spMod img{width:100%;aspect-ratio:3/2;height:auto;object-fit:cover;border-radius:8px;background:#fff;border:1px solid var(--filet)}
+.spAide{grid-column:1/-1;margin:2px 0 0;font-size:12.5px;color:var(--discret)}
+canvas#draw.spGrille{background-image:linear-gradient(#E4ECF2 1px,transparent 1px),linear-gradient(90deg,#E4ECF2 1px,transparent 1px);background-size:5% 7.5%;background-position:-1px -1px}
+canvas#draw[data-outil="texte"]{cursor:text}
+.schemaBlock{position:relative}
+.spTexte{position:absolute;z-index:5;min-width:180px;padding:4px 8px;border:2px solid var(--oeg-bleu);border-radius:8px;background:rgba(255,255,255,.95);font-weight:600;font-family:system-ui,sans-serif}
+body.schemaPlein{overflow:hidden}
+body.schemaPlein .schemaBlock:has(#draw){position:fixed;inset:0;z-index:1000;margin:0;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));
+  background:#fff;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain}
+body.schemaPlein .schemaBlock:has(#draw)>:not(.drawToolbar):not(canvas){display:none}
+body.schemaPlein #draw{flex:none;width:min(100%,calc((100dvh - 230px)*1.5));margin:0 auto}
+@media(max-width:599px){.spOutil span{display:none}.spOutil{padding:6px}.spDroite{margin-left:0}.spB>span{font-size:12px}}
+@media print{.spBarre,.spTexte{display:none!important}}
+.spSymboles{display:flex;overflow-x:auto;gap:6px;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.spSymboles .spSym{flex:0 0 84px;scroll-snap-align:start}
+.spSymboles .spAide{flex:0 0 100%;display:none}
+body.schemaPlein .card:has(#draw){transform:none!important;animation:none!important;filter:none!important;z-index:1000}
+@media(max-width:599px){.spOutils{display:grid;grid-template-columns:repeat(5,1fr);overflow:visible}}
