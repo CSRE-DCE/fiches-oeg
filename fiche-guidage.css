@@ -793,3 +793,15 @@ canvas#draw.spCible{outline:3px solid var(--oeg-turquoise);outline-offset:2px}
 #sampleCard :is(label.radio,label.check).avecPicChoix:has(input:checked) .picChoix,#sampleCard .choix.avecPicChoix.on .picChoix,
 #sampleCard :is(label.radio,label.check).avecPicChoix:has(input:checked) .picChoix .pic,#sampleCard .choix.avecPicChoix.on .picChoix .pic{color:#fff!important}
 #sampleCard :is(label.radio,label.check).avecPicChoix:has(input:checked) .picChoix,#sampleCard .choix.avecPicChoix.on .picChoix{transform:none}
+
+/* ===================== Tous les boutons radio : choix sélectionné sur fond turquoise ===================== */
+.radioGrid>.radio,.choixRapides .choix{padding:8px 14px 8px 10px;border-radius:12px!important;transition:background-color .15s ease,color .15s ease}
+label.radio:has(input:checked),.choixRapides .choix.on{background:var(--oeg-turquoise)!important;color:#fff!important;font-weight:700;box-shadow:0 3px 10px rgba(0,150,140,.28)!important}
+label.radio:has(input:checked) input{accent-color:#fff}
+.choixRapides .choix.on::before{border-color:#fff!important;background:radial-gradient(circle,#fff 0 4px,transparent 4.5px)!important}
+.choixRapides .choix.on .pic,.choixRapides .choix.on .codeChoix,label.radio:has(input:checked) .pic{color:#fff!important;opacity:1}
+.choixRapides .choix.on .pastille{box-shadow:0 0 0 2px #fff}
+/* Mesures in situ : couleur foncée de la famille du paramètre */
+#insituCard tr label.radio:has(input:checked),#insituCard tr .choixRapides .choix.on.on,#insituCard .condUnite .choix.on.on{background:var(--fam-ic,var(--oeg-turquoise))!important;color:#fff!important;box-shadow:none!important;padding:6px 12px 6px 10px!important}
+#insituCard .condUnite .choix.on.on::before{border-color:#fff!important;background:radial-gradient(circle,#fff 0 4px,transparent 4.5px)!important;box-shadow:none!important}
+#insituCard .condUnite .choix.on.on .pic{color:#fff!important}
