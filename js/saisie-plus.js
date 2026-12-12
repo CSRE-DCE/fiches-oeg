@@ -411,7 +411,7 @@
     if(!h.classList.contains('planRiviere')){
       h.classList.add('planRiviere');
       const r=document.createElement('div');r.className='guide pgRiviere';r.setAttribute('aria-hidden','true');
-      r.innerHTML='<span class="pgFleche">'+ic('suivant')+'</span><span class="pgPoint">'+ic('repere')+'</span><span class="pgFleche">'+ic('suivant')+'</span>';
+      r.innerHTML='<span class="pgFleche">'+ic('suivant')+'</span><span class="pgSens">Sens du courant</span><span class="pgFleche">'+ic('suivant')+'</span>';
       h.prepend(r);
       const c=document.createElement('div');c.className='guide pgCompte';h.before(c);
     }

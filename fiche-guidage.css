@@ -648,3 +648,4 @@ body.finOuverte{overflow:hidden}
   .planRiviere .photoGroup:not(.photoAnnexe) .vueGalerie{width:44px}
   .planRiviere .pgRiviere{height:52px}
 }
+.pgSens{font-size:14px;font-weight:700;color:var(--oeg-bleu);white-space:nowrap}
