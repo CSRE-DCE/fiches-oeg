@@ -409,14 +409,16 @@
   // Petit paysage de rivière vu du dessus : berges en herbe avec arbres, grève de sable, eau qui s'écoule
   // de gauche à droite (vaguelettes animées, immobiles si l'appareil demande moins d'animations).
   // Plan sobre : un ruban d'eau bleu entre deux berges, des filets de courant qui défilent d'amont (gauche) vers l'aval (droite)
+  // Le cours d'eau occupe toute la hauteur du cadre : les deux berges ne sont plus qu'un liseré en haut et en bas
   function riviereSvg(){
-    const W=1200,H=700,filets=[[292,'a'],[318,'b'],[346,'c'],[372,'a'],[398,'b'],[424,'c']];
-    const lignes=filets.map(([y,v],k)=>'<path class="pgFilet pgF'+v+'" d="M-40 '+y+'C200 '+(y-10)+' 400 '+(y+10)+' 600 '+y+'S1000 '+(y-10)+' 1240 '+y+'"/>').join('');
-    return '<svg class="pgPaysage" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+
-      '<defs><linearGradient id="pgEau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE8F6"/><stop offset=".5" stop-color="#B5DCF1"/><stop offset="1" stop-color="#CFE8F6"/></linearGradient></defs>'+
-      '<rect width="'+W+'" height="'+H+'" fill="#F3F7FA"/>'+
-      '<path d="M0 262C250 250 450 274 650 262S1000 250 1200 262V438C1000 450 800 426 600 440S200 450 0 438Z" fill="url(#pgEau)"/>'+
-      '<path d="M0 262C250 250 450 274 650 262S1000 250 1200 262M0 438C200 450 400 426 600 440S1000 450 1200 438" fill="none" stroke="#9CCBE6" stroke-width="3"/>'+
+    const W=1200,H=700,v=['a','b','c'];
+    const filets=Array.from({length:12},(_,k)=>[70+k*51,v[k%3]]);
+    const lignes=filets.map(([y,c])=>'<path class="pgFilet pgF'+c+'" d="M-40 '+y+'C200 '+(y-10)+' 400 '+(y+10)+' 600 '+y+'S1000 '+(y-10)+' 1240 '+y+'"/>').join('');
+    return '<svg class="pgPaysage" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+
+      '<defs><linearGradient id="pgEau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C4E2F4"/><stop offset=".5" stop-color="#A9D5EE"/><stop offset="1" stop-color="#C4E2F4"/></linearGradient></defs>'+
+      '<rect width="'+W+'" height="'+H+'" fill="url(#pgEau)"/>'+
+      '<path d="M0 0H1200V14C1000 24 800 6 600 16S200 24 0 12Z" fill="#E4EEF4"/><path d="M0 700H1200V686C1000 676 800 694 600 684S200 676 0 688Z" fill="#E4EEF4"/>'+
+      '<path d="M0 12C200 24 400 6 600 16S1000 24 1200 14M0 688C200 676 400 694 600 684S1000 676 1200 686" fill="none" stroke="#8FC3E2" stroke-width="3" vector-effect="non-scaling-stroke"/>'+
       '<g fill="none" stroke="#fff" stroke-linecap="round">'+lignes+'</g></svg>';
   }
   function planPhotos(){
