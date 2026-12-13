@@ -1009,3 +1009,6 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 .picChoix,.picTitre,.picParamBox{pointer-events:none}
 /* Choix illustrés : le bouton radio / la case, invisible, couvre toute l'étiquette (cible de clic = le champ lui-même) */
 :is(label.radio,label.check).avecPicChoix{position:relative}
+/* Mesures in situ : la case de la valeur garde une vraie bordure (visible, et attendue par les tests automatiques) */
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(3)>input{border:1px solid var(--fam-trait,#C9D3DC)!important}
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(3)>input:focus{border-color:var(--fam-ic)!important;box-shadow:0 0 0 1px var(--fam-ic)!important}
