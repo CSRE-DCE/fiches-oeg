@@ -988,3 +988,6 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 #insituCard .insituTable tbody tr{order:2}
 #insituCard .insituTable tbody tr:has(#iv_ph){order:0}
 #insituCard .insituTable tbody tr:is(:has(#iv_temp),:has(#iv_air)){order:1}
+/* Mesures in situ : pictogramme du paramètre sans case blanche derrière */
+#insituCard .insituTable tbody tr[data-famille]>td:first-child>.picParamBox,#insituCard tr[data-famille] .picParamBox{background:none!important;box-shadow:none!important;border-radius:0}
+#insituCard .insituTable tbody tr[data-famille]>td:first-child>.picParamBox .pic{width:38px;height:38px}
