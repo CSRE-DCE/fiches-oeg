@@ -957,3 +957,15 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 @media(prefers-reduced-motion:reduce){.pgFilet{animation:none}}
 .pgEtiquette{background:#fff;box-shadow:0 1px 4px rgba(8,71,126,.15)}
 .pgEtiquette .pgFleche{color:var(--oeg-bleu)}
+
+/* ===================== Échantillonnage de sédiments : le marron comme couleur principale ===================== */
+.sedimentPanel{--sed:#7A4A1E;--sed-fond:#F7EFE5;--sed-filet:#E6D5C0;background:var(--sed-fond)!important;box-shadow:inset 4px 0 0 #B07B47}
+.sedimentPanel .sedimentTitle,.sedimentPanel .sedimentTitle .ic{color:var(--sed)!important}
+.sedimentPanel .sedimentRow{border-top:1px solid var(--sed-filet)!important}
+.sedimentPanel .sedimentLabel,.sedimentPanel .field>label,.sedimentPanel .picTitre{color:var(--sed)!important}
+.sedimentPanel .riverFields,.sedimentPanel .riverFields .field{background:transparent}
+.sedimentPanel :is(input,select,textarea):not([type=radio]):not([type=checkbox]){background-color:#fff}
+.sedimentPanel :is(label.radio,label.check).avecPicChoix:not(:has(>input:checked)),.sedimentPanel .choixRapides .choix.avecPicChoix:not(.on){color:#8C6A4A!important}
+.sedimentPanel :is(label.radio,label.check).avecPicChoix:has(>input:checked),.sedimentPanel .choixRapides .choix.avecPicChoix.on,
+.sedimentPanel label.radio:has(input:checked),.sedimentPanel label.check:has(input:checked){background:var(--sed)!important;color:#fff!important;box-shadow:0 3px 10px rgba(122,74,30,.28)!important}
+.sedimentPanel :is(input,select,textarea):focus{outline-color:var(--sed)}
