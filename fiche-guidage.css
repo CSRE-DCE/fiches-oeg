@@ -982,3 +982,5 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 @keyframes svReflet{from{transform:translateX(-10px);opacity:.6}to{transform:translateX(10px);opacity:1}}
 @media(prefers-reduced-motion:reduce){.svReflets{animation:none}}
 @media(max-width:599px){.stationVedette.avecPaysage{min-height:210px;padding:16px 16px 96px}}
+#autoCard.ficheIllustree .field>label.avecPicTitre{display:block}
+#autoCard.ficheIllustree .field>label.avecPicTitre>.picTitre{display:inline-grid;vertical-align:-8px;margin-right:8px}

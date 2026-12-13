@@ -516,6 +516,8 @@
     poisson:'<path d="M3 12c3-4.5 9-5.5 14 0-5 5.5-11 4.5-14 0zM17 12l4-3.5v7z"/><circle cx="8" cy="11" r=".9"/>',
     puits:'<path d="M8 3v18M16 3v18M8 7h8M8 12h8M8 17c1.3-.9 2.7.9 4 0s2.7.9 4 0"/>',
     adn:'<path d="M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9M9 6.5h6M9 17.5h6"/>',
+    carte:'<path d="M3.5 6.5 9 4l6 2.5 5.5-2.5v13L15 19.5 9 17l-5.5 2.5z"/><path d="M9 4v13M15 6.5v13"/>',
+    usine:'<path d="M3 20.5V11l5 3v-3l5 3v-3l5 3V4h3v16.5z"/><path d="M7 17.5h2M12 17.5h2"/>',
     microscope:'<path d="M9 3.5h4M10 3.5v8h2v-8M7 20.5h11M11 11.5V14M15.5 20.5a6 6 0 0 0-3-10.5M9 17.5h5"/>'
   };
   const CHOIX5={'Ponctuel':'goutte','Composite':'gouttes','Autre':'autre','Direct':'direct','Seau / intermédiaire':'seau','Oui':'oui','Non':'non',
@@ -526,7 +528,7 @@
     'Benne de type « Van Veen »':'benne','Benne de type « Ekman »':'benne','Carottier':'carotte','< 2 mm':'grains','< 0,63 mm':'grainsFins',
     'RGFG 95 / UTM 22N':'globe','RGFG 95 / UTM 21N':'globe'};
   // Intitulé → pictogramme (le premier motif qui correspond l'emporte : du plus précis au plus général)
-  const TITRES5=[[/^Type d.échantillonnage|^Méthode d.échantillonnage/i,'flacon'],[/^Mode de prélèvement/i,'seau'],[/^Échantillons filtrés|^Mode de filtration|^Filtre|^Pré-traitement/i,'entonnoir'],
+  const TITRES5=[[/^Code station/i,'code'],[/^Code masse d.eau/i,'goutte'],[/^Bassin/i,'carte'],[/^Statut/i,'version'],[/^Pressions/i,'usine'],[/^Opérateur/i,'batiment'],[/^Type d.échantillonnage|^Méthode d.échantillonnage/i,'flacon'],[/^Mode de prélèvement/i,'seau'],[/^Échantillons filtrés|^Mode de filtration|^Filtre|^Pré-traitement/i,'entonnoir'],
     [/^Date de filtration/i,'calendrier'],[/^Heure de filtration/i,'horloge'],[/^Volume|^Vf /i,'eprouvette'],
     [/^Agents de conservation|fixateur/i,'pipette'],[/^ID échantillon|^Identification|^Référence|^Traçabilité/i,'code'],
     [/^Température|^Suivi (de la )?température/i,'thermo'],[/^Transporteur|^Transport|envoi au laboratoire|arrivée au laboratoire/i,'camion'],
@@ -549,7 +551,7 @@
     [/Phytoplancton/i,'microscope'],[/^Chlorophylle/i,'feuille'],
     [/^Observations|^Commentaires|^Notes|^Remarques|^Autres informations|^Motif/i,'note']];
   // Rubriques illustrées : pictogramme devant chaque intitulé, choix sous l'intitulé, sans rond ni case
-  const CARTES_ILLUSTREES=['missionCard','mediaCard','sampleCard','specificCard','siteCard','obsCard','signCard'];
+  const CARTES_ILLUSTREES=['autoCard','missionCard','mediaCard','sampleCard','specificCard','siteCard','obsCard','signCard'];
   function illustrerFiche(){
     [...CARTES_ILLUSTREES,'insituCard'].forEach(id=>{
       const card=$(id);if(!card||card.classList.contains('hide'))return;
