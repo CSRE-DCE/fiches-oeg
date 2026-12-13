@@ -642,8 +642,39 @@
     v.classList.add('avecPaysage');
   }
 
+  /* =====================================================================
+     9. Mesures in situ : bandeau illustré sur toute la largeur, propre à chaque paramètre (écran seulement)
+     ===================================================================== */
+  const rnd=k=>{const x=Math.sin(k*91.7)*43758.5453;return x-Math.floor(x)};
+  const vaguesB=(y,a)=>{let d='M-20 '+y;for(let x=-20;x<1240;x+=80)d+='q20 -'+a+' 40 0t40 0';return '<path d="'+d+'" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'};
+  const MOTIFS={
+    ph:()=>{let h='';const c=['#E53935','#F4511E','#FB8C00','#FDD835','#C0CA33','#7CB342','#43A047','#00897B','#039BE5','#1E88E5','#3949AB','#5E35B1','#8E24AA','#6A1B9A'];
+      c.forEach((col,i)=>h+='<rect x="'+(i*1200/14)+'" y="70" width="'+(1200/14+1)+'" height="9" fill="'+col+'" opacity=".55"/>');
+      for(let i=0;i<9;i++){const x=80+i*135+rnd(i)*40,y=26+rnd(i+9)*24,r=7+rnd(i+3)*6;h+='<path d="M'+x+' '+(y-r*1.8)+'C'+(x-r)+' '+(y-r*.4)+' '+(x-r)+' '+(y+r)+' '+x+' '+(y+r)+'C'+(x+r)+' '+(y+r)+' '+(x+r)+' '+(y-r*.4)+' '+x+' '+(y-r*1.8)+'Z" fill="currentColor" opacity=".35"/>'}
+      return h},
+    temp:()=>vaguesB(40,9)+vaguesB(62,7)+'<g fill="none" stroke="currentColor" stroke-width="3" opacity=".7"><path d="M1040 14v34a10 10 0 1 0 8 0V14a4 4 0 0 0-8 0z"/><path d="M820 20v30a9 9 0 1 0 7 0V20a3.5 3.5 0 0 0-7 0z"/></g>',
+    air:()=>{let h='<circle cx="1060" cy="34" r="20" fill="currentColor" opacity=".35"/>';[[180,38],[460,26],[760,44],[1180,30]].forEach(([x,y],i)=>h+='<path d="M'+x+' '+y+'a14 14 0 0 1 26-6 12 12 0 0 1 20 10h-60a10 10 0 0 1 14-4z" fill="currentColor" opacity=".3"/>');return h+vaguesB(72,5)},
+    cond:()=>{let h=vaguesB(60,7);for(let i=0;i<10;i++){const x=60+i*120+rnd(i)*30,y=16+rnd(i+5)*24;h+=(i%3==0?'<path d="M'+x+' '+y+'l-8 16h9l-6 14 16-20h-9l6-10z" fill="currentColor" opacity=".45"/>':'<text x="'+x+'" y="'+(y+14)+'" font-size="20" font-weight="800" fill="currentColor" opacity=".4">'+(i%2?'+':'−')+'</text>')}return h},
+    sal:()=>{let h=vaguesB(64,6);for(let i=0;i<12;i++){const x=40+i*100+rnd(i)*40,y=12+rnd(i+2)*30,t=8+rnd(i+7)*8;h+='<rect x="'+x+'" y="'+y+'" width="'+t+'" height="'+t+'" transform="rotate('+Math.round(rnd(i+4)*45)+' '+(x+t/2)+' '+(y+t/2)+')" fill="none" stroke="currentColor" stroke-width="2.5" opacity=".5"/>'}return h},
+    o2:(g=0,n=22)=>{let h=vaguesB(70,6)+'<g class="insBulles">';for(let i=0;i<n;i++){const x=20+i*(1200/n)+rnd(i+g)*30,y=14+rnd(i+11+g)*46,r=3+rnd(i+6+g)*7;h+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".5"/>'}return h+'</g>'},
+    o2b:()=>MOTIFS.o2(50,34),
+    turb:()=>{let h='<defs><linearGradient id="insTurb" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#8A6E4B" stop-opacity=".35"/></linearGradient></defs><rect width="1200" height="100" fill="url(#insTurb)"/>';
+      for(let i=0;i<70;i++){const x=rnd(i)*1200,y=8+rnd(i+30)*70;h+='<circle cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="'+(1.5+rnd(i+60)*2.5*(x/1200)+.5).toFixed(1)+'" fill="currentColor" opacity="'+(.15+.5*x/1200).toFixed(2)+'"/>'}return h}
+  };
+  const PARAM_MOTIF={iv_ph:'ph',iv_temp:'temp',iv_air:'air',iv_cond:'cond',iv_sal:'sal',iv_o2mg:'o2',iv_o2pc:'o2b',iv_turb_1:'turb'};
+  function bandesParametres(){
+    document.querySelectorAll('#insituCard .insituTable tr[data-famille]').forEach(tr=>{
+      const td=tr.children[0];if(!td||td.querySelector('.insBande'))return;
+      const id=Object.keys(PARAM_MOTIF).find(k=>tr.querySelector('#'+k));if(!id)return;
+      td.insertAdjacentHTML('afterbegin','<span class="guide insBande" aria-hidden="true"><svg viewBox="0 0 1200 100" preserveAspectRatio="xMidYMid slice">'+
+        '<rect width="1200" height="100" style="fill:var(--fam-trait)" opacity=".28"/>'+MOTIFS[PARAM_MOTIF[id]]()+
+        '<path d="M0 100V88C200 76 400 98 600 88S1000 76 1200 88V100Z" style="fill:var(--fam-fond)"/></svg></span>');
+      tr.classList.add('avecBande');
+    });
+  }
+
   /* ---------- Relais commun ---------- */
-  function cycle(){preparerChamps();appliquerEtapes();brancherEnregistrement();dessinerT();planPhotos();illustrerFiche();geoViseur();paysageStation()}
+  function cycle(){preparerChamps();appliquerEtapes();brancherEnregistrement();dessinerT();planPhotos();illustrerFiche();geoViseur();paysageStation();bandesParametres()}
   setInterval(cycle,1500);
   document.addEventListener('DOMContentLoaded',cycle);
   document.addEventListener('change',()=>setTimeout(cycle,60),true);

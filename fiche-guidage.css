@@ -991,3 +991,17 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 /* Mesures in situ : pictogramme du paramètre sans case blanche derrière */
 #insituCard .insituTable tbody tr[data-famille]>td:first-child>.picParamBox,#insituCard tr[data-famille] .picParamBox{background:none!important;box-shadow:none!important;border-radius:0}
 #insituCard .insituTable tbody tr[data-famille]>td:first-child>.picParamBox .pic{width:38px;height:38px}
+/* Mesures in situ : bandeau illustré sur toute la largeur de chaque paramètre */
+#insituCard .insituTable tbody tr.avecBande{position:relative;overflow:hidden;padding-top:22px}
+#insituCard .insituTable tbody tr.avecBande>td:first-child{position:static}
+#insituCard .insituTable tbody tr.avecBande>td:not(:first-child),#insituCard .insituTable tbody tr.avecBande>td:first-child>:not(.insBande){position:relative;z-index:1}
+.insBande{position:absolute;left:0;right:0;top:0;height:104px;z-index:0;color:var(--fam-ic);pointer-events:none}
+.insBande svg{display:block;width:100%;height:100%}
+.insBulles{animation:insMonte 3.5s ease-in-out infinite alternate}
+@keyframes insMonte{from{transform:translateY(4px)}to{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.insBulles{animation:none}}
+@media(max-width:599px){.insBande{height:84px}}
+#insituCard .insituTable tbody tr[data-famille]>td:first-child>.insBande{grid-column:auto!important;grid-row:auto!important;position:absolute;z-index:0}
+#insituCard .insituTable tbody tr.avecBande{padding-top:92px}
+#insituCard .insituTable tbody tr[data-famille]>td:first-child>.insBande{height:80px}
+@media(max-width:599px){#insituCard .insituTable tbody tr.avecBande{padding-top:76px}#insituCard .insituTable tbody tr[data-famille]>td:first-child>.insBande{height:64px}}
