@@ -705,17 +705,31 @@
   const PARAM_MOTIF={iv_ph:'ph',iv_temp:'temp',iv_air:'air',iv_cond:'cond',iv_sal:'sal',iv_o2mg:'o2',iv_o2pc:'o2b',iv_turb_1:'turb'};
   // Le bandeau est posé en image de fond de la carte du paramètre : il défile avec elle, suit ses coins arrondis
   // et ne peut chevaucher aucun autre élément (un calque superposé se décalait pendant l'animation d'apparition).
+  const svgBande=(motif,ic,trait,fond)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 100" preserveAspectRatio="xMidYMid slice" font-family="Barlow,Arial,sans-serif" color="'+ic+'">'+
+    '<rect width="1200" height="100" fill="'+(trait||ic)+'" opacity=".28"/>'+MOTIFS[motif]()+
+    (fond?'<path d="M0 100V88C200 76 400 98 600 88S1000 76 1200 88V100Z" fill="'+fond+'"/>':'')+'</svg>';
+  const urlSvg=svg=>'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+  const EL_MOTIF={el_temp_surf:'temp',el_ph_surf:'ph',el_sal_surf:'sal',el_condus_surf:'cond',el_o2mg_surf:'o2',el_o2pc_surf:'o2b',el_turb_surf_1:'turb'};
   function bandesParametres(){
     document.querySelectorAll('#insituCard .insituTable tr[data-famille]').forEach(tr=>{
       const id=Object.keys(PARAM_MOTIF).find(k=>tr.querySelector('#'+k));if(!id)return;
       const cs=getComputedStyle(tr),v=n=>cs.getPropertyValue(n).trim();
       const ic=v('--fam-ic'),trait=v('--fam-trait'),fond=v('--fam-fond');if(!ic||!fond)return;
       const cle=id+ic+fond;if(tr.dataset.bande===cle)return;
-      const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 100" preserveAspectRatio="xMidYMid slice" font-family="Barlow,Arial,sans-serif" color="'+ic+'">'+
-        '<rect width="1200" height="100" fill="'+(trait||ic)+'" opacity=".28"/>'+MOTIFS[PARAM_MOTIF[id]]()+
-        '<path d="M0 100V88C200 76 400 98 600 88S1000 76 1200 88V100Z" fill="'+fond+'"/></svg>';
-      tr.style.setProperty('background-image','url("data:image/svg+xml,'+encodeURIComponent(svg)+'")','important');
+      tr.style.setProperty('background-image',urlSvg(svgBande(PARAM_MOTIF[id],ic,trait,fond)),'important');
       tr.dataset.bande=cle;tr.classList.add('avecBande');
+    });
+    // EL - Suivi littoral : tableau à colonnes (surface / intermédiaire / fond) → une ligne-bandeau sur toute la largeur
+    // au-dessus de chaque paramètre. Masquée par défaut (style en ligne) et affichée seulement par fiche-guidage.css,
+    // pour que la fiche imprimée, qui ne lit que les lignes visibles, ne la voie jamais.
+    document.querySelectorAll('#insituCard .elTable tbody tr[data-famille]').forEach(tr=>{
+      const id=Object.keys(EL_MOTIF).find(k=>tr.querySelector('#'+k));if(!id)return;
+      const prec=tr.previousElementSibling;if(prec&&prec.classList.contains('elBande'))return;
+      const cs=getComputedStyle(tr),v=n=>cs.getPropertyValue(n).trim();
+      const ic=v('--fam-ic'),trait=v('--fam-trait');if(!ic)return;
+      const b=document.createElement('tr');b.className='guide elBande';b.style.display='none';b.setAttribute('aria-hidden','true');
+      const td=document.createElement('td');td.colSpan=tr.cells.length||5;td.style.backgroundImage=urlSvg(svgBande(EL_MOTIF[id],ic,trait,''));
+      b.appendChild(td);tr.before(b);
     });
   }
 

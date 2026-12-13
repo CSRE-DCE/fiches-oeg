@@ -994,3 +994,8 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 /* Mesures in situ : bandeau illustré en haut de la carte de chaque paramètre (image de fond posée par saisie-plus.js) */
 #insituCard .insituTable tbody tr.avecBande{padding-top:92px;background-repeat:no-repeat!important;background-position:top center!important;background-size:100% 80px!important}
 @media(max-width:599px){#insituCard .insituTable tbody tr.avecBande{padding-top:76px;background-size:100% 64px!important}}
+/* EL - Suivi littoral : bandeau illustré sur toute la largeur au-dessus de chaque paramètre */
+#insituCard .elTable tr.elBande{display:table-row!important}
+#insituCard .elTable tr.elBande>td{height:64px;padding:0!important;border:0!important;background-repeat:no-repeat;background-position:center;background-size:cover}
+#insituCard .elTable tbody tr.elBande+tr>td{border-top:0}
+@media(max-width:599px){#insituCard .elTable tr.elBande>td{height:52px}}
