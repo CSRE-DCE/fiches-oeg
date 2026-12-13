@@ -41,7 +41,7 @@
       if(d && d<new Date()) return {state:'expired',label:'Habilitation expirée'};
       return due?{state:'valid',label:'Habilitation enregistrée'}:{state:'unknown',label:'Habilitation à documenter'};
     }
-    if((OEG_PRELEVEURS||[]).map(String).some(x=>x.toLowerCase()===target)) return {state:'unknown',label:'Préleveur historique OEG — habilitation à documenter'};
+    if((typeof OEG_PRELEVEURS_HISTO!=='undefined'?OEG_PRELEVEURS_HISTO:OEG_PRELEVEURS||[]).map(String).some(x=>x.toLowerCase()===target)) return {state:'unknown',label:'Préleveur historique OEG — habilitation à documenter'};
     if(Object.values(typeof PRELEVEURS_BY_ORG!=='undefined'?PRELEVEURS_BY_ORG:{}).flat().map(String).some(x=>x.toLowerCase()===target)) return {state:'unknown',label:'Préleveur prestataire — habilitation à documenter'};
     return {state:'missing',label:'Opérateur non référencé dans les habilitations'};
   }
