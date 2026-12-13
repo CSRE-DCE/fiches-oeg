@@ -656,9 +656,9 @@
   const MOTIFS={
     // pH : l'échelle de 0 à 14, de l'acide (rouge) au basique (violet), et une goutte posée sur la valeur neutre
     ph:()=>{const c=['#D32F2F','#E64A19','#F57C00','#FFA000','#FBC02D','#C0CA33','#7CB342','#43A047','#00897B','#00ACC1','#039BE5','#1E88E5','#3949AB','#5E35B1','#8E24AA'];
-      let h='';const x0=320,w=560/15;c.forEach((col,i)=>{h+='<rect x="'+(x0+i*w)+'" y="44" width="'+(w+.5)+'" height="26" fill="'+col+'"/><text x="'+(x0+i*w+w/2)+'" y="62" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">'+i+'</text>'});
-      h+='<rect x="'+x0+'" y="44" width="560" height="26" rx="6" fill="none" stroke="#fff" stroke-width="2"/>';
-      h+='<text x="'+(x0+4)+'" y="36" font-size="13" font-weight="800" '+T+'>ACIDE</text><text x="600" y="36" text-anchor="middle" font-size="13" font-weight="800" '+T+'>NEUTRE</text><text x="'+(x0+556)+'" y="36" text-anchor="end" font-size="13" font-weight="800" '+T+'>BASIQUE</text>';
+      let h='';const x0=420,w=360/15;c.forEach((col,i)=>{h+='<rect x="'+(x0+i*w)+'" y="44" width="'+(w+.5)+'" height="26" fill="'+col+'"/><text x="'+(x0+i*w+w/2)+'" y="62" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">'+i+'</text>'});
+      h+='<rect x="'+x0+'" y="44" width="360" height="26" rx="6" fill="none" stroke="#fff" stroke-width="2"/>';
+      h+='<text x="'+(x0+4)+'" y="36" font-size="13" font-weight="800" '+T+'>ACIDE</text><text x="600" y="36" text-anchor="middle" font-size="13" font-weight="800" '+T+'>NEUTRE</text><text x="'+(x0+356)+'" y="36" text-anchor="end" font-size="13" font-weight="800" '+T+'>BASIQUE</text>';
       [[110,40],[170,62],[1040,44],[1110,64]].forEach(([x,y])=>h+='<path d="M'+x+' '+(y-14)+'c-8 11-9 15-9 18a9 9 0 0 0 18 0c0-3-1-7-9-18z" '+T+' opacity=".3"/>');
       return h},
     // Température de l'eau : thermomètres plongés dans l'eau
@@ -702,14 +702,19 @@
       return h}
   };
   const PARAM_MOTIF={iv_ph:'ph',iv_temp:'temp',iv_air:'air',iv_cond:'cond',iv_sal:'sal',iv_o2mg:'o2',iv_o2pc:'o2b',iv_turb_1:'turb'};
+  // Le bandeau est posé en image de fond de la carte du paramètre : il défile avec elle, suit ses coins arrondis
+  // et ne peut chevaucher aucun autre élément (un calque superposé se décalait pendant l'animation d'apparition).
   function bandesParametres(){
     document.querySelectorAll('#insituCard .insituTable tr[data-famille]').forEach(tr=>{
-      const td=tr.children[0];if(!td||td.querySelector('.insBande'))return;
       const id=Object.keys(PARAM_MOTIF).find(k=>tr.querySelector('#'+k));if(!id)return;
-      td.insertAdjacentHTML('afterbegin','<span class="guide insBande" aria-hidden="true"><svg viewBox="0 0 1200 100" preserveAspectRatio="xMidYMid slice">'+
-        '<rect width="1200" height="100" style="fill:var(--fam-trait)" opacity=".28"/>'+MOTIFS[PARAM_MOTIF[id]]()+
-        '<path d="M0 100V88C200 76 400 98 600 88S1000 76 1200 88V100Z" style="fill:var(--fam-fond)"/></svg></span>');
-      tr.classList.add('avecBande');
+      const cs=getComputedStyle(tr),v=n=>cs.getPropertyValue(n).trim();
+      const ic=v('--fam-ic'),trait=v('--fam-trait'),fond=v('--fam-fond');if(!ic||!fond)return;
+      const cle=id+ic+fond;if(tr.dataset.bande===cle)return;
+      const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 100" preserveAspectRatio="xMidYMid slice" font-family="Barlow,Arial,sans-serif" color="'+ic+'">'+
+        '<rect width="1200" height="100" fill="'+(trait||ic)+'" opacity=".28"/>'+MOTIFS[PARAM_MOTIF[id]]()+
+        '<path d="M0 100V88C200 76 400 98 600 88S1000 76 1200 88V100Z" fill="'+fond+'"/></svg>';
+      tr.style.setProperty('background-image','url("data:image/svg+xml,'+encodeURIComponent(svg)+'")','important');
+      tr.dataset.bande=cle;tr.classList.add('avecBande');
     });
   }
 
