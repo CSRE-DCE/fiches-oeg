@@ -946,3 +946,14 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 #insituCard .insituTable tbody tr[data-famille]>td:nth-child(7){align-self:end}
 /* Mesures in situ : choix sélectionné dans la couleur foncée de la famille du paramètre */
 #insituCard .insituTable tr[data-famille] .choixRapides .choix.on.on{background:var(--fam-ic)!important;color:#fff!important}
+/* Plan des photos, version sobre : ruban d'eau, filets de courant animés dans le sens amont → aval */
+.planRiviere .pgRiviere{background:#F3F7FA}
+.planRiviere .photoGroup:not(.photoAnnexe){background:#fff}
+.planRiviere .photoGroup:not(.photoAnnexe):not(.fait){border-color:#C9D8E3}
+.pgFilet{stroke-width:3;stroke-opacity:.85;stroke-dasharray:46 74;animation:pgCourant 3.2s linear infinite}
+.pgFb{stroke-width:2;stroke-opacity:.6;stroke-dasharray:26 94;animation-duration:2.4s;animation-delay:-1s}
+.pgFc{stroke-width:2.5;stroke-opacity:.7;stroke-dasharray:60 60;animation-duration:4s;animation-delay:-2s}
+@keyframes pgCourant{from{stroke-dashoffset:240}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.pgFilet{animation:none}}
+.pgEtiquette{background:#fff;box-shadow:0 1px 4px rgba(8,71,126,.15)}
+.pgEtiquette .pgFleche{color:var(--oeg-bleu)}
