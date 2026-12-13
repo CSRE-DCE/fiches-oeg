@@ -1031,3 +1031,5 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 /* Photos : le cours d'eau remplit tout le cadre (image étirée, traits du courant gardés à épaisseur constante) */
 .pgFilet{vector-effect:non-scaling-stroke}
 .planRiviere .pgRiviere{background:#A9D5EE}
+/* Filet discret entre chaque groupe de la fiche (intitulé + sa saisie) */
+.field.avecFilet:not(.premierRang){border-top:1px solid #E6ECF1;padding-top:14px;margin-top:2px}
