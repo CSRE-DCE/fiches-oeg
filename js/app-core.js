@@ -909,6 +909,14 @@ function setSelectKeep(el,v,note){
 // Équipement d'une fiche ouverte sur une autre tablette (liste d'équipements propre à chaque tablette) :
 // conservé au lieu d'être effacé, puis perdu au réenregistrement
 const EQ_KEEP='non référencé sur cette tablette';
+// Bloc « chaîne du froid / traçabilité » : températures au départ et à la réception, transporteur, remise
+// (tous les réseaux ; ajouté à la fiche EL qui ne l'avait pas)
+function appendSampleTrace(root,title){
+  if(!root||$('sampleTraceBlock'))return;
+  const box=document.createElement('div');box.id='sampleTraceBlock';box.className='card';box.style.marginTop='10px';
+  box.innerHTML=`<h3>${title||'Traçabilité échantillon / chaîne de possession'}</h3><div class="grid2"><div class="field"><label>ID échantillon / code flacon</label><input id="sampleId" placeholder="Identifiant unique"></div><div class="field"><label>Référence flaconnage / lot</label><input id="sampleBottleLot"></div><div class="field"><label>Température au départ (°C)</label><input id="tempDeparture" type="number" step="any"></div><div class="field"><label>Température à réception (°C)</label><input id="tempReception" type="number" step="any"></div><div class="field"><label>Transporteur / agent de remise</label><input id="transportAgent"></div><div class="field"><label>Date / heure de remise</label><input id="custodyDate" type="datetime-local"></div></div><div class="field"><label>Observations chaîne de possession</label><textarea id="custodyObs"></textarea></div>`;
+  root.appendChild(box);
+}
 function buildELSample(){
   const h=$('sample');if(!h)return;const mec=elStationType()==='MEC';
   h.innerHTML=`<div class="elHead"><div><b>ÉCHANTILLONNAGE — EL</b><div class="hint" style="color:#fff">Rubriques reprises du modèle Excel FT_EL</div></div><span class="elBadge">${mec?'MEC':'MET'}</span></div>
@@ -917,6 +925,7 @@ function buildELSample(){
   ${mec?`<div class="field"><label>Chlorophylle</label>${yesNo('elChloro')}</div><div class="field"><label>Filtre chlorophylle</label><input id="elFiltreChloro" value="Filtre acétate de cellulose"></div><div class="field"><label>Vf chlorophylle (mL)</label><input id="elVfChloro" type="number" step="any"></div>`:''}
   </div>
   <h3>Transport / remise</h3><div class="grid2"><div class="field"><label>Moyen de refroidissement</label><select id="transportFroid"><option></option><option>Glacières + blocs eutectiques</option><option>Véhicule réfrigéré</option><option>Autre</option></select></div><div class="field"><label>Suivi température</label><select id="transportSuivi"><option></option><option>Pastilles min/max</option><option>Thermomètre flacon</option><option>Enregistreur</option></select></div><div class="field"><label>Organisme récepteur</label><input id="recepteur"></div><div class="field"><label>Date / heure remise</label><input id="remise" type="datetime-local"></div></div>`;
+  appendSampleTrace(h,'Chaîne du froid / traçabilité de l’échantillon');
   setTimeout(()=>receivers('recepteur'),0);
 }
 // Tableau des mesures in situ harmonisé (BIO, RCO, Chimie, ESO) sur la présentation du tableau EL : bandeau,
@@ -1128,10 +1137,7 @@ function buildSample(){
   setTimeout(()=>{bindFilterPanel('');if(chimSed)bindSedimentPanel('chimie');receivers('recepteur')},0);
   })();
   const root=$('sample');if(!root)return;
-  if(!$('sampleTraceBlock')){
-    const box=document.createElement('div');box.id='sampleTraceBlock';box.className='card';box.style.marginTop='10px';box.innerHTML=`<h3>Traçabilité échantillon / chaîne de possession</h3><div class="grid2"><div class="field"><label>ID échantillon / code flacon</label><input id="sampleId" placeholder="Identifiant unique"></div><div class="field"><label>Référence flaconnage / lot</label><input id="sampleBottleLot"></div><div class="field"><label>Température au départ (°C)</label><input id="tempDeparture" type="number" step="any"></div><div class="field"><label>Température à réception (°C)</label><input id="tempReception" type="number" step="any"></div><div class="field"><label>Transporteur / agent de remise</label><input id="transportAgent"></div><div class="field"><label>Date / heure de remise</label><input id="custodyDate" type="datetime-local"></div></div><div class="field"><label>Observations chaîne de possession</label><textarea id="custodyObs"></textarea></div>`;
-    root.appendChild(box);
-  }
+  appendSampleTrace(root);
   /* Corrige l'ordre des champs labo + règles hauteur sédiment (ancien correctif) */
   setTimeout(()=>{
     if(typeof window.sedRules==='function')window.sedRules();
@@ -1693,12 +1699,14 @@ const SUIVI_PARAMS={
   o2mg:{label:'Oxygène dissous',unit:'mg/L O2'},
   o2pc:{label:'Saturation O2',unit:'%'},
   turb:{label:'Turbidité',unit:'NTU'},
-  air:{label:'Température air',unit:'°C'},
-  condms:{label:'Conductivité',unit:'mS/cm'} // EL uniquement (auparavant absente du suivi)
+  air:{label:'Température air',unit:'°C'}
 };
+// Conductivité suivie en µS/cm pour tous les réseaux : une valeur saisie en mS/cm (colonne « Cond. (mS/cm) »
+// de la fiche EL) est convertie (× 1000) et reportée sur la même courbe (auparavant une seconde courbe
+// mS/cm à part, et une courbe µS/cm vide quand seule la colonne mS/cm était remplie).
 // EL mesure chaque paramètre sur 3 profondeurs (surface / intermédiaire / fond) : on ajoute
 // une entrée de suivi par profondeur pour ne pas perdre les 2/3 des données mesurées.
-['ph','temp','cond','condms','sal','o2mg','o2pc','turb'].forEach(base=>{
+['ph','temp','cond','sal','o2mg','o2pc','turb'].forEach(base=>{
   [['surf','surface'],['inter','intermédiaire'],['fond','fond -1 m']].forEach(([suffix,depthLabel])=>{
     SUIVI_PARAMS[base+'_'+suffix]={label:SUIVI_PARAMS[base].label+' ('+depthLabel+')',unit:SUIVI_PARAMS[base].unit};
   });
@@ -1717,19 +1725,24 @@ const SUIVI_SESSION_ORDER={
    la moyenne des 3 repetitions de surface, comme dans le CRT. */
 function suiviValueFor(record,param){
   const ins=record.insitu; if(!ins||record.prelevementRealise==='Non')return undefined; // prélèvement non réalisé : aucune mesure
+  const ms=v=>{const n=numOrNull(v);return n===null?undefined:Math.round(n*1e6)/1e3}; // mS/cm → µS/cm
   if(record.network==='EL'){
     // EL mesure sur 3 profondeurs : on utilise exclusivement les variantes _surf/_inter/_fond
     // (voir extension de SUIVI_PARAMS ci-dessous) pour ne perdre aucune des 3 séries.
     const m=/^(.+)_(surf|inter|fond)$/.exec(param);
     if(!m)return undefined;
     const [,base,depth]=m;
-    if(base==='turb'){const t=ins.turbidite?.[depth]?.moyenne;return (t===undefined||t===null||t==='')?undefined:Number(t)}
-    const key=base==='cond'?'condus':base;
+    // Valeurs lues avec numOrNull : une virgule décimale (« 45,2 ») était perdue
+    if(base==='turb'){const t=numOrNull(ins.turbidite?.[depth]?.moyenne);return t===null?undefined:t}
     const depthKey=depth==='surf'?'surface':depth==='inter'?'intermediaire':'fond';
-    const v=ins.params?.[key]?.[depthKey];
-    return (v===undefined||v===null||v==='')?undefined:Number(v);
+    const at=key=>{const d=ins.params?.[key]||{};return depthKey==='intermediaire'?(d.intermediaire??d.inter):d[depthKey]};
+    if(base==='cond'){const us=numOrNull(at('condus'));return us!==null?us:ms(at('condms'))}
+    const v=numOrNull(at(base));
+    return v===null?undefined:v;
   }
-  const v=ins[param]?.value;
+  const d=ins[param];
+  if(param==='cond'&&d&&/^ms/i.test(String(d.unit||'')))return ms(d.value);
+  const v=d?.value;
   return (v===undefined||v===null||v==='')?undefined:v; // mesure non faite : absente (et non 0)
 }
 function suiviParamsFor(network,station){

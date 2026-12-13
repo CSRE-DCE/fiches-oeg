@@ -828,7 +828,7 @@ const rec=(id,upd,extra={})=>({id,network:'RCO',station:'ST'+id,date:'2026-10-01
     await p.click('.tab[data-tab="suivi"]');await p.waitForTimeout(300);
     await p.evaluate(st=>{const n=$('suiviNetwork');n.value='EL';n.dispatchEvent(new Event('change'));const s=$('suiviStation');s.value=st;s.dispatchEvent(new Event('change'))},st);await p.waitForTimeout(300);
     const cards=await p.$$eval('#suiviParamGrid .suiviParamCard',cs=>cs.map(c=>({p:c.dataset.param,name:c.querySelector('.suiviParamName').textContent,head:[...c.querySelectorAll('thead th')].map(t=>t.textContent.trim()),rows:[...c.querySelectorAll('tbody tr')].map(tr=>[...tr.children].map(td=>td.textContent.trim()))})));
-    ok(cards.map(c=>c.p).join(',')==='temp,condms,turb'&&!cards.some(c=>/surface|fond/i.test(c.name)),'suivi EL : un seul graphe par paramètre (auparavant un par profondeur) '+cards.map(c=>c.p+':'+c.name).join(' | '));
+    ok(cards.map(c=>c.p).join(',')==='temp,cond,turb'&&!cards.some(c=>/surface|fond/i.test(c.name)),'suivi EL : un seul graphe par paramètre (auparavant un par profondeur) '+cards.map(c=>c.p+':'+c.name).join(' | '));
     const t=cards.find(c=>c.p==='temp');
     ok(t&&t.head.join('|')==='Période|Surface|Intermédiaire|Fond'&&t.rows.length===3&&t.rows[1][2]==='—'&&/27\.60 \(n=2\)/.test(t.rows[2][1]),'suivi EL : tableau Période / Surface / Intermédiaire / Fond (mesure manquante « — », moyenne de session indiquée)');
     const px=await p.evaluate(()=>{const c=document.querySelector('.suiviParamCard[data-param="temp"] canvas'),g=c.getContext('2d'),d=g.getImageData(0,0,c.width,c.height).data;const want={surf:[0xeb,0x68,0x34],inter:[0x1b,0xaf,0x7a],fond:[0x2a,0x78,0xd6]},found={};
@@ -1538,6 +1538,25 @@ const rec=(id,upd,extra={})=>({id,network:'RCO',station:'ST'+id,date:'2026-10-01
     await p.evaluate(()=>{clearFormNoConfirm();showTab('dashboard');const n=$('dashNetwork');n.value='RCO';n.dispatchEvent(new Event('change'));const s=$('dashStation');s.value=stationsFor('RCO',RCO_COMBINED_ACTIVITY)[0].nom;s.dispatchEvent(new Event('change'))});
     ok(await p.evaluate(()=>/Plage habituelle de la station/.test($('dashParams').textContent)),'tableau de bord : plage habituelle de la station affichée');
     ok(ex.length===0,'aucune erreur JavaScript (avancement, historique) '+JSON.stringify(ex));
+    await cx.close();
+  }
+  // --- AK : EL — chaîne du froid dans la fiche ; Suivi — conductivité (mS/cm convertie, virgule décimale) ---
+  {
+    const cx=await browser.newContext({serviceWorkers:'block'});await cx.route('https://unpkg.com/**',r=>r.abort());
+    const p=await cx.newPage();const ex=[];p.on('pageerror',e=>ex.push(e.message));p.on('dialog',d=>d.accept());
+    await p.goto('http://localhost:8765/');await p.evaluate(()=>window.OEGRecordsReady);
+    await p.evaluate(()=>{selectNetwork('EL');const s=$('session');s.value=[...s.options].find(o=>o.value).value;s.dispatchEvent(new Event('change',{bubbles:true}));const st=$('station');st.value=[...st.options].find(o=>o.value).value;st.dispatchEvent(new Event('change',{bubbles:true}))});
+    await p.waitForTimeout(500);
+    const cold=await p.evaluate(()=>{const ids=['tempDeparture','tempReception','transportAgent','custodyDate','transportFroid','transportSuivi'];const present=ids.every(id=>!!$(id));
+      $('tempDeparture').value='4.5';$('tempReception').value='6';$('transportAgent').value='Coursier';const r=collectRecord();return {present,t:r.sampleTrace,title:$('sampleTraceBlock')?.querySelector('h3')?.textContent}});
+    ok(cold.present&&cold.t.tempDeparture==='4.5'&&cold.t.tempReception==='6'&&cold.t.transportAgent==='Coursier'&&/Chaîne du froid/.test(cold.title||''),'fiche EL : chaîne du froid (températures départ / réception, transporteur, remise) saisie et enregistrée '+JSON.stringify(cold));
+    const suivi=await p.evaluate(()=>{
+      const el={id:'ELS',network:'EL',insitu:{params:{condms:{surface:'45,2'},condus:{fond:'46800'},ph:{surface:'7,9'}},turbidite:{surf:{moyenne:'3,5'}}}};
+      const rco={id:'RS',network:'RCO',insitu:{cond:{value:'0.065',unit:'mS/cm'}}};
+      return {surf:suiviValueFor(el,'cond_surf'),fond:suiviValueFor(el,'cond_fond'),ph:suiviValueFor(el,'ph_surf'),turb:suiviValueFor(el,'turb_surf'),rco:numOrNull(suiviValueFor(rco,'cond')),noMs:!('condms' in SUIVI_PARAMS)&&!('condms_surf' in SUIVI_PARAMS)};
+    });
+    ok(suivi.surf===45200&&suivi.fond===46800&&suivi.ph===7.9&&suivi.turb===3.5&&suivi.rco===65&&suivi.noMs,'suivi : conductivité en mS/cm reportée en µS/cm sur la même courbe, valeurs à virgule gardées '+JSON.stringify(suivi));
+    ok(ex.length===0,'aucune erreur JavaScript (chaîne du froid EL, conductivité) '+JSON.stringify(ex));
     await cx.close();
   }
   // --- E : service worker réel (version.js, cache hors-ligne) ---
