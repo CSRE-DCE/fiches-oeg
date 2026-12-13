@@ -813,3 +813,134 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 /* Mesures in situ : plus d'espaces blancs entre les cases d'un paramètre */
 #insituCard tr[data-famille]{background:var(--fam-fond);box-shadow:inset 4px 0 0 var(--fam-trait)}
 #insituCard tr[data-famille]>td:first-child{box-shadow:none}
+
+/* ===================== Fiche illustrée partout (rubriques 3, 4, 5, 6, 7, 9, 10) =====================
+   Pictogramme devant chaque intitulé ; choix sous leur intitulé, alignés à gauche, pictogramme + texte, sans rond ni case. */
+.ficheIllustree :is(label,h3,.sedimentLabel,.gTitre).avecPicTitre,#insituCard .field>label.avecPicTitre{display:flex;align-items:center;gap:10px}
+.ficheIllustree .picTitre,#insituCard .field>label .picTitre{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:0;background:none!important;color:var(--oeg-bleu)}
+.ficheIllustree .picTitre .pic,#insituCard .field>label .picTitre .pic{width:26px;height:26px}
+.ficheIllustree .gTitre.avecPicTitre .picTitre{color:var(--oeg-turquoise)}
+:is(#missionCard,#sampleCard,#specificCard,#siteCard,#obsCard).ficheIllustree .field:has(>.radioGrid:not(.filterModes)){flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px}
+:is(#missionCard,#sampleCard,#specificCard,#siteCard,#obsCard).ficheIllustree .field:has(>.radioGrid:not(.filterModes))>label{flex:none;margin:0}
+.ficheIllustree .radioGrid:not(.filterModes){display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px 10px}
+/* Échantillonnage de sédiments : intitulé au-dessus, réponse en dessous (plus de colonne décalée) */
+.ficheIllustree .sedimentRow{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:12px 16px}
+.ficheIllustree .sedimentLabel,.ficheIllustree .sedimentValue{padding:0;border:0}
+.ficheIllustree .sedimentValue input:is([type=number],[type=text]){max-width:20rem}
+/* Choix : pictogramme + texte, l'état choisi se lit au fond bleu de la charte */
+.ficheIllustree :is(label.radio,label.check).avecPicChoix,.ficheIllustree .choixRapides .choix.avecPicChoix{position:relative;display:inline-flex;align-items:center;gap:8px;min-width:0;min-height:44px;padding:8px 14px 8px 10px!important;border:0!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;color:var(--discret);font-weight:600;transition:background-color .15s ease,color .15s ease}
+.ficheIllustree :is(label.radio,label.check).avecPicChoix>input:is([type=radio],[type=checkbox]){position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.ficheIllustree .choixRapides .choix.avecPicChoix::before{display:none}
+.ficheIllustree .picChoix{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;background:none!important;color:inherit!important;transform:none!important}
+.ficheIllustree .picChoix .pic{width:24px;height:24px;color:inherit!important}
+.ficheIllustree :is(label.radio,label.check).avecPicChoix:has(>input:checked),.ficheIllustree .choixRapides .choix.avecPicChoix.on{background:var(--oeg-bleu)!important;color:#fff!important;font-weight:700;box-shadow:0 3px 10px rgba(0,61,122,.25)!important}
+.ficheIllustree :is(label.radio,label.check).avecPicChoix:has(>input:focus-visible){outline:3px solid var(--oeg-cyan,#00B0EA);outline-offset:2px}
+.ficheIllustree :is(label.radio,label.check).avecPicChoix:has(>input:disabled){opacity:.45}
+.ficheIllustree :is(label.radio,label.check).avecPicChoix:not(:has(>input:checked)):active{background:rgba(0,61,122,.07)!important}
+.ficheIllustree .checkGrid:has(>.avecPicChoix){display:flex;flex-wrap:wrap;gap:6px 10px}
+
+/* ===================== « Géolocalise-moi » : viseur GPS ===================== */
+.geoBtn.geoViseur{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;min-height:96px;padding:12px 18px 12px 12px;border-radius:22px;
+  background:linear-gradient(135deg,#fff 0%,#EAF6FB 100%)!important;color:var(--oeg-bleu)!important;box-shadow:inset 0 0 0 1.5px #CFE6F2,0 6px 18px rgba(0,61,122,.08)!important;transition:transform .12s ease,box-shadow .2s ease}
+.geoBtn.geoViseur:active{transform:scale(.98)}
+.geoBtn.geoViseur>.ic{display:none}
+.geoBtn.geoViseur .geoTexte b{font-size:18px;font-weight:800}
+.geoBtn.geoViseur .geoTexte small{font-size:14px;color:var(--discret);opacity:1}
+.grViseur{display:block;width:72px;height:72px}
+.grViseur svg{width:100%;height:100%;overflow:visible}
+.grFond{fill:var(--oeg-bleu)}
+.grAnneau{fill:none;stroke:#fff;stroke-opacity:.28;stroke-width:1.5}
+.grCroix{stroke:#fff;stroke-opacity:.45;stroke-width:1.5;stroke-linecap:round}
+.grBalayage{transform-origin:40px 40px;opacity:.55}
+.grCentre{fill:#fff}
+.grOnde{fill:none;stroke:var(--oeg-turquoise);stroke-width:2;opacity:0;transform-origin:40px 40px}
+.grRepere{fill:var(--oeg-turquoise);stroke:#fff;stroke-width:1.5;opacity:0;transform:translateY(-14px);transition:opacity .2s ease,transform .35s cubic-bezier(.3,1.5,.6,1)}
+.grRepere circle{fill:#fff;stroke:none}
+.geoViseur.cherche .grBalayage{opacity:1;animation:grTour 1.1s linear infinite}
+.geoViseur.cherche .grOnde{animation:grOnde 1.4s ease-out infinite}
+.geoViseur.fait{box-shadow:inset 0 0 0 2px var(--oeg-turquoise),0 6px 18px rgba(0,172,159,.15)!important}
+.geoViseur.fait .grBalayage{opacity:0}
+.geoViseur.fait .grRepere{opacity:1;transform:none}
+.geoViseur.fait .grCentre{opacity:0}
+@media(prefers-reduced-motion:no-preference){.geoViseur:not(.cherche):not(.fait) .grOnde{animation:grOnde 2.8s ease-out infinite}}
+@keyframes grTour{to{transform:rotate(360deg)}}
+@keyframes grOnde{0%{opacity:.7;transform:scale(.6)}100%{opacity:0;transform:scale(1.25)}}
+@media(prefers-reduced-motion:reduce){.geoViseur.cherche .grBalayage{animation-duration:3s}.geoViseur .grOnde{animation:none!important}}
+.grEtat{display:none;flex-direction:column;align-items:center;gap:4px;padding:8px 12px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,61,122,.12)}
+.geoViseur[data-qualite]:not([data-qualite=""]) .grEtat{display:flex}
+.grBarres{display:flex;align-items:flex-end;gap:3px;height:16px}
+.grBarres i{width:5px;border-radius:2px;background:#D5DEE6}
+.grBarres i:nth-child(1){height:6px}.grBarres i:nth-child(2){height:11px}.grBarres i:nth-child(3){height:16px}
+.geoViseur[data-qualite="1"] .grBarres i:nth-child(-n+1){background:#E08A00}
+.geoViseur[data-qualite="2"] .grBarres i:nth-child(-n+2){background:var(--oeg-turquoise)}
+.geoViseur[data-qualite="3"] .grBarres i{background:var(--oeg-turquoise)}
+.grPrecision{font-size:13px;font-weight:800;color:var(--oeg-bleu);white-space:nowrap}
+.geoActions:has(.geoViseur) #geoStatut{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:520px){.geoBtn.geoViseur{gap:12px;padding:10px 14px 10px 10px}.grViseur{width:60px;height:60px}.geoBtn.geoViseur .geoTexte b{font-size:17px}}
+
+/* ===================== Mesures in situ : refonte, une carte par paramètre =====================
+   En-tête : pictogramme, nom, unité, code SANDRE · mode de mesure à droite.
+   Corps : la valeur (le plus important) en grand à gauche ; à droite la sonde, son nom et son n° de série, puis l'étalonnage et le contrôle.
+   Intitulés dans la couleur de la famille du paramètre. */
+#insituCard .insituTable tbody{display:flex;flex-direction:column;gap:14px}
+#insituCard .insituTable tbody tr[data-famille]{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);
+  grid-template-areas:"p mode mode" "val sonde sonde" "val nom serie" "val etal ctrl";gap:12px 16px;padding:16px 18px 18px 22px;border:0;border-radius:18px;
+  background:var(--fam-fond)!important;box-shadow:inset 5px 0 0 var(--fam-trait)!important}
+#insituCard .insituTable tbody tr[data-famille]>td{background:none!important;box-shadow:none!important;padding:0!important;border:0!important}
+#insituCard .insituTable tbody tr[data-famille]>td:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:1px;align-items:center;align-self:center}
+#insituCard .insituTable tbody tr[data-famille]>td:first-child>.picParamBox{grid-row:1/span 3;width:48px;height:48px;margin:0;border-radius:14px;background:#fff!important;box-shadow:0 1px 3px rgba(16,40,60,.1)!important}
+#insituCard .insituTable tbody tr[data-famille]>td:first-child>br{display:none}
+#insituCard .insituTable tbody tr[data-famille]>td:first-child>:not(.picParamBox){grid-column:2}
+#insituCard .insituTable tbody tr[data-famille]>td:first-child>b{font-size:19px;font-weight:800;line-height:1.15;color:var(--fam-ic)}
+#insituCard .insituTable tbody tr[data-famille]>td:first-child .uniteParam{margin:0;font-size:14px;font-weight:700;color:var(--fam-ic);opacity:.85}
+#insituCard .insituTable tbody tr[data-famille]>td:first-child .uniteParam:empty{display:none}
+#insituCard .insituTable tbody tr[data-famille]>td:first-child .sandreCode{display:block;margin:0;font-size:12px;color:var(--discret)}
+/* intitulés de chaque case, couleur de la famille */
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(n+2)::before{display:block;margin:0 0 6px;font-size:12.5px;font-weight:800;letter-spacing:.02em;color:var(--fam-ic);opacity:1}
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(2)::before{content:"Mode de mesure"}
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(3)::before{content:"Valeur mesurée"}
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(4)::before{content:"Sonde (code GMAO)"}
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(5)::before{content:"Nom de la sonde";font-weight:600;opacity:.75}
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(6)::before{content:"N° de série";font-weight:600;opacity:.75}
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(7)::before{content:"Étalonnage"}
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(8)::before{content:"Contrôle"}
+/* mode de mesure : sélecteur segmenté, à droite de l'en-tête */
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(2){justify-self:end;align-self:center;text-align:right}
+#insituCard .insituTable tr[data-famille] .choixRapides{display:inline-flex;flex-wrap:wrap;gap:3px;padding:4px;border-radius:14px;background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1px var(--fam-trait)}
+#insituCard .insituTable tr[data-famille] .choixRapides .choix,#insituCard .insituTable tr[data-famille] .choixRapides .choix.on.on{min-height:40px;padding:8px 14px!important;border:0!important;border-radius:10px!important;font-size:15px;font-weight:600;box-shadow:none!important;transform:none}
+#insituCard .insituTable tr[data-famille] .choixRapides .choix:not(.on){background:transparent!important;color:var(--fam-ic)!important}
+#insituCard .insituTable tr[data-famille] .choixRapides .choix.on.on{background:var(--oeg-bleu)!important;color:#fff!important;font-weight:700}
+#insituCard .insituTable tr[data-famille] .choixRapides .choix::before{display:none!important}
+/* valeur : grand afficheur blanc, unité à droite */
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(3){display:flex;flex-wrap:wrap;align-items:baseline;align-content:center;column-gap:8px;padding:14px 16px!important;border-radius:16px;background:#fff!important;box-shadow:inset 0 0 0 1.5px var(--fam-trait)!important}
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(3)::before{flex-basis:100%;order:-1}
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(3)::after{content:attr(data-unite);order:2;font-size:17px;font-weight:700;color:var(--fam-ic);white-space:nowrap}
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(3)>input{order:1;flex:1 1 4rem;width:auto;min-width:0;min-height:52px;padding:0 2px!important;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;outline:0;font-size:30px!important;font-weight:800;color:var(--fam-ic);font-variant-numeric:tabular-nums}
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(3):focus-within{box-shadow:inset 0 0 0 2.5px var(--fam-ic)!important}
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(3)>span{order:3;flex-basis:100%}
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(3)>span:empty{display:none}
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(3) .turbReplicates{order:1;flex-basis:100%;grid-template-columns:repeat(3,minmax(0,1fr))!important;margin:0!important}
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(3) .turbMeas input{min-height:44px;font-size:18px!important;font-weight:800;color:var(--fam-ic);background:var(--fam-fond)!important;border:0!important;border-radius:10px;padding:6px 8px}
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(3) .moyTurb{order:4;flex-basis:100%}
+/* sonde, nom et n° de série (automatiques : simple texte), étalonnage */
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(4) select,#insituCard .insituTable tbody tr[data-famille]>td:nth-child(7) input{background-color:#fff;border-color:transparent;box-shadow:0 1px 2px rgba(16,40,60,.08)}
+#insituCard .insituTable tbody tr[data-famille]>td:is(:nth-child(5),:nth-child(6)) input{min-height:0;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;font-size:14px;font-weight:600;color:var(--encre)}
+#insituCard .insituTable tbody tr[data-famille]>td:is(:nth-child(5),:nth-child(6)) input:placeholder-shown{color:var(--discret)}
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(8){align-self:end}
+#insituCard .insituTable tbody tr.nonMesure[data-famille]>td:nth-child(n+3){opacity:.35}
+@media(max-width:599px){
+  #insituCard .insituTable tbody tr[data-famille]{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"p p" "mode mode" "val val" "sonde sonde" "nom serie" "etal ctrl";padding:14px 14px 16px 18px}
+  #insituCard .insituTable tbody tr[data-famille]>td:nth-child(2){justify-self:start;text-align:left}
+}
+/* Intitulés illustrés : le pictogramme reste dans le fil du texte, le libellé peut passer à la ligne sans déborder */
+:is(#missionCard,#mediaCard,#specificCard,#siteCard,#obsCard,#signCard).ficheIllustree .field>label.avecPicTitre{display:block}
+:is(#missionCard,#mediaCard,#specificCard,#siteCard,#obsCard,#signCard).ficheIllustree .field>label.avecPicTitre>.picTitre{display:inline-grid;vertical-align:-8px;margin-right:8px}
+:is(#missionCard,#mediaCard,#specificCard,#siteCard,#obsCard,#signCard).ficheIllustree .field>label.avecPicTitre .badgeAuto,
+:is(#missionCard,#mediaCard,#specificCard,#siteCard,#obsCard,#signCard).ficheIllustree .field>label.avecPicTitre>span:not(.picTitre){white-space:normal}
+@media(max-width:599px){.spGroupe.spDroite{flex-wrap:wrap;max-width:100%}}
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(3)>input{min-height:60px;padding:0 14px!important;border-radius:12px;background:var(--fam-fond)!important;box-shadow:inset 0 0 0 1px var(--fam-trait)!important}
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(3)>input:focus{background:#fff!important;box-shadow:inset 0 0 0 2px var(--fam-ic)!important}
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(3):focus-within{box-shadow:inset 0 0 0 1.5px var(--fam-trait)!important}
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(3)::after{align-self:center}
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(3){align-items:center}
+#insituCard .insituTable tbody tr[data-famille]>td:nth-child(7){align-self:end}
