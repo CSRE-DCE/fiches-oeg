@@ -650,6 +650,7 @@
   // Éléments communs (viewBox 1200 × 100 ; l'essentiel est dessiné au centre, x 320 → 880, visible sur tablette comme sur téléphone)
   const eau=(y)=>'<path d="M0 '+y+'C150 '+(y-6)+' 300 '+(y+6)+' 450 '+y+'S750 '+(y-6)+' 900 '+y+' 1100 '+(y+5)+' 1200 '+y+'V100H0Z" fill="#4FA3D9" opacity=".3"/>';
   const T='fill="currentColor"',S='fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
+  const SB='fill="#fff" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"'; // trait sur fond blanc (un attribut fill en double rend l'image invalide)
   const thermo=(x,y,h,niv)=>'<g '+S+' stroke-width="3"><path d="M'+(x-5)+' '+y+'v'+h+'a10 10 0 1 0 10 0v-'+h+'a5 5 0 0 0-10 0z" fill="#fff"/></g><circle cx="'+x+'" cy="'+(y+h+8)+'" r="6" '+T+'/><rect x="'+(x-2)+'" y="'+(y+h*(1-niv))+'" width="4" height="'+(h*niv+4)+'" '+T+'/>'+
     [0,1,2,3].map(k=>'<path d="M'+(x+5)+' '+(y+6+k*h/4)+'h5" '+S+' stroke-width="2"/>').join('');
   const nuage=(x,y,k,o)=>'<path d="M'+x+' '+y+'a'+12*k+' '+12*k+' 0 0 1 '+22*k+'-6 '+11*k+' '+11*k+' 0 0 1 '+20*k+' 6 '+8*k+' '+8*k+' 0 0 1 0 '+16*k+'h-'+46*k+'a'+8*k+' '+8*k+' 0 0 1 '+4*k+'-16z" fill="#fff" opacity="'+o+'"/>';
@@ -678,13 +679,13 @@
       [[180,62,'+'],[260,76,'−'],[360,60,'+'],[840,64,'−'],[930,76,'+'],[1040,60,'−']].forEach(([x,y,t])=>h+='<circle cx="'+x+'" cy="'+y+'" r="10" fill="#fff" opacity=".8"/><text x="'+x+'" y="'+(y+6)+'" text-anchor="middle" font-size="16" font-weight="800" '+T+'>'+t+'</text>');
       return h},
     // Salinité : sel versé dans l'eau, ions Na⁺ et Cl⁻ dissous
-    sal:()=>{let h=eau(56)+'<g transform="translate(0 10) rotate(25 600 22)"><path d="M584 8h32l-4 34h-24z" fill="#fff" '+S+' stroke-width="3"/><path d="M582 8h36v-6h-36z" '+T+'/><circle cx="594" cy="5" r="1.5" fill="#fff"/><circle cx="600" cy="5" r="1.5" fill="#fff"/><circle cx="606" cy="5" r="1.5" fill="#fff"/></g>';
+    sal:()=>{let h=eau(56)+'<g transform="translate(0 10) rotate(25 600 22)"><path d="M584 8h32l-4 34h-24z" '+SB+' stroke-width="3"/><path d="M582 8h36v-6h-36z" '+T+'/><circle cx="594" cy="5" r="1.5" fill="#fff"/><circle cx="600" cy="5" r="1.5" fill="#fff"/><circle cx="606" cy="5" r="1.5" fill="#fff"/></g>';
       [[574,44],[566,50],[580,52],[560,40]].forEach(([x,y])=>h+='<rect x="'+x+'" y="'+y+'" width="5" height="5" '+T+'/>');
       [[420,74,'Na⁺'],[500,86,'Cl⁻'],[690,76,'Na⁺'],[780,88,'Cl⁻'],[220,78,'Cl⁻'],[980,78,'Na⁺']].forEach(([x,y,t])=>h+='<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="15" font-weight="800" '+T+' opacity=".8">'+t+'</text>');
       return h},
     // Oxygène dissous : molécules d'O₂ et bulles dans l'eau
     o2:()=>{let h=eau(30)+'<g class="insBulles">';
-      [[420,58],[540,46],[660,64],[780,50],[260,62],[940,60]].forEach(([x,y],k)=>h+='<g opacity="'+(k<4?1:.6)+'"><circle cx="'+(x-8)+'" cy="'+y+'" r="11" fill="#fff" '+S+' stroke-width="2.5"/><circle cx="'+(x+8)+'" cy="'+y+'" r="11" fill="#fff" '+S+' stroke-width="2.5"/><text x="'+(x-8)+'" y="'+(y+5)+'" text-anchor="middle" font-size="12" font-weight="800" '+T+'>O</text><text x="'+(x+8)+'" y="'+(y+5)+'" text-anchor="middle" font-size="12" font-weight="800" '+T+'>O</text></g>');
+      [[420,58],[540,46],[660,64],[780,50],[260,62],[940,60]].forEach(([x,y],k)=>h+='<g opacity="'+(k<4?1:.6)+'"><circle cx="'+(x-8)+'" cy="'+y+'" r="11" '+SB+' stroke-width="2.5"/><circle cx="'+(x+8)+'" cy="'+y+'" r="11" '+SB+' stroke-width="2.5"/><text x="'+(x-8)+'" y="'+(y+5)+'" text-anchor="middle" font-size="12" font-weight="800" '+T+'>O</text><text x="'+(x+8)+'" y="'+(y+5)+'" text-anchor="middle" font-size="12" font-weight="800" '+T+'>O</text></g>');
       for(let i=0;i<16;i++){const x=40+i*75+rnd(i)*30,y=40+rnd(i+11)*44,r=2.5+rnd(i+6)*4;h+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="#fff" stroke-width="2"/>'}
       return h+'</g>'},
     // Saturation en oxygène : jauge 0 → 100 % au-dessus de l'eau oxygénée
