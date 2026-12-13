@@ -735,8 +735,21 @@
     });
   }
 
+  /* =====================================================================
+     10. Filet discret entre chaque groupe (intitulé + sa saisie) : la première rangée de chaque carte n'en a pas
+     ===================================================================== */
+  function filetsGroupes(){
+    for(const id of ['missionCard','mediaCard','sampleCard','specificCard','siteCard','obsCard','signCard']){
+      const c=document.getElementById(id);if(!c||!c.getClientRects().length)continue;
+      const f=[...c.querySelectorAll('.field')].filter(x=>!x.closest('.sedimentPanel,.field .field')&&x.getClientRects().length);
+      if(!f.length)continue;
+      const haut=Math.min(...f.map(x=>Math.round(x.getBoundingClientRect().top)));
+      f.forEach(x=>{x.classList.add('avecFilet');x.classList.toggle('premierRang',Math.round(x.getBoundingClientRect().top)<=haut+4)});
+    }
+  }
+
   /* ---------- Relais commun ---------- */
-  function cycle(){preparerChamps();appliquerEtapes();brancherEnregistrement();dessinerT();planPhotos();illustrerFiche();geoViseur();paysageStation();bandesParametres()}
+  function cycle(){preparerChamps();appliquerEtapes();brancherEnregistrement();dessinerT();planPhotos();illustrerFiche();geoViseur();paysageStation();bandesParametres();filetsGroupes()}
   setInterval(cycle,1500);
   document.addEventListener('DOMContentLoaded',cycle);
   document.addEventListener('change',()=>setTimeout(cycle,60),true);
