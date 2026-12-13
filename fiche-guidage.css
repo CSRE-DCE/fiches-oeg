@@ -969,3 +969,16 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 .sedimentPanel :is(label.radio,label.check).avecPicChoix:has(>input:checked),.sedimentPanel .choixRapides .choix.avecPicChoix.on,
 .sedimentPanel label.radio:has(input:checked),.sedimentPanel label.check:has(input:checked){background:var(--sed)!important;color:#fff!important;box-shadow:0 3px 10px rgba(122,74,30,.28)!important}
 .sedimentPanel :is(input,select,textarea):focus{outline-color:var(--sed)}
+/* Sédiments : boutons de choix aux couleurs marron (non choisis : fond sable, texte marron) */
+.sedimentPanel :is(label.radio,label.check).avecPicChoix:not(:has(>input:checked)),.sedimentPanel .choixRapides .choix.avecPicChoix:not(.on){background:#EFE1CF!important;color:var(--sed)!important}
+.sedimentPanel :is(label.radio,label.check).avecPicChoix:not(:has(>input:checked)):active{background:#E5D2BA!important}
+
+/* Rubrique 2 : nom de la station sur un paysage de cours d'eau */
+.stationVedette.avecPaysage{position:relative;overflow:hidden;min-height:250px;padding:22px 24px 120px;border:0;border-radius:20px;background:#EAF6FB;isolation:isolate}
+.stationVedette.avecPaysage .svPaysage{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.stationVedette.avecPaysage .svNom{font-size:clamp(28px,5.4vw,44px);text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.stationVedette.avecPaysage .svSous{color:#4A5B68}
+.svReflets{animation:svReflet 3.5s ease-in-out infinite alternate}
+@keyframes svReflet{from{transform:translateX(-10px);opacity:.6}to{transform:translateX(10px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.svReflets{animation:none}}
+@media(max-width:599px){.stationVedette.avecPaysage{min-height:210px;padding:16px 16px 96px}}

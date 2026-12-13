@@ -616,8 +616,32 @@
     if(pr)pr.textContent=d==null?'':'± '+d+' m';
   }
 
+  /* =====================================================================
+     8. Rubrique 2 : le nom de la station en grand sur un paysage de cours d'eau (écran seulement)
+     ===================================================================== */
+  function paysageStation(){
+    const v=document.querySelector('#autoCard .stationVedette');if(!v||v.querySelector('.svPaysage'))return;
+    const arbres=(y0,n,graine,c1,c2)=>{let h='';for(let i=0;i<n;i++){const x=i*(1240/n)-20+((i*graine)%23),r=26+((i*7+graine)%18),y=y0-((i*13+graine)%14);
+      h+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(i%3?c1:c2)+'"/>'}return h};
+    v.insertAdjacentHTML('afterbegin','<svg class="guide svPaysage" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'+
+      '<defs><linearGradient id="svCiel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAF6FB"/><stop offset="1" stop-color="#FBFDFE"/></linearGradient>'+
+      '<linearGradient id="svEau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9D8EF"/><stop offset="1" stop-color="#4E9FD6"/></linearGradient></defs>'+
+      '<rect width="1200" height="420" fill="url(#svCiel)"/>'+
+      '<circle cx="1040" cy="120" r="46" fill="#FFE7A3" opacity=".75"/>'+
+      '<path d="M0 250C150 200 300 215 430 235S700 190 860 215 1100 195 1200 225V420H0Z" fill="#CFE6DA"/>'+
+      '<path d="M0 275C180 245 330 262 500 270S820 245 1000 262 1150 255 1200 262V420H0Z" fill="#A7D3BD"/>'+
+      arbres(300,26,5,'#6DB08E','#5A9F7E')+
+      '<rect y="298" width="1200" height="122" fill="#4F9675"/>'+
+      arbres(350,20,11,'#3E8565','#4F9675')+
+      '<path d="M655 296C690 318 600 332 640 352S820 384 790 420H330C380 392 450 372 520 352S620 316 625 296Z" fill="url(#svEau)"/>'+
+      '<g class="svReflets" fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity=".75"><path d="M600 330h34M560 360h52M500 392h70M680 384h44M640 404h60" stroke-width="3"/></g>'+
+      '<path d="M0 420V392C120 380 230 400 330 420Z" fill="#3B7A5C"/><path d="M1200 420V386C1080 376 930 398 790 420Z" fill="#3B7A5C"/>'+
+      '</svg>');
+    v.classList.add('avecPaysage');
+  }
+
   /* ---------- Relais commun ---------- */
-  function cycle(){preparerChamps();appliquerEtapes();brancherEnregistrement();dessinerT();planPhotos();illustrerFiche();geoViseur()}
+  function cycle(){preparerChamps();appliquerEtapes();brancherEnregistrement();dessinerT();planPhotos();illustrerFiche();geoViseur();paysageStation()}
   setInterval(cycle,1500);
   document.addEventListener('DOMContentLoaded',cycle);
   document.addEventListener('change',()=>setTimeout(cycle,60),true);
