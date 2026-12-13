@@ -984,3 +984,7 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 @media(max-width:599px){.stationVedette.avecPaysage{min-height:210px;padding:16px 16px 96px}}
 #autoCard.ficheIllustree .field>label.avecPicTitre{display:block}
 #autoCard.ficheIllustree .field>label.avecPicTitre>.picTitre{display:inline-grid;vertical-align:-8px;margin-right:8px}
+/* Mesures in situ (écran) : température de l'air juste après la température de l'eau ; la fiche imprimée garde son ordre */
+#insituCard .insituTable tbody tr{order:2}
+#insituCard .insituTable tbody tr:has(#iv_ph){order:0}
+#insituCard .insituTable tbody tr:is(:has(#iv_temp),:has(#iv_air)){order:1}
