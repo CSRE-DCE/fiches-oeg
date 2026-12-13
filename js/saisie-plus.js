@@ -647,19 +647,59 @@
      ===================================================================== */
   const rnd=k=>{const x=Math.sin(k*91.7)*43758.5453;return x-Math.floor(x)};
   const vaguesB=(y,a)=>{let d='M-20 '+y;for(let x=-20;x<1240;x+=80)d+='q20 -'+a+' 40 0t40 0';return '<path d="'+d+'" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'};
+  // Éléments communs (viewBox 1200 × 100 ; l'essentiel est dessiné au centre, x 320 → 880, visible sur tablette comme sur téléphone)
+  const eau=(y)=>'<path d="M0 '+y+'C150 '+(y-6)+' 300 '+(y+6)+' 450 '+y+'S750 '+(y-6)+' 900 '+y+' 1100 '+(y+5)+' 1200 '+y+'V100H0Z" fill="#4FA3D9" opacity=".3"/>';
+  const T='fill="currentColor"',S='fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
+  const thermo=(x,y,h,niv)=>'<g '+S+' stroke-width="3"><path d="M'+(x-5)+' '+y+'v'+h+'a10 10 0 1 0 10 0v-'+h+'a5 5 0 0 0-10 0z" fill="#fff"/></g><circle cx="'+x+'" cy="'+(y+h+8)+'" r="6" '+T+'/><rect x="'+(x-2)+'" y="'+(y+h*(1-niv))+'" width="4" height="'+(h*niv+4)+'" '+T+'/>'+
+    [0,1,2,3].map(k=>'<path d="M'+(x+5)+' '+(y+6+k*h/4)+'h5" '+S+' stroke-width="2"/>').join('');
+  const nuage=(x,y,k,o)=>'<path d="M'+x+' '+y+'a'+12*k+' '+12*k+' 0 0 1 '+22*k+'-6 '+11*k+' '+11*k+' 0 0 1 '+20*k+' 6 '+8*k+' '+8*k+' 0 0 1 0 '+16*k+'h-'+46*k+'a'+8*k+' '+8*k+' 0 0 1 '+4*k+'-16z" fill="#fff" opacity="'+o+'"/>';
   const MOTIFS={
-    ph:()=>{let h='';const c=['#E53935','#F4511E','#FB8C00','#FDD835','#C0CA33','#7CB342','#43A047','#00897B','#039BE5','#1E88E5','#3949AB','#5E35B1','#8E24AA','#6A1B9A'];
-      c.forEach((col,i)=>h+='<rect x="'+(i*1200/14)+'" y="70" width="'+(1200/14+1)+'" height="9" fill="'+col+'" opacity=".55"/>');
-      for(let i=0;i<9;i++){const x=80+i*135+rnd(i)*40,y=26+rnd(i+9)*24,r=7+rnd(i+3)*6;h+='<path d="M'+x+' '+(y-r*1.8)+'C'+(x-r)+' '+(y-r*.4)+' '+(x-r)+' '+(y+r)+' '+x+' '+(y+r)+'C'+(x+r)+' '+(y+r)+' '+(x+r)+' '+(y-r*.4)+' '+x+' '+(y-r*1.8)+'Z" fill="currentColor" opacity=".35"/>'}
+    // pH : l'échelle de 0 à 14, de l'acide (rouge) au basique (violet), et une goutte posée sur la valeur neutre
+    ph:()=>{const c=['#D32F2F','#E64A19','#F57C00','#FFA000','#FBC02D','#C0CA33','#7CB342','#43A047','#00897B','#00ACC1','#039BE5','#1E88E5','#3949AB','#5E35B1','#8E24AA'];
+      let h='';const x0=320,w=560/15;c.forEach((col,i)=>{h+='<rect x="'+(x0+i*w)+'" y="44" width="'+(w+.5)+'" height="26" fill="'+col+'"/><text x="'+(x0+i*w+w/2)+'" y="62" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">'+i+'</text>'});
+      h+='<rect x="'+x0+'" y="44" width="560" height="26" rx="6" fill="none" stroke="#fff" stroke-width="2"/>';
+      h+='<text x="'+(x0+4)+'" y="36" font-size="13" font-weight="800" '+T+'>ACIDE</text><text x="600" y="36" text-anchor="middle" font-size="13" font-weight="800" '+T+'>NEUTRE</text><text x="'+(x0+556)+'" y="36" text-anchor="end" font-size="13" font-weight="800" '+T+'>BASIQUE</text>';
+      [[110,40],[170,62],[1040,44],[1110,64]].forEach(([x,y])=>h+='<path d="M'+x+' '+(y-14)+'c-8 11-9 15-9 18a9 9 0 0 0 18 0c0-3-1-7-9-18z" '+T+' opacity=".3"/>');
       return h},
-    temp:()=>vaguesB(40,9)+vaguesB(62,7)+'<g fill="none" stroke="currentColor" stroke-width="3" opacity=".7"><path d="M1040 14v34a10 10 0 1 0 8 0V14a4 4 0 0 0-8 0z"/><path d="M820 20v30a9 9 0 1 0 7 0V20a3.5 3.5 0 0 0-7 0z"/></g>',
-    air:()=>{let h='<circle cx="1060" cy="34" r="20" fill="currentColor" opacity=".35"/>';[[180,38],[460,26],[760,44],[1180,30]].forEach(([x,y],i)=>h+='<path d="M'+x+' '+y+'a14 14 0 0 1 26-6 12 12 0 0 1 20 10h-60a10 10 0 0 1 14-4z" fill="currentColor" opacity=".3"/>');return h+vaguesB(72,5)},
-    cond:()=>{let h=vaguesB(60,7);for(let i=0;i<10;i++){const x=60+i*120+rnd(i)*30,y=16+rnd(i+5)*24;h+=(i%3==0?'<path d="M'+x+' '+y+'l-8 16h9l-6 14 16-20h-9l6-10z" fill="currentColor" opacity=".45"/>':'<text x="'+x+'" y="'+(y+14)+'" font-size="20" font-weight="800" fill="currentColor" opacity=".4">'+(i%2?'+':'−')+'</text>')}return h},
-    sal:()=>{let h=vaguesB(64,6);for(let i=0;i<12;i++){const x=40+i*100+rnd(i)*40,y=12+rnd(i+2)*30,t=8+rnd(i+7)*8;h+='<rect x="'+x+'" y="'+y+'" width="'+t+'" height="'+t+'" transform="rotate('+Math.round(rnd(i+4)*45)+' '+(x+t/2)+' '+(y+t/2)+')" fill="none" stroke="currentColor" stroke-width="2.5" opacity=".5"/>'}return h},
-    o2:(g=0,n=22)=>{let h=vaguesB(70,6)+'<g class="insBulles">';for(let i=0;i<n;i++){const x=20+i*(1200/n)+rnd(i+g)*30,y=14+rnd(i+11+g)*46,r=3+rnd(i+6+g)*7;h+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="currentColor" stroke-width="2.2" opacity=".5"/>'}return h+'</g>'},
-    o2b:()=>MOTIFS.o2(50,34),
-    turb:()=>{let h='<defs><linearGradient id="insTurb" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#8A6E4B" stop-opacity=".35"/></linearGradient></defs><rect width="1200" height="100" fill="url(#insTurb)"/>';
-      for(let i=0;i<70;i++){const x=rnd(i)*1200,y=8+rnd(i+30)*70;h+='<circle cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="'+(1.5+rnd(i+60)*2.5*(x/1200)+.5).toFixed(1)+'" fill="currentColor" opacity="'+(.15+.5*x/1200).toFixed(2)+'"/>'}return h}
+    // Température de l'eau : thermomètres plongés dans l'eau
+    temp:()=>eau(52)+'<path d="M0 52C150 46 300 58 450 52S750 46 900 52 1100 57 1200 52" '+S+' stroke-width="3" opacity=".6"/>'+
+      thermo(440,10,44,.45)+thermo(600,6,48,.6)+thermo(760,10,44,.5)+
+      [[120,70],[220,62],[960,68],[1080,62]].map(([x,y])=>'<path d="M'+x+' '+y+'q12-6 24 0t24 0" '+S+' stroke-width="2.5" opacity=".55"/>').join(''),
+    // Température de l'air : thermomètre dehors, soleil, nuages, vent
+    air:()=>'<circle cx="420" cy="36" r="18" fill="#FFD54F" opacity=".9"/>'+[0,1,2,3,4,5,6,7].map(k=>{const a=k*Math.PI/4;return '<path d="M'+(420+Math.cos(a)*24)+' '+(36+Math.sin(a)*24)+'L'+(420+Math.cos(a)*31)+' '+(36+Math.sin(a)*31)+'" stroke="#FFB300" stroke-width="3" stroke-linecap="round"/>'}).join('')+
+      nuage(720,30,1.4,.95)+nuage(200,26,1.1,.85)+nuage(980,34,1.2,.85)+
+      thermo(600,8,50,.7)+'<path d="M480 74q30-8 60 0M660 70q40-10 80 0M820 76q30-8 60 0" '+S+' stroke-width="2.5" opacity=".5"/>'+
+      '<path d="M0 84H1200" '+S+' stroke-width="3" opacity=".35"/>',
+    // Conductivité : deux électrodes dans l'eau, le courant passe grâce aux ions
+    cond:()=>{let h=eau(40)+'<g '+S+' stroke-width="3"><path d="M520 12V30M680 12V30M520 12H580M620 12H680"/><path d="M592 4l-10 10h10l-8 10 18-14h-10l8-6z" '+T+' stroke="none"/></g>'+
+        '<rect x="512" y="30" width="16" height="50" rx="3" '+T+'/><rect x="672" y="30" width="16" height="50" rx="3" '+T+'/>'+
+        '<text x="546" y="56" font-size="22" font-weight="800" '+T+'>+</text><text x="636" y="72" font-size="24" font-weight="800" '+T+'>−</text>'+
+        '<path d="M548 70h26M566 64l8 6-8 6M652 50h-26M634 44l-8 6 8 6" '+S+' stroke-width="2.5"/>';
+      [[180,62,'+'],[260,76,'−'],[360,60,'+'],[840,64,'−'],[930,76,'+'],[1040,60,'−']].forEach(([x,y,t])=>h+='<circle cx="'+x+'" cy="'+y+'" r="10" fill="#fff" opacity=".8"/><text x="'+x+'" y="'+(y+6)+'" text-anchor="middle" font-size="16" font-weight="800" '+T+'>'+t+'</text>');
+      return h},
+    // Salinité : sel versé dans l'eau, ions Na⁺ et Cl⁻ dissous
+    sal:()=>{let h=eau(56)+'<g transform="translate(0 10) rotate(25 600 22)"><path d="M584 8h32l-4 34h-24z" fill="#fff" '+S+' stroke-width="3"/><path d="M582 8h36v-6h-36z" '+T+'/><circle cx="594" cy="5" r="1.5" fill="#fff"/><circle cx="600" cy="5" r="1.5" fill="#fff"/><circle cx="606" cy="5" r="1.5" fill="#fff"/></g>';
+      [[574,44],[566,50],[580,52],[560,40]].forEach(([x,y])=>h+='<rect x="'+x+'" y="'+y+'" width="5" height="5" '+T+'/>');
+      [[420,74,'Na⁺'],[500,86,'Cl⁻'],[690,76,'Na⁺'],[780,88,'Cl⁻'],[220,78,'Cl⁻'],[980,78,'Na⁺']].forEach(([x,y,t])=>h+='<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="15" font-weight="800" '+T+' opacity=".8">'+t+'</text>');
+      return h},
+    // Oxygène dissous : molécules d'O₂ et bulles dans l'eau
+    o2:()=>{let h=eau(30)+'<g class="insBulles">';
+      [[420,58],[540,46],[660,64],[780,50],[260,62],[940,60]].forEach(([x,y],k)=>h+='<g opacity="'+(k<4?1:.6)+'"><circle cx="'+(x-8)+'" cy="'+y+'" r="11" fill="#fff" '+S+' stroke-width="2.5"/><circle cx="'+(x+8)+'" cy="'+y+'" r="11" fill="#fff" '+S+' stroke-width="2.5"/><text x="'+(x-8)+'" y="'+(y+5)+'" text-anchor="middle" font-size="12" font-weight="800" '+T+'>O</text><text x="'+(x+8)+'" y="'+(y+5)+'" text-anchor="middle" font-size="12" font-weight="800" '+T+'>O</text></g>');
+      for(let i=0;i<16;i++){const x=40+i*75+rnd(i)*30,y=40+rnd(i+11)*44,r=2.5+rnd(i+6)*4;h+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="#fff" stroke-width="2"/>'}
+      return h+'</g>'},
+    // Saturation en oxygène : jauge 0 → 100 % au-dessus de l'eau oxygénée
+    o2b:()=>{let h=eau(52)+'<rect x="360" y="14" width="480" height="18" rx="9" fill="#fff"/><rect x="360" y="14" width="370" height="18" rx="9" '+T+' opacity=".75"/><rect x="360" y="14" width="480" height="18" rx="9" '+S+' stroke-width="2"/>'+
+        '<text x="360" y="46" font-size="12" font-weight="700" '+T+'>0 %</text><text x="600" y="46" text-anchor="middle" font-size="12" font-weight="700" '+T+'>50 %</text><text x="840" y="46" text-anchor="end" font-size="12" font-weight="700" '+T+'>100 %</text>'+
+        '<text x="740" y="28" font-size="13" font-weight="800" fill="#fff">O₂</text><g class="insBulles">';
+      for(let i=0;i<24;i++){const x=20+i*50+rnd(i+3)*24,y=62+rnd(i+20)*26,r=2.5+rnd(i+9)*5;h+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="#fff" stroke-width="2"/>'}
+      return h+'</g>'},
+    // Turbidité : faisceau lumineux diffusé par les particules en suspension, eau de plus en plus trouble
+    turb:()=>{let h='<defs><linearGradient id="insTurb" x1="0" x2="1"><stop offset="0" stop-color="#CFE3EE"/><stop offset="1" stop-color="#9C8463"/></linearGradient></defs><rect y="20" width="1200" height="80" fill="url(#insTurb)" opacity=".55"/>'+
+        '<path d="M360 46L860 36V66L360 58Z" fill="#FFF3B0" opacity=".85"/><circle cx="350" cy="52" r="14" fill="#FFD54F"/><circle cx="350" cy="52" r="14" '+S+' stroke-width="2.5"/>'+
+        '<rect x="862" y="36" width="14" height="30" rx="3" '+T+'/>';
+      for(let i=0;i<60;i++){const x=rnd(i)*1200,y=24+rnd(i+30)*64;h+='<circle cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="'+(1.5+2.5*x/1200).toFixed(1)+'" '+T+' opacity="'+(.25+.5*x/1200).toFixed(2)+'"/>'}
+      [[480,50],[600,44],[720,58]].forEach(([x,y])=>h+='<circle cx="'+x+'" cy="'+y+'" r="3.5" '+T+'/><path d="M'+x+' '+y+'l-10-16M'+x+' '+y+'l12-14M'+x+' '+y+'l8 16" stroke="#FFC107" stroke-width="2" stroke-linecap="round"/>');
+      return h}
   };
   const PARAM_MOTIF={iv_ph:'ph',iv_temp:'temp',iv_air:'air',iv_cond:'cond',iv_sal:'sal',iv_o2mg:'o2',iv_o2pc:'o2b',iv_turb_1:'turb'};
   function bandesParametres(){
