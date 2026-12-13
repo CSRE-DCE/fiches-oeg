@@ -2,7 +2,10 @@ const $=id=>document.getElementById(id), val=id=>($(id)?.value||'');
 
 const LS='oeg_field_v7';
 const LSC='oeg_custom_v7';
-const OEG_PRELEVEURS=['PF','AA','SM','ML','MG','MB'];
+// Préleveurs proposés pour l'Office de l'Eau de Guyane, dans l'ordre d'affichage
+const OEG_PRELEVEURS=['PF','SM','ML','AA'];
+// Anciens préleveurs OEG : plus proposés, mais toujours reconnus sur les fiches existantes (contrôle qualité)
+const OEG_PRELEVEURS_HISTO=[...OEG_PRELEVEURS,'MG','MB'];
 const PRELEVEURS_BY_ORG={HYDRECO:['DB','NB','EV','ER','YK','FC','HL','NG','GQ','FCh'],NBC:['ML','FD','FR','JN','RC'],DGTM:['OPC','MM']};
 const PRELEVEUR_ORGS=Object.keys(PRELEVEURS_BY_ORG);
 
