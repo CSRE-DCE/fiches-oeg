@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <circle cx="256" cy="256" r="248" fill="#0B5394" />
+
+  
+  <g fill="none" stroke="#AED6F1" stroke-width="18" stroke-linecap="round">
+    <path d="M 76 346 C 110 378, 158 378, 196 352 C 234 326, 278 326, 316 352 C 354 378, 402 378, 436 346" />
+    <path d="M 76 382 C 110 414, 158 414, 196 388 C 234 362, 278 362, 316 388 C 354 414, 402 414, 436 382" />
+    <path d="M 76 418 C 110 450, 158 450, 196 424 C 234 398, 278 398, 316 424 C 354 450, 402 450, 436 418" />
+  </g>
+
+  
+  <rect x="126" y="82" width="204" height="228" rx="22" fill="#FFFFFF" />
+
+  
+  <path d="M 184 114 C 184 114, 154 150, 154 172 C 154 189, 167 202, 184 202 C 201 202, 214 189, 214 172 C 214 150, 184 114, 184 114 Z" fill="#0B5394" />
+
+  
+  <line x1="234" y1="142" x2="298" y2="142" stroke="#0B5394" stroke-width="15" stroke-linecap="round" />
+  <line x1="234" y1="180" x2="286" y2="180" stroke="#AED6F1" stroke-width="14" stroke-linecap="round" />
+  <line x1="158" y1="236" x2="268" y2="236" stroke="#AED6F1" stroke-width="14" stroke-linecap="round" />
+  <line x1="158" y1="274" x2="236" y2="274" stroke="#AED6F1" stroke-width="14" stroke-linecap="round" />
+
+  
+  <circle cx="352" cy="244" r="64" fill="#0B5394" />
+  <circle cx="352" cy="244" r="54" fill="#AED6F1" />
+  <polyline points="326,244 344,262 380,224" fill="none" stroke="#0B5394" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -447,7 +447,11 @@
     const c=$('stationCollante');if(!c)return;
     const v=document.querySelector('#autoCard .stationVedette'),top=document.querySelector('.top');
     const surFiche=$('new')?.classList.contains('active');
-    const ht=top?top.getBoundingClientRect().bottom:0;
+    let ht=top?top.getBoundingClientRect().bottom:0;
+    // Onglets collés sous le bandeau du haut (en-tête réduit au défilement) : le bandeau station se place
+    // dessous, sinon il glissait sous les onglets
+    const tb=document.querySelector('.tabs')?.getBoundingClientRect();
+    if(tb&&tb.height&&tb.top<=ht+1&&tb.bottom>ht)ht=tb.bottom;
     const montre=!!(v&&surFiche&&v.getBoundingClientRect().bottom<ht+4);
     c.style.top=Math.max(0,ht)+'px';
     boutonVides();

@@ -399,8 +399,342 @@
       '<div class="tvActions"><button type="button" class="btn ghost small tvModifier">Modifier</button><button type="button" class="btn ghost small tvEffacer">Effacer la tournée</button></div>';
   }
 
+  /* =====================================================================
+     5. Photos du site placées autour d'un petit plan de la rivière
+     Courant de gauche à droite : amont à gauche, aval à droite, rive gauche en haut (à gauche en regardant
+     vers l'aval), rive droite en bas. Seule la disposition change (fiche-guidage.css) : prise de vue et
+     classement des photos restent ceux de js/people-stations-core.js.
+     ===================================================================== */
+  const VUES=['Amont','Aval','Rive gauche','Rive droite'];
+  // Petit paysage de rivière vu du dessus : berges en herbe avec arbres, grève de sable, eau qui s'écoule
+  // de gauche à droite (vaguelettes animées, immobiles si l'appareil demande moins d'animations).
+  // Plan sobre : un ruban d'eau bleu entre deux berges, des filets de courant qui défilent d'amont (gauche) vers l'aval (droite)
+  function riviereSvg(){
+    const W=1200,H=700,filets=[[292,'a'],[318,'b'],[346,'c'],[372,'a'],[398,'b'],[424,'c']];
+    const lignes=filets.map(([y,v],k)=>'<path class="pgFilet pgF'+v+'" d="M-40 '+y+'C200 '+(y-10)+' 400 '+(y+10)+' 600 '+y+'S1000 '+(y-10)+' 1240 '+y+'"/>').join('');
+    return '<svg class="pgPaysage" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+
+      '<defs><linearGradient id="pgEau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE8F6"/><stop offset=".5" stop-color="#B5DCF1"/><stop offset="1" stop-color="#CFE8F6"/></linearGradient></defs>'+
+      '<rect width="'+W+'" height="'+H+'" fill="#F3F7FA"/>'+
+      '<path d="M0 262C250 250 450 274 650 262S1000 250 1200 262V438C1000 450 800 426 600 440S200 450 0 438Z" fill="url(#pgEau)"/>'+
+      '<path d="M0 262C250 250 450 274 650 262S1000 250 1200 262M0 438C200 450 400 426 600 440S1000 450 1200 438" fill="none" stroke="#9CCBE6" stroke-width="3"/>'+
+      '<g fill="none" stroke="#fff" stroke-linecap="round">'+lignes+'</g></svg>';
+  }
+  function planPhotos(){
+    const h=document.querySelector('.photoGroups');if(!h)return;
+    if(!h.classList.contains('planRiviere')){
+      h.classList.add('planRiviere');
+      const r=document.createElement('div');r.className='guide pgRiviere';r.setAttribute('aria-hidden','true');
+      r.innerHTML=riviereSvg()+'<span class="pgEtiquette"><span class="pgFleche">'+ic('suivant')+'</span><span class="pgSens">Sens du courant</span><span class="pgFleche">'+ic('suivant')+'</span></span>';
+      h.prepend(r);
+      const c=document.createElement('div');c.className='guide pgCompte';h.before(c);
+    }
+    const faites=VUES.filter(v=>h.querySelector('.photoGroup[data-vue="'+v+'"]')?.classList.contains('fait')).length;
+    const c=h.previousElementSibling;if(c?.classList.contains('pgCompte')){c.textContent=faites+' / 4 vues';c.classList.toggle('complet',faites===4)}
+  }
+
+  /* =====================================================================
+     6. Échantillonnage (partie 5) : pictogrammes sur les intitulés et sur les choix
+     Écran seulement (éléments .guide, ignorés par la fiche imprimée).
+     ===================================================================== */
+  const G='fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"';
+  const pic=(corps,cls)=>'<svg class="pic '+cls+'" viewBox="0 0 24 24" aria-hidden="true"><g '+G+'>'+corps+'</g></svg>';
+  const P5={
+    goutte:'<path d="M12 3.5s-6 6.6-6 11a6 6 0 0 0 12 0c0-4.4-6-11-6-11z"/>',
+    gouttes:'<path d="M7 4s-3.5 3.8-3.5 6.4a3.5 3.5 0 0 0 7 0C10.5 7.8 7 4 7 4zM17 4s-3.5 3.8-3.5 6.4a3.5 3.5 0 0 0 7 0C20.5 7.8 17 4 17 4zM12 12s-3.5 3.8-3.5 6.4a3.5 3.5 0 0 0 7 0c0-2.6-3.5-6.4-3.5-6.4z"/>',
+    autre:'<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',
+    direct:'<rect x="9" y="2.5" width="6" height="11" rx="1.5"/><path d="M10.5 2.5V1.5h3v1"/><path d="M3 15.5c2-1.5 4 1.5 6 0s4 1.5 6 0 4 1.5 6 0M3 20c2-1.5 4 1.5 6 0s4 1.5 6 0 4 1.5 6 0"/>',
+    seau:'<path d="M4.5 9h15l-1.8 11.5H6.3z"/><path d="M6.5 9a5.5 5.5 0 0 1 11 0"/><path d="M6 13.5h12" stroke-opacity=".5"/>',
+    oui:'<circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.7 2.7 5.3-5.5"/>',
+    non:'<circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/>',
+    pompe:'<rect x="3.5" y="11" width="10" height="9" rx="1.5"/><path d="M8.5 11V6.5h8V20M16.5 9.5h4M18.5 7.5v4M6.5 15.5h4"/>',
+    seringue:'<path d="M18 3l3 3M19.5 4.5l-3 3M16.5 7.5l-9 9-3.5 1 1-3.5 9-9z"/><path d="M5.5 18.5 3 21M10.5 9.5l2 2M8.5 11.5l2 2"/>',
+    glaciere:'<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 12.5h18M9 9V6h6v3"/><path d="M12 14.5v4M10.3 15.5l3.4 2M10.3 17.5l3.4-2" stroke-opacity=".7"/>',
+    camion:'<path d="M2.5 6.5h11v10h-11zM13.5 10h4l3 3.5v3h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/><path d="M8 8.5v5.5M5.6 9.8l4.8 2.9M5.6 12.7l4.8-2.9" stroke-opacity=".8"/>',
+    pastilles:'<circle cx="8" cy="12" r="4.5"/><circle cx="17.5" cy="12" r="3.5"/><path d="M8 9.5v5M6 11.5l2-2 2 2M17.5 10.5v3M16 12l1.5 1.5L19 12"/>',
+    thermo:'<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v7.5"/>',
+    enregistreur:'<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M6.5 14.5l3-3.5 3 2.5 4.5-5.5"/>',
+    feuille:'<path d="M5 19c0-8 5-13.5 14-14-.5 9-6 14-14 14zM5 19l7.5-7.5"/>',
+    metaux:'<path d="M3 18l3-7h12l3 7zM7.5 11l1.5-4h6l1.5 4"/>',
+    flacon:'<path d="M10 2.5h4M10.5 2.5v4L7 11v9a1.5 1.5 0 0 0 1.5 1.5h7A1.5 1.5 0 0 0 17 20v-9l-3.5-4.5v-4"/><path d="M7 14h10"/>',
+    entonnoir:'<path d="M3.5 4h17l-6.5 8v6l-4 2.5V12z"/>',
+    calendrier:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
+    horloge:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
+    eprouvette:'<path d="M7 3h10M8.5 3v16a2 2 0 0 0 2 2h3a2 2 0 0 0 2-2V3M8.5 8h3M8.5 12h3M8.5 16h3"/>',
+    pipette:'<path d="M14.5 3.5l6 6M17.5 6.5l-9 9-3 1 1-3 9-9"/><path d="M5 19.5c0 1-1.5 1.8-1.5 1.8S2 20.5 2 19.5s1.5-2.3 1.5-2.3S5 18.5 5 19.5z"/>',
+    code:'<path d="M4 6v12M7 6v12M10.5 6v12M13 6v12M16.5 6v12M20 6v12"/>',
+    note:'<path d="M5 3.5h10l4 4v13H5z"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4"/>',
+    personne:'<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5a7 7 0 0 1 14 0"/>',
+    chrono:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.5 1.5M9.5 2.5h5M12 2.5v3.5M18.5 6.5l1.5-1.5"/>',
+    batiment:'<path d="M3.5 20.5h17M6 20.5V8.5l6-4.5 6 4.5v12"/><path d="M10 20.5v-5h4v5M9.5 11.5h.01M14.5 11.5h.01"/>',
+    globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.5 5.3 3.5 8.5s-1 6.1-3.5 8.5c-2.5-2.4-3.5-5.3-3.5-8.5s1-6.1 3.5-8.5z"/>',
+    livre:'<path d="M4.5 5.5a2 2 0 0 1 2-2h13v14h-13a2 2 0 0 0-2 2z"/><path d="M4.5 19.5a2 2 0 0 0 2 2h13v-4M8.5 8h7M8.5 11.5h5"/>',
+    version:'<path d="M3.5 12.5V4h8.5l8.5 8.5-8.5 8.5z"/><circle cx="8" cy="8.5" r="1.4"/>',
+    cible:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9"/>',
+    repere:'<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+    equipe:'<circle cx="9" cy="8" r="3"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0"/><circle cx="16.5" cy="9" r="2.4"/><path d="M15.5 14.3a4.6 4.6 0 0 1 5 5.2"/>',
+    insecte:'<ellipse cx="12" cy="14" rx="3.5" ry="5.5"/><circle cx="12" cy="6.3" r="2"/><path d="M8.5 11 4.5 9M8.5 14.5H4M8.5 17.5 5 20M15.5 11l4-2M15.5 14.5H20M15.5 17.5 19 20M11 4.6 9.5 2.5M13 4.6l1.5-2.1"/>',
+    diatomee:'<ellipse cx="12" cy="12" rx="9" ry="4.5"/><path d="M5 12h14M8 9.3v5.4M12 7.5v9M16 9.3v5.4"/>',
+    plante:'<path d="M12 21v-9M12 12c0-4 3-7 7.5-7.5C19 9 16 12 12 12zM12 15.5c0-3-2.5-5.5-6.5-6 .5 3.5 3 6 6.5 6zM5.5 21h13"/>',
+    largeur:'<path d="M6.5 12h11M9 9.5 6.5 12 9 14.5M15 9.5l2.5 2.5-2.5 2.5M3.5 5v14M20.5 5v14"/>',
+    profondeur:'<path d="M3 6c1.5-1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/><path d="M12 9v11M9.5 17.5 12 20l2.5-2.5M6.5 21h11"/>',
+    sediment:'<path d="M3 7.5c3-1.5 6 1.5 9 0s6 1.5 9 0M3 12.5h18M3 17.5h18"/><circle cx="7" cy="15" r=".9"/><circle cx="13" cy="15" r=".9"/><circle cx="17.5" cy="20" r=".9"/><circle cx="9.5" cy="20" r=".9"/>',
+    gants:'<path d="M7.5 21v-4.5L4.5 12a1.5 1.5 0 0 1 2.6-1.5l1.4 2V5a1.5 1.5 0 0 1 3 0v6V3.8a1.5 1.5 0 0 1 3 0V11V5.5a1.5 1.5 0 0 1 3 0V15c0 3-1.5 4.5-2.5 6"/>',
+    regle:'<rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6.5 8v3M10.5 8v4.5M14.5 8v3M18.5 8v4.5"/>',
+    pelle:'<path d="M14 3.5l6.5 6.5M17.2 6.8 10.5 13.5"/><path d="M10.5 13.5c-1.8-1.8-4.3-1.6-5.6-.3l-1.4 1.4c1 3.2 2.9 5.1 6 6l1.4-1.4c1.3-1.3 1.5-3.9-.4-5.7z"/>',
+    benne:'<path d="M12 2.5V8M6.5 8h11l2.5 5.5c-2 2.5-4.7 3.5-8 3.5s-6-1-8-3.5zM12 8v9M9 20.5h6"/>',
+    carotte:'<rect x="8.5" y="2.5" width="7" height="19" rx="1.5"/><path d="M8.5 8h7M8.5 12.5h7M8.5 17h7"/>',
+    tamis:'<ellipse cx="12" cy="8" rx="8.5" ry="3"/><path d="M3.5 8v3c0 1.7 3.8 3 8.5 3s8.5-1.3 8.5-3V8M10 17.5h.01M13.5 19.5h.01M12 21h.01M11.5 16h.01"/>',
+    grains:'<circle cx="7" cy="8" r="2.5"/><circle cx="15.5" cy="7" r="1.8"/><circle cx="11.5" cy="13" r="2"/><circle cx="17" cy="15.5" r="2.6"/><circle cx="6.5" cy="17" r="1.7"/>',
+    grainsFins:'<circle cx="6" cy="7" r="1"/><circle cx="10.5" cy="9" r="1"/><circle cx="15" cy="6.5" r="1"/><circle cx="18" cy="11" r="1"/><circle cx="8" cy="13.5" r="1"/><circle cx="13" cy="13" r="1"/><circle cx="16.5" cy="17" r="1"/><circle cx="10.5" cy="18" r="1"/><circle cx="5.5" cy="18.5" r="1"/>',
+    meteo:'<circle cx="8.5" cy="8.5" r="3.3"/><path d="M8.5 2.3v1.4M2.3 8.5h1.4M4 4l1 1M13 4l-1 1"/><path d="M8.5 20.5h8.5a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6 1.3A2.9 2.9 0 0 0 8.5 20.5z"/>',
+    seuil:'<path d="M2.5 9c1.5-1 3 1 4.5 0s3 1 4.5 0M2.5 13h9V9M11.5 13v7.5M15 17c1.5-1 3 1 5.5 0M15 20.5c1.5-1 3 1 5.5 0M11.5 9.5c1.5 0 3 2 3.5 6"/>',
+    vagues:'<path d="M3 8c1.5-1.3 3 1.3 4.5 0s3-1.3 4.5 0 3 1.3 4.5 0 3-1.3 4.5 0M3 12.5c1.5-1.3 3 1.3 4.5 0s3-1.3 4.5 0 3 1.3 4.5 0 3-1.3 4.5 0M3 17c1.5-1.3 3 1.3 4.5 0s3-1.3 4.5 0 3 1.3 4.5 0 3-1.3 4.5 0"/>',
+    abords:'<path d="M2.5 20h19M7 20v-5M7 15a3.6 3.6 0 1 1 0-7.2A3.6 3.6 0 0 1 7 15zM13 20l2.2-7h3.6l2.2 7"/>',
+    irisation:'<path d="M12 3.5s-6 6.6-6 11a6 6 0 0 0 12 0c0-4.4-6-11-6-11z"/><path d="M9 15.5a3 3 0 0 1 3-3M9.3 18.3a5.5 5.5 0 0 1 5.4-5.6" stroke-opacity=".6"/>',
+    mousse:'<circle cx="8" cy="14.5" r="4"/><circle cx="15.5" cy="10" r="3"/><circle cx="16.5" cy="17.5" r="2"/><circle cx="9" cy="6" r="1.8"/>',
+    branche:'<path d="M3 17.5 21 7M9 14.2 7.5 9.5M14 11.3l3.7 1.4M16.8 9.7l.9-3.7"/>',
+    boue:'<path d="M3 15c2-1.3 3.5 1 5.5 0s3.5-1.3 5.5 0 3.5 1.3 5.5 0M5 19.5h14"/><circle cx="9" cy="9" r="1.6"/><circle cx="14" cy="7" r="2"/>',
+    dechet:'<path d="M6 7.5h12M10 7.5V5h4v2.5M7.5 7.5l1 13h7l1-13M10.5 11v6M13.5 11v6"/>',
+    palette:'<path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.3 0 1.8-.9 1.4-2-.5-1.3.3-2.5 1.7-2.5H17a3.5 3.5 0 0 0 3.5-3.5c0-5-3.8-9-8.5-9z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>',
+    oeil:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+    odeur:'<path d="M7 20.5c0-3 3-3.5 3-7s-3-4-3-7M12 20.5c0-3 3-3.5 3-7s-3-4-3-7M17 20.5c0-3 3-3.5 3-7s-3-4-3-7"/>',
+    ombre:'<circle cx="12" cy="9" r="5.5"/><path d="M12 14.5V21M5 21h14M14.5 21l3-3M9.5 21l3-3"/>',
+    tendance:'<path d="M3 17l5.5-5.5 4 4L21 7"/><path d="M15.5 7H21v5.5"/>',
+    debit:'<path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h6"/>',
+    bouclier:'<path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/><path d="M8.8 12.2 11 14.4l4.2-4.4"/>',
+    blanc:'<path d="M10 2.5h4M10.5 2.5v4L7 11v9a1.5 1.5 0 0 0 1.5 1.5h7A1.5 1.5 0 0 0 17 20v-9l-3.5-4.5v-4"/><path d="M10 16h4" stroke-dasharray="1.5 2"/>',
+    duplicata:'<path d="M4.5 3h4M5 3v3L3 9.5v10a1 1 0 0 0 1 1h5a1 1 0 0 0 1-1v-10L8 6V3M15.5 3h4M16 3v3l-2 3.5v10a1 1 0 0 0 1 1h5a1 1 0 0 0 1-1v-10L19 6V3"/>',
+    outil:'<path d="M15 4.5a4.5 4.5 0 0 0-4.3 5.8L4 17a2.1 2.1 0 0 0 3 3l6.7-6.7A4.5 4.5 0 0 0 19.5 9l-2.8 2.8-3-.5-.5-3L16 5.5a4.5 4.5 0 0 0-1-1z"/>',
+    alerte:'<path d="M12 4 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2h.01"/>',
+    bulle:'<path d="M4 5h16v11H9.5L4 20z"/><path d="M8 9.5h8M8 12.5h5"/>',
+    appareil:'<path d="M3.5 8h3L8 5.5h8L17.5 8h3v11.5h-17z"/><circle cx="12" cy="13.5" r="3.5"/>',
+    crayon:'<path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.5zM14 6.5l3 3"/>',
+    liste:'<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="17.5" r="1"/>',
+    signature:'<path d="M3 16.5c2.5 0 3.5-9 6-9s-1 9 1.5 9 2.5-5 4.5-5 1 4 3 4h3M3 20.5h18"/>',
+    sonde:'<rect x="7" y="2.5" width="10" height="9" rx="2"/><path d="M10 6h4M12 11.5v6.5M10 18h4l-2 3.5z"/>',
+    balance:'<path d="M12 4v16M7 20.5h10M5 7h14M5 7l-2.5 6a2.5 2.5 0 0 0 5 0zM19 7l-2.5 6a2.5 2.5 0 0 0 5 0z"/>',
+    poisson:'<path d="M3 12c3-4.5 9-5.5 14 0-5 5.5-11 4.5-14 0zM17 12l4-3.5v7z"/><circle cx="8" cy="11" r=".9"/>',
+    puits:'<path d="M8 3v18M16 3v18M8 7h8M8 12h8M8 17c1.3-.9 2.7.9 4 0s2.7.9 4 0"/>',
+    adn:'<path d="M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9M9 6.5h6M9 17.5h6"/>',
+    carte:'<path d="M3.5 6.5 9 4l6 2.5 5.5-2.5v13L15 19.5 9 17l-5.5 2.5z"/><path d="M9 4v13M15 6.5v13"/>',
+    usine:'<path d="M3 20.5V11l5 3v-3l5 3v-3l5 3V4h3v16.5z"/><path d="M7 17.5h2M12 17.5h2"/>',
+    microscope:'<path d="M9 3.5h4M10 3.5v8h2v-8M7 20.5h11M11 11.5V14M15.5 20.5a6 6 0 0 0-3-10.5M9 17.5h5"/>'
+  };
+  const CHOIX5={'Ponctuel':'goutte','Composite':'gouttes','Autre':'autre','Direct':'direct','Seau / intermédiaire':'seau','Oui':'oui','Non':'non',
+    'Sous vide à l’aide d’une pompe':'pompe','À l’aide d’une seringue + filtre':'seringue','Glacières + blocs eutectiques':'glaciere',
+    'Véhicule réfrigéré':'camion','Pastilles min/max':'pastilles','Thermomètre flacon':'thermo','Enregistreur':'enregistreur',
+    'Chlorophylle':'feuille','Métaux':'metaux','Déjà présent dans le flacon':'flacon','Glacière + blocs eutectiques':'glaciere',
+    'Autre, préciser':'autre','Autre:':'autre','Intermédiaire (benne à sédiments, pelle…)':'pelle','Drague manuelle':'pelle',
+    'Benne de type « Van Veen »':'benne','Benne de type « Ekman »':'benne','Carottier':'carotte','< 2 mm':'grains','< 0,63 mm':'grainsFins',
+    'RGFG 95 / UTM 22N':'globe','RGFG 95 / UTM 21N':'globe'};
+  // Intitulé → pictogramme (le premier motif qui correspond l'emporte : du plus précis au plus général)
+  const TITRES5=[[/^Code station/i,'code'],[/^Code masse d.eau/i,'goutte'],[/^Bassin/i,'carte'],[/^Statut/i,'version'],[/^Pressions/i,'usine'],[/^Opérateur/i,'batiment'],[/^Type d.échantillonnage|^Méthode d.échantillonnage/i,'flacon'],[/^Mode de prélèvement/i,'seau'],[/^Échantillons filtrés|^Mode de filtration|^Filtre|^Pré-traitement/i,'entonnoir'],
+    [/^Date de filtration/i,'calendrier'],[/^Heure de filtration/i,'horloge'],[/^Volume|^Vf /i,'eprouvette'],
+    [/^Agents de conservation|fixateur/i,'pipette'],[/^ID échantillon|^Identification|^Référence|^Traçabilité/i,'code'],
+    [/^Température|^Suivi (de la )?température/i,'thermo'],[/^Transporteur|^Transport|envoi au laboratoire|arrivée au laboratoire/i,'camion'],
+    [/^Moyen de refroidissement|enceinte réfrigérée/i,'glaciere'],
+    [/^Prélèvement réalisé/i,'flacon'],[/sédiments/i,'sediment'],[/^Heure de début|^Heure début|début purge/i,'chrono'],[/^Durée/i,'chrono'],
+    [/^Heure|^Date (et|\/) heure|^Date \/ heure/i,'horloge'],[/^Date|^Session/i,'calendrier'],[/^Organisme/i,'batiment'],[/^Projection/i,'globe'],
+    [/^Version de la méthode/i,'version'],[/^Procédure|^Méthode$|^Méthode de purge/i,'livre'],
+    [/^X théorique|^Y théorique|^Point de référence|^Zone de prélèvement représentative/i,'cible'],
+    [/^X terrain|^Y terrain|^Lieu précis|^Localisation|^Nature du point/i,'repere'],[/^Préleveur|^Équipe/i,'equipe'],
+    [/^Eau prélevée/i,'goutte'],[/^Invertébrés/i,'insecte'],[/Diatomées/i,'diatomee'],[/macrophytes/i,'plante'],
+    [/^Largeur|^Distance berge/i,'largeur'],[/^Profondeur|^Niveau|^Lecture échelle/i,'profondeur'],[/gants/i,'gants'],[/^Hauteur prélevée/i,'regle'],
+    [/outil de prélèvement|^Moyen d.échantillonnage/i,'pelle'],[/^Granulométrie/i,'grains'],[/tamisage/i,'tamis'],
+    [/^Météo|météorologiques/i,'meteo'],[/seuil/i,'seuil'],[/^Type de prélèvement/i,'seau'],[/hydrolog|marée/i,'vagues'],
+    [/^Aspect des abords/i,'abords'],[/^Irisations/i,'irisation'],[/^Mousse/i,'mousse'],[/ligneux/i,'branche'],[/^Boues/i,'boue'],
+    [/^Autres corps/i,'dechet'],[/^Teinte|^Coloration/i,'palette'],[/^Limpidité|Secchi|^Transparence/i,'oeil'],[/^Odeur/i,'odeur'],
+    [/^Ombrage/i,'ombre'],[/^Tendance débit/i,'tendance'],[/^Débit/i,'debit'],
+    [/^Contrôle qualité|^Type de contrôle/i,'bouclier'],[/^Blanc de terrain/i,'blanc'],[/^Duplicata/i,'duplicata'],[/^Contrôle matériel/i,'outil'],
+    [/incertitude|^Observation inhabituelle/i,'alerte'],[/^Photos/i,'appareil'],[/^Schéma/i,'crayon'],[/^Légende/i,'liste'],[/^Signature/i,'signature'],
+    [/^Boîtier/i,'sonde'],[/^Pompe/i,'pompe'],[/^Poids/i,'balance'],[/capture|pêche/i,'poisson'],[/piézo/i,'puits'],[/ADNe/i,'adn'],
+    [/Phytoplancton/i,'microscope'],[/^Chlorophylle/i,'feuille'],
+    [/^Observations|^Commentaires|^Notes|^Remarques|^Autres informations|^Motif/i,'note']];
+  // Rubriques illustrées : pictogramme devant chaque intitulé, choix sous l'intitulé, sans rond ni case
+  const CARTES_ILLUSTREES=['autoCard','missionCard','mediaCard','sampleCard','specificCard','siteCard','obsCard','signCard'];
+  function illustrerFiche(){
+    [...CARTES_ILLUSTREES,'insituCard'].forEach(id=>{
+      const card=$(id);if(!card||card.classList.contains('hide'))return;
+      const avecChoix=id!=='insituCard';if(avecChoix)card.classList.add('ficheIllustree');
+      card.querySelectorAll('.field > label:not(.radio):not(.check), h3, .sedimentLabel, .gTitre').forEach(l=>{
+        if(l.querySelector('.picTitre')||l.closest('#insituCard table'))return;
+        const t=(l.textContent||'').trim(),m=TITRES5.find(([re])=>re.test(t));if(!m||!P5[m[1]])return;
+        l.insertAdjacentHTML('afterbegin','<span class="guide picTitre">'+pic(P5[m[1]],'picTitreSvg')+'</span>');l.classList.add('avecPicTitre');
+      });
+      if(!avecChoix)return;
+      card.querySelectorAll('label.radio, label.check, .choixRapides .choix:not(.avecPicto)').forEach(l=>{
+        if(l.classList.contains('avecPicChoix'))return;
+        l.classList.add('avecPicChoix');
+        const tx=(l.textContent||'').trim(),k=l.closest('#preleveurs')?'personne':(CHOIX5[tx]||CHOIX5[(l.dataset.v||'').trim()]||(!tx?CHOIX5[(l.querySelector('input')?.value||'').trim()]:null));
+        if(!k||!P5[k])return;
+        const h='<span class="guide picChoix">'+pic(P5[k],'')+'</span>';
+        const inp=l.querySelector('input[type=radio],input[type=checkbox]');if(inp)inp.insertAdjacentHTML('afterend',h);else l.insertAdjacentHTML('afterbegin',h);
+      });
+    });
+    unitesInsitu();
+  }
+  // Mesures in situ : unité affichée dans la case de la valeur (écran seulement, via un attribut)
+  function unitesInsitu(){
+    document.querySelectorAll('#insituCard .insituTable tr[data-famille]').forEach(tr=>{
+      const td=tr.children[2],u=(tr.querySelector('.uniteParam')?.textContent||'').trim();if(!td||td.querySelector('.turbReplicates'))return;
+      if(td.dataset.unite!==u)td.dataset.unite=u;
+    });
+  }
+
+  /* =====================================================================
+     7. « Géolocalise-moi » : viseur GPS (balayage pendant la recherche, repère posé et précision une fois la position relevée)
+     ===================================================================== */
+  function geoViseur(){
+    const b=$('geolocateBtn');if(!b)return;
+    if(!b.querySelector('.grViseur')){
+      b.classList.add('geoViseur');
+      b.insertAdjacentHTML('afterbegin','<span class="guide grViseur" aria-hidden="true"><svg viewBox="0 0 80 80">'+
+        '<defs><linearGradient id="grDeg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00AC9F" stop-opacity=".0"/><stop offset="1" stop-color="#00AC9F" stop-opacity=".85"/></linearGradient></defs>'+
+        '<circle cx="40" cy="40" r="37" class="grFond"/><circle cx="40" cy="40" r="25" class="grAnneau"/><circle cx="40" cy="40" r="13" class="grAnneau"/>'+
+        '<path d="M40 5v12M40 63v12M5 40h12M63 40h12" class="grCroix"/>'+
+        '<g class="grBalayage"><path d="M40 40V3a37 37 0 0 1 32 18.5z" fill="url(#grDeg)"/></g>'+
+        '<circle cx="40" cy="40" r="37" class="grOnde"/>'+
+        '<g class="grRepere"><path d="M40 44c-4.5-5.5-9-10-9-14.5a9 9 0 0 1 18 0c0 4.5-4.5 9-9 14.5z"/><circle cx="40" cy="29.5" r="3.2"/></g>'+
+        '<circle cx="40" cy="40" r="2.6" class="grCentre"/></svg></span>');
+      b.insertAdjacentHTML('beforeend','<span class="guide grEtat"><span class="grBarres" aria-hidden="true"><i></i><i></i><i></i></span><span class="grPrecision"></span></span>');
+      const st=$('geoStatut');if(st)new MutationObserver(geoEtat).observe(st,{childList:true,characterData:true,subtree:true});
+      b.addEventListener('click',()=>{b.classList.add('cherche');b.classList.remove('fait')});
+    }
+    geoEtat();
+  }
+  function geoEtat(){
+    const b=$('geolocateBtn');if(!b||!b.querySelector('.grViseur'))return;
+    const st=($('geoStatut')?.textContent||'').trim(),sm=b.querySelector('.geoTexte small'),pr=b.querySelector('.grPrecision');
+    const xy=!!($('xT')?.value&&$('yT')?.value);
+    const cherche=/^Recherche/.test(st),releve=/^Position relevée/.test(st);
+    b.classList.toggle('cherche',cherche);b.classList.toggle('fait',!cherche&&(releve||xy));
+    let txt='Touchez pour remplir X / Y terrain avec le GPS de l’appareil';
+    if(cherche)txt='Recherche des satellites…';
+    else if(releve)txt=st.replace(/ · précision.*$/,'')+' — touchez pour actualiser';
+    else if(xy)txt='Coordonnées terrain renseignées — touchez pour relever à nouveau';
+    if(sm&&sm.textContent!==txt)sm.textContent=txt;
+    const m=st.match(/±\s*(\d+)\s*m/),d=m?+m[1]:null;
+    b.dataset.qualite=d==null?'':d<=10?'3':d<=30?'2':'1';
+    if(pr)pr.textContent=d==null?'':'± '+d+' m';
+  }
+
+  /* =====================================================================
+     8. Rubrique 2 : le nom de la station en grand sur un paysage de cours d'eau (écran seulement)
+     ===================================================================== */
+  function paysageStation(){
+    const v=document.querySelector('#autoCard .stationVedette');if(!v||v.querySelector('.svPaysage'))return;
+    const arbres=(y0,n,graine,c1,c2)=>{let h='';for(let i=0;i<n;i++){const x=i*(1240/n)-20+((i*graine)%23),r=26+((i*7+graine)%18),y=y0-((i*13+graine)%14);
+      h+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+(i%3?c1:c2)+'"/>'}return h};
+    v.insertAdjacentHTML('afterbegin','<svg class="guide svPaysage" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'+
+      '<defs><linearGradient id="svCiel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAF6FB"/><stop offset="1" stop-color="#FBFDFE"/></linearGradient>'+
+      '<linearGradient id="svEau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9D8EF"/><stop offset="1" stop-color="#4E9FD6"/></linearGradient></defs>'+
+      '<rect width="1200" height="420" fill="url(#svCiel)"/>'+
+      '<circle cx="1040" cy="120" r="46" fill="#FFE7A3" opacity=".75"/>'+
+      '<path d="M0 250C150 200 300 215 430 235S700 190 860 215 1100 195 1200 225V420H0Z" fill="#CFE6DA"/>'+
+      '<path d="M0 275C180 245 330 262 500 270S820 245 1000 262 1150 255 1200 262V420H0Z" fill="#A7D3BD"/>'+
+      arbres(300,26,5,'#6DB08E','#5A9F7E')+
+      '<rect y="298" width="1200" height="122" fill="#4F9675"/>'+
+      arbres(350,20,11,'#3E8565','#4F9675')+
+      '<path d="M655 296C690 318 600 332 640 352S820 384 790 420H330C380 392 450 372 520 352S620 316 625 296Z" fill="url(#svEau)"/>'+
+      '<g class="svReflets" fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity=".75"><path d="M600 330h34M560 360h52M500 392h70M680 384h44M640 404h60" stroke-width="3"/></g>'+
+      '<path d="M0 420V392C120 380 230 400 330 420Z" fill="#3B7A5C"/><path d="M1200 420V386C1080 376 930 398 790 420Z" fill="#3B7A5C"/>'+
+      '</svg>');
+    v.classList.add('avecPaysage');
+  }
+
+  /* =====================================================================
+     9. Mesures in situ : bandeau illustré sur toute la largeur, propre à chaque paramètre (écran seulement)
+     ===================================================================== */
+  const rnd=k=>{const x=Math.sin(k*91.7)*43758.5453;return x-Math.floor(x)};
+  const vaguesB=(y,a)=>{let d='M-20 '+y;for(let x=-20;x<1240;x+=80)d+='q20 -'+a+' 40 0t40 0';return '<path d="'+d+'" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'};
+  // Éléments communs (viewBox 1200 × 100 ; l'essentiel est dessiné au centre, x 320 → 880, visible sur tablette comme sur téléphone)
+  const eau=(y)=>'<path d="M0 '+y+'C150 '+(y-6)+' 300 '+(y+6)+' 450 '+y+'S750 '+(y-6)+' 900 '+y+' 1100 '+(y+5)+' 1200 '+y+'V100H0Z" fill="#4FA3D9" opacity=".3"/>';
+  const T='fill="currentColor"',S='fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
+  const SB='fill="#fff" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"'; // trait sur fond blanc (un attribut fill en double rend l'image invalide)
+  const thermo=(x,y,h,niv)=>'<g '+S+' stroke-width="3"><path d="M'+(x-5)+' '+y+'v'+h+'a10 10 0 1 0 10 0v-'+h+'a5 5 0 0 0-10 0z" fill="#fff"/></g><circle cx="'+x+'" cy="'+(y+h+8)+'" r="6" '+T+'/><rect x="'+(x-2)+'" y="'+(y+h*(1-niv))+'" width="4" height="'+(h*niv+4)+'" '+T+'/>'+
+    [0,1,2,3].map(k=>'<path d="M'+(x+5)+' '+(y+6+k*h/4)+'h5" '+S+' stroke-width="2"/>').join('');
+  const nuage=(x,y,k,o)=>'<path d="M'+x+' '+y+'a'+12*k+' '+12*k+' 0 0 1 '+22*k+'-6 '+11*k+' '+11*k+' 0 0 1 '+20*k+' 6 '+8*k+' '+8*k+' 0 0 1 0 '+16*k+'h-'+46*k+'a'+8*k+' '+8*k+' 0 0 1 '+4*k+'-16z" fill="#fff" opacity="'+o+'"/>';
+  const MOTIFS={
+    // pH : l'échelle de 0 à 14, de l'acide (rouge) au basique (violet), et une goutte posée sur la valeur neutre
+    ph:()=>{const c=['#D32F2F','#E64A19','#F57C00','#FFA000','#FBC02D','#C0CA33','#7CB342','#43A047','#00897B','#00ACC1','#039BE5','#1E88E5','#3949AB','#5E35B1','#8E24AA'];
+      let h='';const x0=420,w=360/15;c.forEach((col,i)=>{h+='<rect x="'+(x0+i*w)+'" y="44" width="'+(w+.5)+'" height="26" fill="'+col+'"/><text x="'+(x0+i*w+w/2)+'" y="62" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">'+i+'</text>'});
+      h+='<rect x="'+x0+'" y="44" width="360" height="26" rx="6" fill="none" stroke="#fff" stroke-width="2"/>';
+      h+='<text x="'+(x0+4)+'" y="36" font-size="13" font-weight="800" '+T+'>ACIDE</text><text x="600" y="36" text-anchor="middle" font-size="13" font-weight="800" '+T+'>NEUTRE</text><text x="'+(x0+356)+'" y="36" text-anchor="end" font-size="13" font-weight="800" '+T+'>BASIQUE</text>';
+      [[110,40],[170,62],[1040,44],[1110,64]].forEach(([x,y])=>h+='<path d="M'+x+' '+(y-14)+'c-8 11-9 15-9 18a9 9 0 0 0 18 0c0-3-1-7-9-18z" '+T+' opacity=".3"/>');
+      return h},
+    // Température de l'eau : thermomètres plongés dans l'eau
+    temp:()=>eau(52)+'<path d="M0 52C150 46 300 58 450 52S750 46 900 52 1100 57 1200 52" '+S+' stroke-width="3" opacity=".6"/>'+
+      thermo(440,10,44,.45)+thermo(600,6,48,.6)+thermo(760,10,44,.5)+
+      [[120,70],[220,62],[960,68],[1080,62]].map(([x,y])=>'<path d="M'+x+' '+y+'q12-6 24 0t24 0" '+S+' stroke-width="2.5" opacity=".55"/>').join(''),
+    // Température de l'air : thermomètre dehors, soleil, nuages, vent
+    air:()=>'<circle cx="420" cy="36" r="18" fill="#FFD54F" opacity=".9"/>'+[0,1,2,3,4,5,6,7].map(k=>{const a=k*Math.PI/4;return '<path d="M'+(420+Math.cos(a)*24)+' '+(36+Math.sin(a)*24)+'L'+(420+Math.cos(a)*31)+' '+(36+Math.sin(a)*31)+'" stroke="#FFB300" stroke-width="3" stroke-linecap="round"/>'}).join('')+
+      nuage(720,30,1.4,.95)+nuage(200,26,1.1,.85)+nuage(980,34,1.2,.85)+
+      thermo(600,8,50,.7)+'<path d="M480 74q30-8 60 0M660 70q40-10 80 0M820 76q30-8 60 0" '+S+' stroke-width="2.5" opacity=".5"/>'+
+      '<path d="M0 84H1200" '+S+' stroke-width="3" opacity=".35"/>',
+    // Conductivité : deux électrodes dans l'eau, le courant passe grâce aux ions
+    cond:()=>{let h=eau(40)+'<g '+S+' stroke-width="3"><path d="M520 12V30M680 12V30M520 12H580M620 12H680"/><path d="M592 4l-10 10h10l-8 10 18-14h-10l8-6z" '+T+' stroke="none"/></g>'+
+        '<rect x="512" y="30" width="16" height="50" rx="3" '+T+'/><rect x="672" y="30" width="16" height="50" rx="3" '+T+'/>'+
+        '<text x="546" y="56" font-size="22" font-weight="800" '+T+'>+</text><text x="636" y="72" font-size="24" font-weight="800" '+T+'>−</text>'+
+        '<path d="M548 70h26M566 64l8 6-8 6M652 50h-26M634 44l-8 6 8 6" '+S+' stroke-width="2.5"/>';
+      [[180,62,'+'],[260,76,'−'],[360,60,'+'],[840,64,'−'],[930,76,'+'],[1040,60,'−']].forEach(([x,y,t])=>h+='<circle cx="'+x+'" cy="'+y+'" r="10" fill="#fff" opacity=".8"/><text x="'+x+'" y="'+(y+6)+'" text-anchor="middle" font-size="16" font-weight="800" '+T+'>'+t+'</text>');
+      return h},
+    // Salinité : sel versé dans l'eau, ions Na⁺ et Cl⁻ dissous
+    sal:()=>{let h=eau(56)+'<g transform="translate(0 10) rotate(25 600 22)"><path d="M584 8h32l-4 34h-24z" '+SB+' stroke-width="3"/><path d="M582 8h36v-6h-36z" '+T+'/><circle cx="594" cy="5" r="1.5" fill="#fff"/><circle cx="600" cy="5" r="1.5" fill="#fff"/><circle cx="606" cy="5" r="1.5" fill="#fff"/></g>';
+      [[574,44],[566,50],[580,52],[560,40]].forEach(([x,y])=>h+='<rect x="'+x+'" y="'+y+'" width="5" height="5" '+T+'/>');
+      [[420,74,'Na⁺'],[500,86,'Cl⁻'],[690,76,'Na⁺'],[780,88,'Cl⁻'],[220,78,'Cl⁻'],[980,78,'Na⁺']].forEach(([x,y,t])=>h+='<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="15" font-weight="800" '+T+' opacity=".8">'+t+'</text>');
+      return h},
+    // Oxygène dissous : molécules d'O₂ et bulles dans l'eau
+    o2:()=>{let h=eau(30)+'<g class="insBulles">';
+      [[420,58],[540,46],[660,64],[780,50],[260,62],[940,60]].forEach(([x,y],k)=>h+='<g opacity="'+(k<4?1:.6)+'"><circle cx="'+(x-8)+'" cy="'+y+'" r="11" '+SB+' stroke-width="2.5"/><circle cx="'+(x+8)+'" cy="'+y+'" r="11" '+SB+' stroke-width="2.5"/><text x="'+(x-8)+'" y="'+(y+5)+'" text-anchor="middle" font-size="12" font-weight="800" '+T+'>O</text><text x="'+(x+8)+'" y="'+(y+5)+'" text-anchor="middle" font-size="12" font-weight="800" '+T+'>O</text></g>');
+      for(let i=0;i<16;i++){const x=40+i*75+rnd(i)*30,y=40+rnd(i+11)*44,r=2.5+rnd(i+6)*4;h+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="#fff" stroke-width="2"/>'}
+      return h+'</g>'},
+    // Saturation en oxygène : jauge 0 → 100 % au-dessus de l'eau oxygénée
+    o2b:()=>{let h=eau(52)+'<rect x="360" y="14" width="480" height="18" rx="9" fill="#fff"/><rect x="360" y="14" width="370" height="18" rx="9" '+T+' opacity=".75"/><rect x="360" y="14" width="480" height="18" rx="9" '+S+' stroke-width="2"/>'+
+        '<text x="360" y="46" font-size="12" font-weight="700" '+T+'>0 %</text><text x="600" y="46" text-anchor="middle" font-size="12" font-weight="700" '+T+'>50 %</text><text x="840" y="46" text-anchor="end" font-size="12" font-weight="700" '+T+'>100 %</text>'+
+        '<text x="740" y="28" font-size="13" font-weight="800" fill="#fff">O₂</text><g class="insBulles">';
+      for(let i=0;i<24;i++){const x=20+i*50+rnd(i+3)*24,y=62+rnd(i+20)*26,r=2.5+rnd(i+9)*5;h+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="#fff" stroke-width="2"/>'}
+      return h+'</g>'},
+    // Turbidité : faisceau lumineux diffusé par les particules en suspension, eau de plus en plus trouble
+    turb:()=>{let h='<defs><linearGradient id="insTurb" x1="0" x2="1"><stop offset="0" stop-color="#CFE3EE"/><stop offset="1" stop-color="#9C8463"/></linearGradient></defs><rect y="20" width="1200" height="80" fill="url(#insTurb)" opacity=".55"/>'+
+        '<path d="M360 46L860 36V66L360 58Z" fill="#FFF3B0" opacity=".85"/><circle cx="350" cy="52" r="14" fill="#FFD54F"/><circle cx="350" cy="52" r="14" '+S+' stroke-width="2.5"/>'+
+        '<rect x="862" y="36" width="14" height="30" rx="3" '+T+'/>';
+      for(let i=0;i<60;i++){const x=rnd(i)*1200,y=24+rnd(i+30)*64;h+='<circle cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="'+(1.5+2.5*x/1200).toFixed(1)+'" '+T+' opacity="'+(.25+.5*x/1200).toFixed(2)+'"/>'}
+      [[480,50],[600,44],[720,58]].forEach(([x,y])=>h+='<circle cx="'+x+'" cy="'+y+'" r="3.5" '+T+'/><path d="M'+x+' '+y+'l-10-16M'+x+' '+y+'l12-14M'+x+' '+y+'l8 16" stroke="#FFC107" stroke-width="2" stroke-linecap="round"/>');
+      return h}
+  };
+  const PARAM_MOTIF={iv_ph:'ph',iv_temp:'temp',iv_air:'air',iv_cond:'cond',iv_sal:'sal',iv_o2mg:'o2',iv_o2pc:'o2b',iv_turb_1:'turb'};
+  // Le bandeau est posé en image de fond de la carte du paramètre : il défile avec elle, suit ses coins arrondis
+  // et ne peut chevaucher aucun autre élément (un calque superposé se décalait pendant l'animation d'apparition).
+  const svgBande=(motif,ic,trait,fond)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 100" preserveAspectRatio="xMidYMid slice" font-family="Barlow,Arial,sans-serif" color="'+ic+'">'+
+    '<rect width="1200" height="100" fill="'+(trait||ic)+'" opacity=".28"/>'+MOTIFS[motif]()+
+    (fond?'<path d="M0 100V88C200 76 400 98 600 88S1000 76 1200 88V100Z" fill="'+fond+'"/>':'')+'</svg>';
+  const urlSvg=svg=>'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
+  const EL_MOTIF={el_temp_surf:'temp',el_ph_surf:'ph',el_sal_surf:'sal',el_condus_surf:'cond',el_o2mg_surf:'o2',el_o2pc_surf:'o2b',el_turb_surf_1:'turb'};
+  function bandesParametres(){
+    document.querySelectorAll('#insituCard .insituTable tr[data-famille]').forEach(tr=>{
+      const id=Object.keys(PARAM_MOTIF).find(k=>tr.querySelector('#'+k));if(!id)return;
+      const cs=getComputedStyle(tr),v=n=>cs.getPropertyValue(n).trim();
+      const ic=v('--fam-ic'),trait=v('--fam-trait'),fond=v('--fam-fond');if(!ic||!fond)return;
+      const cle=id+ic+fond;if(tr.dataset.bande===cle)return;
+      tr.style.setProperty('background-image',urlSvg(svgBande(PARAM_MOTIF[id],ic,trait,fond)),'important');
+      tr.dataset.bande=cle;tr.classList.add('avecBande');
+    });
+    // EL - Suivi littoral : tableau à colonnes (surface / intermédiaire / fond) → une ligne-bandeau sur toute la largeur
+    // au-dessus de chaque paramètre. Masquée par défaut (style en ligne) et affichée seulement par fiche-guidage.css,
+    // pour que la fiche imprimée, qui ne lit que les lignes visibles, ne la voie jamais.
+    document.querySelectorAll('#insituCard .elTable tbody tr[data-famille]').forEach(tr=>{
+      const id=Object.keys(EL_MOTIF).find(k=>tr.querySelector('#'+k));if(!id)return;
+      const prec=tr.previousElementSibling;if(prec&&prec.classList.contains('elBande'))return;
+      const cs=getComputedStyle(tr),v=n=>cs.getPropertyValue(n).trim();
+      const ic=v('--fam-ic'),trait=v('--fam-trait');if(!ic)return;
+      const b=document.createElement('tr');b.className='guide elBande';b.style.display='none';b.setAttribute('aria-hidden','true');
+      const td=document.createElement('td');td.colSpan=tr.cells.length||5;td.style.backgroundImage=urlSvg(svgBande(EL_MOTIF[id],ic,trait,''));
+      b.appendChild(td);tr.before(b);
+    });
+  }
+
   /* ---------- Relais commun ---------- */
-  function cycle(){preparerChamps();appliquerEtapes();brancherEnregistrement();dessinerT()}
+  function cycle(){preparerChamps();appliquerEtapes();brancherEnregistrement();dessinerT();planPhotos();illustrerFiche();geoViseur();paysageStation();bandesParametres()}
   setInterval(cycle,1500);
   document.addEventListener('DOMContentLoaded',cycle);
   document.addEventListener('change',()=>setTimeout(cycle,60),true);
