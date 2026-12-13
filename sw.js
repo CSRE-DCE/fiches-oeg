@@ -24,6 +24,7 @@ const APP_SHELL = [
   './img/logo-oeg-20ans-fond-clair.png',
   './img/legende-schema.png',
   './img/logo-oeg-rond.png',
+  './img/icone-app.svg','./img/icone-app-32.png','./img/icone-app-180.png','./img/icone-app-192.png','./img/icone-app-512.png','./img/icone-app-maskable-512.png',
   './img/bandeau-oeg.svg',
   './fonts/barlow-latin-400-normal.woff2',
   './fonts/barlow-latin-600-normal.woff2',

@@ -999,3 +999,9 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 #insituCard .elTable tr.elBande>td{height:64px;padding:0!important;border:0!important;background-repeat:no-repeat;background-position:center;background-size:cover}
 #insituCard .elTable tbody tr.elBande+tr>td{border-top:0}
 @media(max-width:599px){#insituCard .elTable tr.elBande>td{height:52px}}
+/* EL : choix de l'unité de conductivité sans case bleue, texte à la couleur du paramètre */
+#insituCard .elTable tr[data-famille] .condUnite .choix,#insituCard .elTable tr[data-famille] .condUnite .choix.on{background:transparent!important;box-shadow:none!important;border:0!important;color:var(--fam-ic)!important;padding-inline:2px!important}
+#insituCard .elTable tr[data-famille] .condUnite .choix:not(.on){opacity:.75;font-weight:600}
+#insituCard .elTable tr[data-famille] .condUnite .choix.on{font-weight:800}
+#insituCard .elTable tr[data-famille] .condUnite .choix::before{border-color:var(--fam-ic)!important;background:transparent!important;box-shadow:none!important}
+#insituCard .elTable tr[data-famille] .condUnite .choix.on::before{background:var(--fam-ic)!important;box-shadow:inset 0 0 0 3px #fff!important}
