@@ -744,7 +744,7 @@ canvas#draw.spCible{outline:3px solid var(--oeg-turquoise);outline-offset:2px}
 #sampleCard .picChoix{background:none!important;width:30px;height:30px;color:var(--discret);transition:transform .2s var(--ease-ressort,ease),color .15s ease}
 #sampleCard .picChoix .pic{width:26px;height:26px}
 #sampleCard :is(label.radio,label.check).avecPicChoix{position:relative;padding:8px 6px 10px;gap:8px;color:var(--discret);font-weight:600;border-radius:0}
-#sampleCard :is(label.radio,label.check).avecPicChoix>input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+#sampleCard :is(label.radio,label.check).avecPicChoix>input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
 #sampleCard .choixRapides .choix.avecPicChoix::before{display:none}
 #sampleCard .choixRapides .choix.avecPicChoix{position:relative;padding:8px 6px 10px;gap:8px;color:var(--discret);font-weight:600}
 #sampleCard :is(label.radio,label.check).avecPicChoix::after,#sampleCard .choix.avecPicChoix::after{content:"";position:absolute;left:4px;right:4px;bottom:0;height:3px;border-radius:3px;background:transparent;transition:background-color .15s ease}
@@ -829,7 +829,7 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 .ficheIllustree .sedimentValue input:is([type=number],[type=text]){max-width:20rem}
 /* Choix : pictogramme + texte, l'état choisi se lit au fond bleu de la charte */
 .ficheIllustree :is(label.radio,label.check).avecPicChoix,.ficheIllustree .choixRapides .choix.avecPicChoix{position:relative;display:inline-flex;align-items:center;gap:8px;min-width:0;min-height:44px;padding:8px 14px 8px 10px!important;border:0!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;color:var(--discret);font-weight:600;transition:background-color .15s ease,color .15s ease}
-.ficheIllustree :is(label.radio,label.check).avecPicChoix>input:is([type=radio],[type=checkbox]){position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.ficheIllustree :is(label.radio,label.check).avecPicChoix>input:is([type=radio],[type=checkbox]){position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
 .ficheIllustree .choixRapides .choix.avecPicChoix::before{display:none}
 .ficheIllustree .picChoix{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;background:none!important;color:inherit!important;transform:none!important}
 .ficheIllustree .picChoix .pic{width:24px;height:24px;color:inherit!important}
@@ -1007,3 +1007,5 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 #insituCard .elTable tr[data-famille] .condUnite .choix.on::before{background:var(--fam-ic)!important;box-shadow:inset 0 0 0 3px #fff!important}
 /* Pictogrammes décoratifs : transparents aux clics (le clic atteint toujours le bouton ou le champ dessous) */
 .picChoix,.picTitre,.picParamBox{pointer-events:none}
+/* Choix illustrés : le bouton radio / la case, invisible, couvre toute l'étiquette (cible de clic = le champ lui-même) */
+:is(label.radio,label.check).avecPicChoix{position:relative}
