@@ -1012,3 +1012,19 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 /* Mesures in situ : la case de la valeur garde une vraie bordure (visible, et attendue par les tests automatiques) */
 #insituCard .insituTable tbody tr[data-famille]>td:nth-child(3)>input{border:1px solid var(--fam-trait,#C9D3DC)!important}
 #insituCard .insituTable tbody tr[data-famille]>td:nth-child(3)>input:focus{border-color:var(--fam-ic)!important;box-shadow:0 0 0 1px var(--fam-ic)!important}
+
+/* =====================================================================
+   Retour au toucher : léger enfoncement à l'appui, cibles d'au moins 44 px
+   (« scale » est une propriété à part : elle s'ajoute aux transformations existantes sans les écraser)
+   ===================================================================== */
+:is(button,.btn,label.radio,label.check,.choix,.chip,[role=button],.spB,.spSym,.ebMode,summary){transition:scale .12s cubic-bezier(.2,.8,.2,1)}
+:is(button,.btn,label.radio,label.check,.choix,.chip,[role=button],.spB,.spSym,.ebMode,summary):not(:disabled):active{scale:.96;transition-duration:.06s}
+@media(prefers-reduced-motion:reduce){:is(button,.btn,label.radio,label.check,.choix,.chip,[role=button],.spB,.spSym,.ebMode,summary):not(:disabled):active{scale:1}}
+/* Cibles tactiles : 44 px minimum (boutons « Ignorer / Reprendre », réseaux, mode étape par étape, couleurs du schéma) */
+#new :is(.btn,.chip,.ebMode){min-height:44px}
+.spCoul{min-width:44px;min-height:44px;width:44px}
+.spCoul::after{width:28px;height:28px}
+/* Schéma au doigt : poignées du symbole sélectionné plus faciles à attraper (zone de prise de 48 px, pastille inchangée) */
+.spSelTaille::before,.spSelRot::before{content:"";position:absolute;inset:-11px;border-radius:50%}
+@media(pointer:coarse){.spSelTaille,.spSelRot{width:30px;height:30px}.spSelTaille{right:-16px;bottom:-16px}.spSelRot{margin-left:-15px;top:-44px}.spSelRot::after{top:28px;height:14px}}
+.spSelOutils button{min-width:44px;min-height:44px}

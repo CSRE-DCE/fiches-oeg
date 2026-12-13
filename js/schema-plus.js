@@ -297,7 +297,11 @@
   }
 
   function down(e){
-    const c=toile();if(sel)finSel();
+    const c=toile();
+    // Doigt : un second doigt posé pendant un trait (main qui se pose, geste à deux doigts) annule le trait en cours
+    // au lieu d'en commencer un autre ; le stylet n'est jamais concerné.
+    if(e.pointerType==='touch'&&geste&&geste.type==='touch'&&geste.id!==e.pointerId){annulerGeste();return}
+    if(sel)finSel();
     if(e.pointerType==='pen'&&!styletVu){styletVu=true;pref.styletSeul=true;garder();dessinerBarre()}
     if(pref.styletSeul&&e.pointerType==='touch')return; // paume ou doigt pendant l'usage du stylet
     // Bouton latéral du S Pen ou bout gomme : gomme le temps du trait
@@ -306,10 +310,10 @@
     if(typeof fitCanvas==='function')fitCanvas(c);
     e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}
     const g=c.getContext('2d'),p=pos(c,e),o=gommePen?'gomme':pref.outil;
-    if(o==='texte'){geste={o,p,id:e.pointerId};return}
+    if(o==='texte'){geste={o,p,id:e.pointerId,type:e.pointerType};return}
     if(o==='numero'){const avant=state.draw;dessinerNumero(g,numero,p[0],p[1]);numero++;vibrer();valider(avant);return}
     let base=null;if(o!=='crayon'&&o!=='gomme'){try{base=g.getImageData(0,0,c.width,c.height)}catch(_){}}
-    geste={o,p,pts:[p],base,avant:state.draw,id:e.pointerId};
+    geste={o,p,pts:[p],base,avant:state.draw,id:e.pointerId,type:e.pointerType};
     if(o==='crayon'){geste.pts=[];geste.coul=pref.couleur;geste.ep=epPx()*1.15;geste.stylet=e.pointerType==='pen';preparerCalque();ajouterEncre(geste,c,e);rendreEncre(geste);return}
     styler(g,o);
     if(o==='gomme'){g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(p[0]+.01,p[1]+.01);g.stroke()}
@@ -341,6 +345,15 @@
       dessinerSymbole(g,pref.symbole,geste.p[0],geste.p[1],tailleSymbole(),geste.ang,coulSym())}
     else if(o==='zone'){geste.pts.push(p);tracerZone(g,geste.pts)}
     else forme(g,o,geste.p,p);
+  }
+  function annulerGeste(){
+    const gst=geste;geste=null;if(!gst)return;
+    const c=toile(),g=c.getContext('2d');
+    if(gst.o==='crayon')effacerCalque(); // l'encre n'est posée sur le schéma qu'au lever du doigt
+    else if(gst.base){g.save();g.setTransform(1,0,0,1,0,0);g.putImageData(gst.base,0,0);g.restore()}
+    // la gomme agit directement : ce qui a déjà été gommé reste (« Annuler » le reprend)
+    else if(gst.o==='gomme')valider(gst.avant);
+    g.globalAlpha=1;g.globalCompositeOperation='source-over';
   }
   function up(e){
     if(!geste||geste.id!==e.pointerId)return;
