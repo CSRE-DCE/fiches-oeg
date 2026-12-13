@@ -1028,3 +1028,6 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 .spSelTaille::before,.spSelRot::before{content:"";position:absolute;inset:-11px;border-radius:50%}
 @media(pointer:coarse){.spSelTaille,.spSelRot{width:30px;height:30px}.spSelTaille{right:-16px;bottom:-16px}.spSelRot{margin-left:-15px;top:-44px}.spSelRot::after{top:28px;height:14px}}
 .spSelOutils button{min-width:44px;min-height:44px}
+/* Photos : le cours d'eau remplit tout le cadre (image étirée, traits du courant gardés à épaisseur constante) */
+.pgFilet{vector-effect:non-scaling-stroke}
+.planRiviere .pgRiviere{background:#A9D5EE}
