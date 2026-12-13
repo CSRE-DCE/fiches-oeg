@@ -944,3 +944,5 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 #insituCard .insituTable tbody tr[data-famille]>td:nth-child(3)::after{align-self:center}
 #insituCard .insituTable tbody tr[data-famille]>td:nth-child(3){align-items:center}
 #insituCard .insituTable tbody tr[data-famille]>td:nth-child(7){align-self:end}
+/* Mesures in situ : choix sélectionné dans la couleur foncée de la famille du paramètre */
+#insituCard .insituTable tr[data-famille] .choixRapides .choix.on.on{background:var(--fam-ic)!important;color:#fff!important}
