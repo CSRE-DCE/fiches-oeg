@@ -689,7 +689,7 @@ canvas#draw[data-outil="texte"]{cursor:text}
 body.schemaPlein{overflow:hidden}
 body.schemaPlein .schemaBlock:has(#draw){position:fixed;inset:0;z-index:1000;margin:0;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));
   background:#fff;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain}
-body.schemaPlein .schemaBlock:has(#draw)>:not(.drawToolbar):not(canvas){display:none}
+body.schemaPlein .schemaBlock:has(#draw)>:not(.drawToolbar):not(canvas):not(.spSurToile):not(.spSel):not(.spTexte){display:none}
 body.schemaPlein #draw{flex:none;width:min(100%,calc((100dvh - 230px)*1.5));margin:0 auto}
 @media(max-width:599px){.spOutil span{display:none}.spOutil{padding:6px}.spDroite{margin-left:0}.spB>span{font-size:12px}}
 @media print{.spBarre,.spTexte{display:none!important}}
@@ -1033,3 +1033,29 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 .planRiviere .pgRiviere{background:#A9D5EE}
 /* Filet discret entre chaque groupe de la fiche (intitulé + sa saisie) */
 .field.avecFilet:not(.premierRang){border-top:1px solid #E6ECF1;padding-top:14px;margin-top:2px}
+
+/* Schéma : outils et annuler / rétablir sur le cadre du dessin (écran seulement) */
+.spSurToile{position:absolute;z-index:5;pointer-events:none}
+.spPalette,.spHisto{position:absolute;pointer-events:auto;display:grid;gap:2px;padding:3px;border-radius:12px;background:rgba(255,255,255,.92);
+  box-shadow:0 2px 10px rgba(8,71,126,.16),0 0 0 1px rgba(8,71,126,.08);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.spPalette{left:6px;top:6px;max-height:calc(100% - 12px);grid-auto-flow:column;grid-template-rows:repeat(auto-fill,38px);grid-auto-columns:38px}
+.spHisto{right:6px;top:6px;grid-auto-flow:column}
+.spB.spMini{min-width:38px;min-height:38px;width:38px;height:38px;padding:0;border-radius:9px;background:transparent}
+.spB.spMini .ic{width:20px;height:20px}
+.spPalette .spMini.sel{background:var(--oeg-bleu);color:#fff;box-shadow:none}
+@media(pointer:coarse){.spPalette{grid-template-rows:repeat(auto-fill,40px);grid-auto-columns:40px}.spB.spMini{min-width:40px;min-height:40px;width:40px;height:40px}}
+.spSurToile.enLigne .spPalette{top:auto;bottom:6px;max-height:none;max-width:calc(100% - 12px);grid-template-rows:none;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.spSurToile.enLigne .spPalette::-webkit-scrollbar{display:none}
+.spSymBtn{position:relative}
+.spSymBtn canvas{width:30px;height:30px}
+.spSymBtn i{position:absolute;right:2px;bottom:2px;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid currentColor;opacity:.6}
+.spHisto .spSymBtn.sel{background:#E8F1F8;box-shadow:inset 0 0 0 2px var(--oeg-bleu)}
+.spReinit{color:#a3261f}
+.spChoix{position:absolute;right:6px;top:56px;pointer-events:auto;width:min(300px,calc(100% - 12px));max-height:calc(100% - 62px);overflow-y:auto;overscroll-behavior:contain;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;border-radius:12px;background:rgba(255,255,255,.97);box-shadow:0 6px 20px rgba(8,71,126,.22),0 0 0 1px rgba(8,71,126,.08)}
+.spChoixSym{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;padding:4px 2px;border:1.5px solid transparent;border-radius:9px;background:#F7F9FB;font:600 10.5px/1.2 system-ui,sans-serif;color:var(--encre,#17212b);text-align:center;cursor:pointer}
+.spChoixSym canvas{width:36px;height:36px}
+.spChoixSym.sel{border-color:var(--oeg-bleu);background:#E8F1F8}
+.spZone .spSelCadre{border-style:dashed;cursor:move}
+canvas#draw[data-outil="selection"]{cursor:crosshair}
+@media print{.spSurToile{display:none!important}}

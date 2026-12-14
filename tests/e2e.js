@@ -215,7 +215,7 @@ const rec=(id,upd,extra={})=>({id,network:'RCO',station:'ST'+id,date:'2026-10-01
     ok(await pix('draw')==='vide/vide'&&await pix('signature')==='vide/vide','nouvelle fiche : schéma et signature vierges');
     // Un vrai tracé à la souris est bien conservé
     const box=await sousEntete(p,'#draw');
-    await p.mouse.move(box.x+40,box.y+40);await p.mouse.down();await p.mouse.move(box.x+200,box.y+150,{steps:8});await p.mouse.up();
+    await p.mouse.move(box.x+120,box.y+70);await p.mouse.down();await p.mouse.move(box.x+280,box.y+180,{steps:8});await p.mouse.up();
     ok(await p.evaluate(()=>canvasData('draw').length>500&&!!state.draw),'tracé à la souris : enregistré dans la fiche');
     // Modifier A sans toucher au schéma : A garde son schéma
     await open('A');
@@ -1009,7 +1009,7 @@ const rec=(id,upd,extra={})=>({id,network:'RCO',station:'ST'+id,date:'2026-10-01
     for(const id of ['session','activity','station'])await p.evaluate(id=>{const s=$(id);s.value=[...s.options].find(o=>o.value).value;s.dispatchEvent(new Event('change',{bubbles:true}))},id);
     await p.waitForTimeout(3200); // brouillon déclenché par le choix de la station déjà écrit : seul le dessin reste à sauvegarder
     const b=await sousEntete(p,'#draw');
-    await p.mouse.move(b.x+40,b.y+40);await p.mouse.down();await p.mouse.move(b.x+160,b.y+90,{steps:6});await p.mouse.up();await p.waitForTimeout(3200);
+    await p.mouse.move(b.x+120,b.y+70);await p.mouse.down();await p.mouse.move(b.x+240,b.y+120,{steps:6});await p.mouse.up();await p.waitForTimeout(3200);
     const dr=await p.evaluate(()=>OEGStore.get('oeg_draft_v1'));
     ok((dr?.record?.dessin||'').length>500,'schéma dessiné : brouillon enregistré (auparavant perdu si l’appli s’arrêtait)');
     // Modification d'une fiche enregistrée puis arrêt inopiné : modifications retrouvées au redémarrage

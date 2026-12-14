@@ -35,68 +35,33 @@
     numero:'<circle cx="12" cy="12" r="8.5"/><path d="M10.5 9.5 12.5 8v8"/>',
     tirets:'<path d="M4 12h3M10.5 12h3M17 12h3"/>',
     legende:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="8" cy="9.5" r="1.6"/><path d="M11.5 9.5h5.5M8 14.5h.01M11.5 14.5h5.5"/>',
-    stylet:'<path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12 7l5 5"/>'
+    stylet:'<path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12 7l5 5"/>',
+    reinit:'<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 3.5v3.7h3.7"/><path d="M10 10l4 4M14 10l-4 4"/>',
+    selection:'<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M12 8.5v7M8.5 12h7M10.5 10 12 8.5l1.5 1.5M10.5 14l1.5 1.5 1.5-1.5"/>',
+    semer:'<path d="M3 20c4-.5 6-4 9-6.5s6-3 9-7" stroke-dasharray="1 3.2"/><path d="M4.5 15.5 6.5 10l2 5.5zM10.5 11 12.5 5.5l2 5.5zM16.5 16 18.5 10.5l2 5.5z"/>'
   };
   const ic=n=>svg(ICO[n]||'');
 
-  /* ---------- Symboles de la légende du schéma (img/legende-schema.png) ----------
-     Dessinés au trait dans un carré unité centré (−0,5…0,5), puis agrandis à la taille choisie. */
+  /* ---------- Symboles du schéma (tracés dans pictos.js : SYMBOLES_DESSIN) ----------
+     Dessinés dans un carré 24×24 centré sur le point posé, puis agrandis à la taille choisie. */
   const SYMBOLES=[
     ['prelEau','Point de prélèvement eau'],['prelSed','Point de prélèvement sédiment'],['sens','Sens du courant'],
-    ['nord','Nord'],['foret','Forêt (grosse végétation)'],['herbes','Herbes'],['branche','Branche'],['arbre','Arbre'],
+    ['foret','Forêt (grosse végétation)'],['herbes','Herbes'],['branche','Branche'],['arbre','Arbre'],
     ['tronc','Tronc d’arbre'],['plantes','Plantes aquatiques'],['roches','Roches / cailloux'],['sables','Sables'],
     ['boues','Boues'],['bateau','Bateau non motorisé'],['bateauM','Bateau motorisé'],['voiture','Voiture'],
     ['maison','Maison'],['carbet','Carbet'],['village','Village'],['humain','Activité humaine'],
-    ['industrie','Activité industrielle'],['pontBois','Pont en bois'],['pontRoute','Pont routier'],['cale','Cale de mise à l’eau']
+    ['industrie','Activité industrielle'],['pontBois','Pont en bois'],['pontRoute','Pont routier'],['piste','Piste'],['dechets','Déchets'],['irisation','Irisation']
   ];
-  // Couleurs d'origine des symboles : [trait, remplissage]
-  const TEINTES={prelEau:['#c0392b','#fdecea'],prelSed:['#8e3b1f','#f6e3d6'],sens:['#1d6fb8'],nord:['#17212b'],
-    foret:['#1e6b34','#cfe8c4'],herbes:['#4c9a2a'],branche:['#7a4b24'],arbre:['#2e7d32','#c8e6c0'],tronc:['#7a4b24','#e7cfb0'],
-    plantes:['#178a6a','#c9eedf'],roches:['#5f6b78','#dde2e8'],sables:['#c79a16'],boues:['#6b4a2b'],bateau:['#1d4e89','#dbe8f6'],
-    bateauM:['#1d4e89','#dbe8f6'],voiture:['#37474f','#e3e8ec'],maison:['#b5562b','#f8dfd1'],carbet:['#8a5a2b','#f1dfc6'],
-    village:['#b5562b','#f8dfd1'],humain:['#37474f'],industrie:['#4b5563','#e5e7eb'],pontBois:['#8a5a2b','#ecd7b8'],
-    pontRoute:['#4b5563','#eceff1'],cale:['#5f6b78','#eceff1']};
+  // Tracés partagés avec la légende à l'écran (pictos.js : SYMBOLES_DESSIN, carré 24×24)
+  const P2D={};
   function dessinerSymbole(g,nom,x,y,taille,angle,couleur){
-    const [st,fi]=couleur?[couleur,null]:(TEINTES[nom]||['#17212b']);
-    g.save();g.translate(x,y);g.rotate(angle||0);g.scale(taille,taille);
-    g.strokeStyle=st;g.fillStyle=st;g.lineWidth=Math.max(1.8,taille/20)/taille;g.lineCap='round';g.lineJoin='round';
-    const FS=(f=fi)=>{if(f){g.fillStyle=f;g.fill();g.fillStyle=st}g.stroke()};
-    const P=(...pts)=>{g.beginPath();g.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);g.stroke()};
-    const Pf=(...pts)=>{g.beginPath();g.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);g.closePath();FS()};
-    const C=(cx,cy,r,a0=0,a1=Math.PI*2)=>{g.beginPath();g.arc(cx,cy,r,a0,a1);g.stroke()};
-    const Cf=(cx,cy,r)=>{g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);FS()};
-    const R=(a,b,w,h)=>{g.beginPath();g.rect(a,b,w,h);FS()};
-    const E=(cx,cy,rx,ry,rot)=>{g.beginPath();g.ellipse(cx,cy,rx,ry,rot,0,Math.PI*2);FS()};
-    const bateau=()=>Pf(-.45,-.2,.15,-.2,.45,0,.15,.2,-.45,.2);
-    const txt=(t,cx,cy,s)=>{g.font='800 '+s+'px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,cx,cy)};
-    switch(nom){
-      case 'prelEau':Cf(0,0,.4);P(-.27,-.27,.27,.27);P(-.27,.27,.27,-.27);break;
-      case 'prelSed':R(-.38,-.38,.76,.76);P(-.38,-.38,.38,.38);P(-.38,.38,.38,-.38);P(0,-.38,0,.38);P(-.38,0,.38,0);break;
-      case 'sens':g.lineWidth*=1.3;P(-.45,0,.4,0);g.beginPath();g.moveTo(.2,-.2);g.lineTo(.47,0);g.lineTo(.2,.2);g.closePath();g.fill();break;
-      case 'nord':g.beginPath();g.moveTo(0,-.45);g.lineTo(.16,-.12);g.lineTo(0,-.2);g.lineTo(-.16,-.12);g.closePath();g.fill();P(0,-.2,0,.05);txt('N',0,.28,.32);break;
-      case 'foret':for(let i=0;i<4;i++){g.beginPath();g.arc(-.33+i*.22,0,.12,Math.PI*.15,Math.PI*1.85+.01);FS()}break;
-      case 'herbes':{g.beginPath();g.moveTo(-.45,0);for(let i=1;i<=10;i++)g.lineTo(-.45+i*.09,i%2?-.12:.06);g.stroke();break}
-      case 'branche':P(.45,0,-.45,0);P(-.05,0,-.4,-.25);P(-.05,0,-.4,.25);break;
-      case 'arbre':{const t=couleur||'#7a4b24';g.strokeStyle=t;g.lineWidth*=1.4;P(0,.45,0,.08);g.strokeStyle=st;g.lineWidth/=1.4;
-        g.beginPath();g.arc(-.16,-.06,.16,0,Math.PI*2);g.arc(.16,-.06,.16,0,Math.PI*2);g.moveTo(.17,-.26);g.arc(0,-.26,.17,0,Math.PI*2);if(fi){g.fillStyle=fi;g.fill()}
-        C(-.16,-.06,.16);C(.16,-.06,.16);C(0,-.26,.17);break}
-      case 'tronc':R(-.42,-.13,.74,.26);E(.32,0,.08,.13,0);P(-.25,-.13,-.3,0,-.25,.13);break;
-      case 'plantes':E(0,-.08,.09,.3,0);E(-.2,.08,.08,.24,-.7);E(.2,.08,.08,.24,.7);break;
-      case 'roches':Cf(-.18,.12,.18);Cf(.17,.08,.22);Cf(-.02,-.2,.14);break;
-      case 'sables':[[-.3,-.2],[-.1,-.25],[.12,-.18],[.3,-.24],[-.35,.02],[-.15,.0],[.05,.04],[.25,-.02],[-.28,.22],[-.05,.24],[.15,.2],[.34,.18]].forEach(([a,b])=>{g.beginPath();g.arc(a,b,.04,0,Math.PI*2);g.fill()});break;
-      case 'boues':for(let r=0;r<3;r++)for(let i=0;i<4-r%2;i++)C(-.33+i*.22+(r%2)*.11,-.2+r*.2,.09,Math.PI,0);break;
-      case 'bateau':bateau();break;
-      case 'bateauM':bateau();txt('M',-.08,0,.26);break;
-      case 'voiture':Pf(-.28,-.08,-.18,-.3,.18,-.3,.28,-.08);R(-.45,-.08,.9,.22);Cf(-.25,.2,.09);Cf(.25,.2,.09);break;
-      case 'maison':Pf(-.32,.4,-.32,-.05,0,-.38,.32,-.05,.32,.4);R(-.08,.12,.16,.28);break;
-      case 'carbet':Pf(-.45,0,0,-.35,.45,0);P(-.3,0,-.3,.38);P(.3,0,.3,.38);break;
-      case 'village':Pf(-.48,.15,-.25,-.15,-.02,.15);Pf(.02,.15,.25,-.15,.48,.15);P(-.4,.15,-.4,.3,-.1,.3,-.1,.15);P(.1,.15,.1,.3,.4,.3,.4,.15);break;
-      case 'humain':[-.18,.18].forEach(cx=>{Cf(cx,-.28,.09);P(cx,-.19,cx,.12);P(cx-.13,-.05,cx+.13,-.05);P(cx-.11,.4,cx,.12,cx+.11,.4)});break;
-      case 'industrie':Pf(-.45,.38,-.45,0,-.2,-.15,-.2,0,.05,-.15,.05,0,.2,0,.2,-.4,.34,-.4,.34,0,.45,0,.45,.38);break;
-      case 'pontBois':R(-.45,-.25,.9,.5);for(let i=1;i<6;i++)P(-.45+i*.15,-.25,-.45+i*.15,.25);break;
-      case 'pontRoute':if(fi){g.fillStyle=fi;g.fillRect(-.45,-.2,.9,.4);g.fillStyle=st}P(-.45,-.2,.45,-.2);P(-.45,.2,.45,.2);for(let i=0;i<4;i++)P(-.42+i*.24,0,-.3+i*.24,0);break;
-      case 'cale':R(-.45,-.2,.9,.4);g.save();g.beginPath();g.rect(-.45,-.2,.9,.4);g.clip();for(let i=-6;i<8;i++)P(-.45+i*.12,.2,-.25+i*.12,-.2);g.restore();break;
-    }
+    const s=window.SYMBOLES_DESSIN?.[nom];if(!s)return;
+    const p=P2D[nom]||(P2D[nom]={d:new Path2D(s.d),f:s.f?new Path2D(s.f):null});
+    const st=couleur||s.c[0],fi=couleur?null:s.c[1];
+    g.save();g.translate(x,y);g.rotate(angle||0);g.scale(taille/24,taille/24);g.translate(-12,-12);
+    g.setLineDash([]);g.lineCap='round';g.lineJoin='round';g.lineWidth=Math.max(1.8,taille/20)*24/taille;
+    if(p.f&&fi){g.fillStyle=fi;g.fill(p.f)}
+    g.strokeStyle=st;g.stroke(p.d);
     g.restore();
   }
 
@@ -123,7 +88,7 @@
   /* ---------- État ---------- */
   const COULEURS=[['#17212b','Noir'],['#c0392b','Rouge'],['#1d6fb8','Bleu'],['#2e8b3d','Vert'],['#e08e0b','Orange'],['#7a4b24','Brun']];
   const EPAISSEURS=[['fin',2,'Fin'],['moyen',4,'Moyen'],['epais',8,'Épais']];
-  const OUTILS=[['crayon','Crayon'],['gomme','Gomme'],['surligneur','Surligneur'],['trait','Trait'],['fleche','Flèche'],['rect','Rectangle'],['ellipse','Ellipse'],['zone','Zone'],['numero','Numéro'],['texte','Texte'],['symbole','Symbole']];
+  const OUTILS=[['selection','Sélection'],['crayon','Crayon'],['gomme','Gomme'],['surligneur','Surligneur'],['trait','Trait'],['fleche','Flèche'],['rect','Rectangle'],['ellipse','Ellipse'],['zone','Zone'],['numero','Numéro'],['texte','Texte'],['symbole','Symbole'],['semer','Semer']];
   let pref={outil:'crayon',couleur:'#17212b',ep:'moyen',symbole:'prelEau',grille:false,styletSeul:false,symOrigine:true,tirets:false};
   try{Object.assign(pref,JSON.parse(localStorage.getItem('oeg_schema_outils')||'{}'))}catch(_){}
   const garder=()=>{try{localStorage.setItem('oeg_schema_outils',JSON.stringify(pref))}catch(_){}};
@@ -144,8 +109,8 @@
     if(typeof setCanvasContent==='function')setCanvasContent(c,data||'');
     if(window.markDraftDirty)window.markDraftDirty();majBoutons();
   }
-  function defaire(){finSel();if(!annuler.length)return;refaire.push(state.draw||'');appliquer(annuler.pop())}
-  function redo(){finSel();if(!refaire.length)return;annuler.push(state.draw||'');appliquer(refaire.pop())}
+  function defaire(){finZone();finSel();if(!annuler.length)return;refaire.push(state.draw||'');appliquer(annuler.pop())}
+  function redo(){finZone();finSel();if(!refaire.length)return;annuler.push(state.draw||'');appliquer(refaire.pop())}
 
   /* ---------- Saisie au doigt / stylet ---------- */
   let geste=null;
@@ -244,6 +209,62 @@
     selEl.onpointerup=selEl.onpointercancel=ev=>{if(!manip||ev.pointerId!==manip.id)return;manip=null;selEl.onpointermove=null;redessinerSel(true)};
   }
 
+  /* ---------- Outil Sélection : déplacer / agrandir une partie du dessin ----------
+     Le schéma est une image : on entoure d'un rectangle ce qu'on veut reprendre (forme, symbole, texte, trait…),
+     la partie découpée flotte au-dessus du reste ; glisser le cadre = déplacer, poignée d'angle = taille.
+     « OK », un autre outil ou un appui hors du cadre la pose ; un seul « Annuler » revient à l'état d'avant. */
+  let zsel=null,zEl=null,zmanip=null;
+  function creerZone(a,b){
+    const c=toile(),q=c.getBoundingClientRect(),g=c.getContext('2d');
+    const x=Math.max(0,Math.min(a[0],b[0])),y=Math.max(0,Math.min(a[1],b[1])),w=Math.min(q.width,Math.max(a[0],b[0]))-x,h=Math.min(q.height,Math.max(a[1],b[1]))-y;
+    if(w<10||h<10)return;
+    const kx=c.width/q.width,ky=c.height/q.height,X=Math.round(x*kx),Y=Math.round(y*ky),W=Math.max(1,Math.round(w*kx)),H=Math.max(1,Math.round(h*ky));
+    let img;try{img=g.getImageData(X,Y,W,H)}catch(_){return}
+    const flot=document.createElement('canvas');flot.width=W;flot.height=H;flot.getContext('2d').putImageData(img,0,0);
+    g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(X,Y,W,H);g.restore();
+    let base;try{base=g.getImageData(0,0,c.width,c.height)}catch(_){return}
+    zsel={x,y,w,h,flot,base,avant:state.draw};vibrer();rendreZone();
+  }
+  function rendreZone(){
+    const c=toile(),g=c.getContext('2d');if(!zsel)return;
+    g.save();g.setTransform(1,0,0,1,0,0);g.putImageData(zsel.base,0,0);g.restore();
+    g.save();g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.drawImage(zsel.flot,zsel.x,zsel.y,zsel.w,zsel.h);g.restore();afficherZone();
+  }
+  function afficherZone(){
+    const c=toile();if(!zsel||!c)return;
+    if(!zEl||zEl.parentElement!==c.parentElement){zEl?.remove();zEl=document.createElement('div');zEl.className='guide spSel spZone';
+      zEl.innerHTML='<div class="spSelCadre" data-m="move"><span class="spSelTaille" data-m="size" title="Agrandir / réduire"></span></div>'+
+        '<div class="spSelOutils"><button type="button" data-s="moins" aria-label="Plus petit">−</button><button type="button" data-s="plus" aria-label="Plus grand">+</button>'+
+        '<button type="button" data-s="suppr" aria-label="Supprimer la sélection">'+svg('<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>')+'</button><button type="button" data-s="ok" class="spSelOk">OK</button></div>';
+      c.parentElement.appendChild(zEl);
+      zEl.addEventListener('pointerdown',debutZone);
+      zEl.querySelector('.spSelOutils').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||!zsel)return;const k=b.dataset.s;
+        if(k==='ok')return finZone();
+        if(k==='suppr'){const g=c.getContext('2d');g.save();g.setTransform(1,0,0,1,0,0);g.putImageData(zsel.base,0,0);g.restore();const av=zsel.avant;zsel=null;zEl.remove();zEl=null;valider(av);return}
+        const f=k==='plus'?1.2:1/1.2,cx=zsel.x+zsel.w/2,cy=zsel.y+zsel.h/2;
+        if(Math.min(zsel.w,zsel.h)*f<8)return;zsel.w*=f;zsel.h*=f;zsel.x=cx-zsel.w/2;zsel.y=cy-zsel.h/2;rendreZone()});
+    }
+    const m=versBloc(c),cadre=zEl.querySelector('.spSelCadre');
+    cadre.style.cssText='left:'+(m.ox+zsel.x*m.sx)+'px;top:'+(m.oy+zsel.y*m.sy)+'px;width:'+(zsel.w*m.sx)+'px;height:'+(zsel.h*m.sy)+'px';
+    const o=zEl.querySelector('.spSelOutils'),bas=zsel.y+zsel.h+56>c.getBoundingClientRect().height;
+    o.style.left=(m.ox+(zsel.x+zsel.w/2)*m.sx)+'px';o.style.top=(bas?m.oy+zsel.y*m.sy-56:m.oy+(zsel.y+zsel.h)*m.sy+12)+'px';
+  }
+  function debutZone(e){
+    const t=e.target.closest('[data-m]');if(!t||!zsel)return;e.preventDefault();e.stopPropagation();
+    const c=toile(),p=pos(c,e);zmanip={m:t.dataset.m,id:e.pointerId,p0:p,x0:zsel.x,y0:zsel.y,w0:zsel.w,h0:zsel.h};
+    try{zEl.setPointerCapture(e.pointerId)}catch(_){}
+    zEl.onpointermove=ev=>{if(!zmanip||ev.pointerId!==zmanip.id)return;const q=pos(c,ev),dx=q[0]-zmanip.p0[0],dy=q[1]-zmanip.p0[1];
+      if(zmanip.m==='move'){zsel.x=zmanip.x0+dx;zsel.y=zmanip.y0+dy}
+      // poignée d'angle : proportions gardées (le symbole ou la forme ne se déforme pas)
+      else{const f=Math.max(8/Math.min(zmanip.w0,zmanip.h0),Math.max((zmanip.w0+dx)/zmanip.w0,(zmanip.h0+dy)/zmanip.h0));zsel.w=zmanip.w0*f;zsel.h=zmanip.h0*f}
+      rendreZone()};
+    zEl.onpointerup=zEl.onpointercancel=ev=>{if(!zmanip||ev.pointerId!==zmanip.id)return;zmanip=null;zEl.onpointermove=null};
+  }
+  function finZone(){
+    if(!zsel)return;const av=zsel.avant;rendreZone();zEl?.remove();zEl=null;zsel=null;zmanip=null;valider(av);
+  }
+
   const tailleSymbole=()=>({fin:28,moyen:42,epais:62})[pref.ep]||42;
   /* ---------- Encre : tracé fluide façon Word / S Pen ----------
      Le trait en cours est dessiné sur un calque à faible latence (canevas « desynchronized ») posé sur le
@@ -302,6 +323,7 @@
     // au lieu d'en commencer un autre ; le stylet n'est jamais concerné.
     if(e.pointerType==='touch'&&geste&&geste.type==='touch'&&geste.id!==e.pointerId){annulerGeste();return}
     if(sel)finSel();
+    if(zsel)finZone();
     if(e.pointerType==='pen'&&!styletVu){styletVu=true;pref.styletSeul=true;garder();dessinerBarre()}
     if(pref.styletSeul&&e.pointerType==='touch')return; // paume ou doigt pendant l'usage du stylet
     // Bouton latéral du S Pen ou bout gomme : gomme le temps du trait
@@ -318,6 +340,16 @@
     styler(g,o);
     if(o==='gomme'){g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(p[0]+.01,p[1]+.01);g.stroke()}
     else if(o==='symbole')dessinerSymbole(g,pref.symbole,p[0],p[1],tailleSymbole(),0,coulSym());
+    else if(o==='semer'){geste.reste=0;semer(g,p)}
+  }
+  /* Semer : le symbole choisi est posé à intervalles réguliers le long du doigt (forêt le long d'une berge,
+     roches, herbes…), légèrement varié en taille et en angle pour un rendu naturel. Un seul « Annuler » retire tout. */
+  function semer(g,p){dessinerSymbole(g,pref.symbole,p[0],p[1],tailleSymbole()*(.88+Math.random()*.24),(Math.random()-.5)*.25,coulSym())}
+  function semerLe(g,a,b){
+    const pas=tailleSymbole()*1.05,L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!L)return;
+    let d=pas-geste.reste;
+    while(d<=L){semer(g,[a[0]+(b[0]-a[0])*d/L,a[1]+(b[1]-a[1])*d/L]);d+=pas}
+    geste.reste=L-(d-pas);
   }
   function move(e){
     if(!geste||geste.id!==e.pointerId||geste.o==='texte'||!geste.pts)return;
@@ -336,6 +368,10 @@
       }
       return;
     }
+    if(o==='semer'){for(const ev of evts.length?evts:[e]){const q=pos(c,ev);semerLe(g,geste.pts[geste.pts.length-1],q);geste.pts.push(q)}return}
+    if(o==='selection'){if(geste.base)g.putImageData(geste.base,0,0);geste.fin=p;
+      g.save();g.globalAlpha=1;g.globalCompositeOperation='source-over';g.lineWidth=1.5;g.setLineDash([6,5]);g.strokeStyle='#00AC9F';
+      g.strokeRect(Math.min(geste.p[0],p[0]),Math.min(geste.p[1],p[1]),Math.abs(p[0]-geste.p[0]),Math.abs(p[1]-geste.p[1]));g.restore();return}
     if(geste.base)g.putImageData(geste.base,0,0);
     styler(g,o);
     if(o==='surligneur'){geste.pts.push(p);const pts=geste.pts;g.beginPath();g.moveTo(pts[0][0],pts[0][1]);
@@ -360,9 +396,10 @@
     const gst=geste;geste=null;
     const g=toile().getContext('2d');g.globalAlpha=1;g.globalCompositeOperation='source-over';
     if(gst.o==='texte'){if(e.type==='pointerup')saisirTexte(gst.p);return}
+    if(gst.o==='selection'){if(gst.base)g.putImageData(gst.base,0,0);if(e.type==='pointerup'&&gst.fin)creerZone(gst.p,gst.fin);return}
     if(gst.o==='crayon'){const cw=toile();g.save();g.setLineDash([]);g.fillStyle=gst.coul;g.strokeStyle=gst.coul;contourEncre(g,gst.pts,gst.ep,gst.stylet);g.restore();
       effacerCalque()}
-    if(gst.o==='symbole'){utilises.add(pref.symbole);vibrer()}
+    if(gst.o==='symbole'||gst.o==='semer'){utilises.add(pref.symbole);vibrer()}
     valider(gst.avant);
     if(gst.o==='symbole'&&e.type==='pointerup')selectionner(pref.symbole,gst.p[0],gst.p[1],tailleSymbole(),gst.ang||0,coulSym(),gst.base);
   }
@@ -411,14 +448,13 @@
     if(!barre)return;
     const plein=document.body.classList.contains('schemaPlein');
     const photos=(state.photos||[]).filter(p=>p&&typeof p==='object'&&p.group!=='Annexe');
-    let h='<div class="spLigne spOutils" role="toolbar" aria-label="Outils de dessin">'+
-      OUTILS.map(([k,t])=>btn('spOutil','o:'+k,ic(k)+'<span>'+t+'</span>',t,pref.outil===k)).join('')+'</div>'+
-      '<div class="spLigne"><div class="spGroupe" aria-label="Couleur">'+
+    dessinerSurToile();
+    let h='<div class="spLigne"><div class="spGroupe" aria-label="Couleur">'+
       COULEURS.map(([v,t])=>'<button type="button" class="spB spCoul'+(pref.couleur===v?' sel':'')+'" data-a="c:'+v+'" title="'+t+'" aria-label="'+t+'" style="--c:'+v+'"></button>').join('')+
       '<label class="spB spCoul spPerso'+(COULEURS.some(c=>c[0]===pref.couleur)?'':' sel')+'" title="Autre couleur" style="--c:'+pref.couleur+'"><input type="color" data-a="cp" value="'+pref.couleur+'" aria-label="Autre couleur"></label>'+
       '</div><div class="spGroupe spEp" aria-label="Épaisseur">'+
       EPAISSEURS.map(([k,px,t])=>btn('spEpB','e:'+k,'<i style="height:'+Math.min(px,10)+'px"></i>',t,pref.ep===k)).join('')+
-      btn('spTir','tirets',ic('tirets'),'Pointillés (traits, flèches, formes, zones)',pref.tirets)+'</div><div class="spGroupe">'+btn('','annuler',ic('annuler'),'Annuler')+btn('','refaire',ic('retablir'),'Rétablir')+'</div>'+
+      btn('spTir','tirets',ic('tirets'),'Pointillés (traits, flèches, formes, zones)',pref.tirets)+'</div>'+
       '<div class="spGroupe spDroite">'+btn('','p:modeles',ic('modele')+'<span>Modèles</span>','Modèles de départ',panneau==='modeles')+
       (photos.length?btn('','p:photos',ic('photo')+'<span>Calquer</span>','Calquer une photo du site',panneau==='photos'):'')+
       btn('','legende',ic('legende')+'<span>Légende</span>','Ajouter la légende des symboles posés')+
@@ -428,7 +464,9 @@
     if(styletVu||pref.styletSeul)h+='<label class="spStylet">'+ic('stylet')+'<input type="checkbox" data-a="stylet"'+(pref.styletSeul?' checked':'')+'> Stylet seul : la main posée sur l’écran ne dessine pas</label>';
     if(pref.outil==='numero')h+='<p class="spAide">Touchez le schéma pour poser le repère n° '+numero+' (numérotation automatique). <button type="button" class="spLien" data-a="num1">Recommencer à 1</button></p>';
     if(pref.outil==='zone')h+='<p class="spAide">Entourez une zone (forêt, dépôt, zone polluée…) : elle est colorée en transparence.</p>';
-    if(pref.outil==='symbole'||panneau==='symboles'){
+    if(pref.outil==='selection')h+='<p class="spAide">Entourez d’un rectangle ce que vous voulez reprendre (forme, symbole, texte, trait…) : glissez le cadre pour le déplacer, la poignée d’angle pour l’agrandir ou le réduire, puis « OK ».</p>';
+    if(pref.outil==='semer')h+='<p class="spAide">Choisissez le symbole avec le bouton en haut à droite du dessin (ou dans la bande ci-dessous), puis glissez le doigt le long d’une berge : il est posé à intervalles réguliers. L’épaisseur règle sa taille.</p>';
+    if(pref.outil==='symbole'||pref.outil==='semer'||panneau==='symboles'){
       h+='<label class="spStylet"><input type="checkbox" data-a="symo"'+(pref.symOrigine?' checked':'')+'> Symboles dans leurs couleurs d’origine (sinon, couleur choisie)</label><div class="spPanneau spSymboles" aria-label="Symboles de la légende">'+SYMBOLES.map(([k,t])=>'<button type="button" class="spSym'+(pref.symbole===k?' sel':'')+'" data-a="s:'+k+'" data-glisse-sym="'+k+'" title="'+t+' — touchez pour choisir, glissez dans le schéma"><canvas width="44" height="44" data-sym="'+k+'"></canvas><span>'+t+'</span></button>').join('')+
         '</div><p class="spAide">Touchez le schéma pour poser le symbole, ou faites-le glisser depuis la bande ou la légende. Le symbole posé reste encadré : poignée d’angle pour la taille, poignée du haut pour pivoter, glisser pour déplacer.</p>';
     }
@@ -445,18 +483,47 @@
     toile().dataset.outil=pref.outil;
     majBoutons();
   }
+  /* Outils et « Annuler / Rétablir » posés sur le cadre du dessin : boutons compacts (icônes seules),
+     colonne à gauche (rangée en bas si le cadre est trop bas), historique en haut à droite. */
+  let sur=null,choixOuvert=false;
+  function placerSur(){
+    const c=toile();if(!sur||!c)return;
+    if(sur.parentElement!==c.parentElement)c.parentElement.appendChild(sur);
+    sur.style.left=(c.offsetLeft+c.clientLeft)+'px';sur.style.top=(c.offsetTop+c.clientTop)+'px';
+    sur.style.width=c.clientWidth+'px';sur.style.height=c.clientHeight+'px';
+    // cadre trop bas pour une colonne d'outils (téléphone) : une rangée en bas, qui défile
+    sur.classList.toggle('enLigne',c.clientHeight-12<OUTILS.length*40+8);
+  }
+  function dessinerSurToile(){
+    const c=toile();if(!c)return;
+    if(!sur){sur=document.createElement('div');sur.className='guide spSurToile';
+      sur.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.classList.contains('inactif'))return;action(b.dataset.a,b)});
+      if(window.ResizeObserver)new ResizeObserver(placerSur).observe(c);addEventListener('resize',placerSur)}
+    sur.innerHTML='<div class="spPalette" role="toolbar" aria-label="Outils de dessin">'+OUTILS.map(([k,t])=>btn('spMini','o:'+k,ic(k),t,pref.outil===k)).join('')+'</div>'+
+      '<div class="spHisto">'+
+      (/^(symbole|semer)$/.test(pref.outil)?'<button type="button" class="spB spMini spSymBtn'+(choixOuvert?' sel':'')+'" data-a="choix" title="Choisir le symbole" aria-label="Choisir le symbole" aria-expanded="'+choixOuvert+'"><canvas width="30" height="30" data-sym="'+pref.symbole+'"></canvas><i aria-hidden="true"></i></button>':'')+
+      btn('spMini','annuler',ic('annuler'),'Annuler')+btn('spMini','refaire',ic('retablir'),'Rétablir')+btn('spMini spReinit','reinit',ic('reinit'),'Réinitialiser le dessin (tout effacer — « Annuler » le rattrape)')+'</div>'+
+      (choixOuvert&&/^(symbole|semer)$/.test(pref.outil)?'<div class="spChoix" role="listbox" aria-label="Symbole à '+(pref.outil==='semer'?'semer':'poser')+'">'+SYMBOLES.map(([k,t])=>'<button type="button" role="option" aria-selected="'+(pref.symbole===k)+'" class="spChoixSym'+(pref.symbole===k?' sel':'')+'" data-a="s:'+k+'" title="'+t+'"><canvas width="36" height="36" data-sym="'+k+'"></canvas><span>'+t+'</span></button>').join('')+'</div>':'');
+    sur.querySelectorAll('canvas[data-sym]').forEach(cv=>dessinerSymbole(cv.getContext('2d'),cv.dataset.sym,cv.width/2,cv.height/2,cv.width*.8,0,coulSym()));
+    placerSur();
+  }
   function majBoutons(){
     if(!barre)return;
-    const a=barre.querySelector('[data-a="annuler"]'),r=barre.querySelector('[data-a="refaire"]'),x=barre.querySelector('[data-a="export"]');
+    const a=sur?.querySelector('[data-a="annuler"]'),r=sur?.querySelector('[data-a="refaire"]'),x=barre.querySelector('[data-a="export"]');
+    sur?.querySelector('[data-a="reinit"]')?.classList.toggle('inactif',!state.draw);
     if(a)a.classList.toggle('inactif',!annuler.length);if(r)r.classList.toggle('inactif',!refaire.length);if(x)x.classList.toggle('inactif',!state.draw);const l=barre.querySelector('[data-a="legende"]');if(l)l.classList.toggle('inactif',!utilises.size);
   }
   function action(a,el){
     if(sel&&!/^(e|c|cp|symo)$/.test(a.split(':')[0]))finSel();
+    if(zsel&&!/^(annuler|refaire)$/.test(a))finZone();
     const [k,v]=a.split(/:(.*)/s);
-    if(k==='o'){pref.outil=v;if(v!=='symbole'&&panneau==='symboles')panneau='';garder()}
+    if(k!=='choix')choixOuvert=false;
+    if(k==='choix')choixOuvert=!choixOuvert;
+    else if(k==='reinit'){$('clearDraw')?.click();setTimeout(majBoutons,0);return dessinerBarre()}
+    else if(k==='o'){pref.outil=v;if(v!=='symbole'&&v!=='semer'&&panneau==='symboles')panneau='';garder()}
     else if(k==='c'){pref.couleur=v;if(pref.outil==='gomme')pref.outil='crayon';if(pref.outil==='symbole')pref.symOrigine=false;garder()}
     else if(k==='e'){pref.ep=v;garder()}
-    else if(k==='s'){pref.symbole=v;pref.outil='symbole';garder()}
+    else if(k==='s'){pref.symbole=v;if(pref.outil!=='semer')pref.outil='symbole';garder()}
     else if(k==='annuler')return defaire();
     else if(k==='refaire')return redo();
     else if(k==='p'){panneau=panneau===v?'':v}
@@ -476,7 +543,7 @@
 
   /* ---------- Glisser un symbole (bande des symboles ou légende sous le schéma) jusque dans le schéma ----------
      Souris / stylet : on glisse directement. Doigt : appui long (¼ s), puis on glisse. */
-  const LEG2SYM={preleEau:'prelEau',preleSed:'prelSed',courant:'sens',bateauMoteur:'bateauM',humaine:'humain',pontRoutier:'pontRoute'};
+  const LEG2SYM={};
   let glisse=null;
   function finGlisse(){if(!glisse)return;clearTimeout(glisse.t);glisse.fant?.remove();toile()?.classList.remove('spCible');glisse=null}
   function debutGlisse(){
@@ -547,8 +614,8 @@
       connu=state.draw;dessinerBarre();
     }
     // Autre fiche ouverte, nouvelle fiche… : l'historique repart de zéro
-    if(state.draw!==connu&&!geste&&!manip){finSel();annuler=[];refaire=[];connu=state.draw;if(!state.draw){numero=1;utilises.clear()}majBoutons()}
-    brancherLegende();
+    if(state.draw!==connu&&!geste&&!manip&&!zsel){finSel();annuler=[];refaire=[];connu=state.draw;if(!state.draw){numero=1;utilises.clear()}majBoutons()}
+    brancherLegende();placerSur();
     const np=(state.photos||[]).length;if(np!==brancher.np){brancher.np=np;if(!geste&&!document.querySelector('.spTexte'))dessinerBarre()}
   }
   brancher();
