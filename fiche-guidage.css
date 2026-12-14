@@ -1046,4 +1046,14 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 @media(pointer:coarse){.spPalette{grid-template-rows:repeat(auto-fill,40px);grid-auto-columns:40px}.spB.spMini{min-width:40px;min-height:40px;width:40px;height:40px}}
 .spSurToile.enLigne .spPalette{top:auto;bottom:6px;max-height:none;max-width:calc(100% - 12px);grid-template-rows:none;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
 .spSurToile.enLigne .spPalette::-webkit-scrollbar{display:none}
+.spSymBtn{position:relative}
+.spSymBtn canvas{width:30px;height:30px}
+.spSymBtn i{position:absolute;right:2px;bottom:2px;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid currentColor;opacity:.6}
+.spHisto .spSymBtn.sel{background:#E8F1F8;box-shadow:inset 0 0 0 2px var(--oeg-bleu)}
+.spReinit{color:#a3261f}
+.spChoix{position:absolute;right:6px;top:56px;pointer-events:auto;width:min(300px,calc(100% - 12px));max-height:calc(100% - 62px);overflow-y:auto;overscroll-behavior:contain;
+  display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;border-radius:12px;background:rgba(255,255,255,.97);box-shadow:0 6px 20px rgba(8,71,126,.22),0 0 0 1px rgba(8,71,126,.08)}
+.spChoixSym{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;padding:4px 2px;border:1.5px solid transparent;border-radius:9px;background:#F7F9FB;font:600 10.5px/1.2 system-ui,sans-serif;color:var(--encre,#17212b);text-align:center;cursor:pointer}
+.spChoixSym canvas{width:36px;height:36px}
+.spChoixSym.sel{border-color:var(--oeg-bleu);background:#E8F1F8}
 @media print{.spSurToile{display:none!important}}

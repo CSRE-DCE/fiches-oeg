@@ -36,6 +36,7 @@
     tirets:'<path d="M4 12h3M10.5 12h3M17 12h3"/>',
     legende:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="8" cy="9.5" r="1.6"/><path d="M11.5 9.5h5.5M8 14.5h.01M11.5 14.5h5.5"/>',
     stylet:'<path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12 7l5 5"/>',
+    reinit:'<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 3.5v3.7h3.7"/><path d="M10 10l4 4M14 10l-4 4"/>',
     semer:'<path d="M3 20c4-.5 6-4 9-6.5s6-3 9-7" stroke-dasharray="1 3.2"/><path d="M4.5 15.5 6.5 10l2 5.5zM10.5 11 12.5 5.5l2 5.5zM16.5 16 18.5 10.5l2 5.5z"/>'
   };
   const ic=n=>svg(ICO[n]||'');
@@ -401,7 +402,7 @@
     if(styletVu||pref.styletSeul)h+='<label class="spStylet">'+ic('stylet')+'<input type="checkbox" data-a="stylet"'+(pref.styletSeul?' checked':'')+'> Stylet seul : la main posée sur l’écran ne dessine pas</label>';
     if(pref.outil==='numero')h+='<p class="spAide">Touchez le schéma pour poser le repère n° '+numero+' (numérotation automatique). <button type="button" class="spLien" data-a="num1">Recommencer à 1</button></p>';
     if(pref.outil==='zone')h+='<p class="spAide">Entourez une zone (forêt, dépôt, zone polluée…) : elle est colorée en transparence.</p>';
-    if(pref.outil==='semer')h+='<p class="spAide">Choisissez un symbole ci-dessous, puis glissez le doigt le long d’une berge : il est posé à intervalles réguliers. L’épaisseur règle sa taille.</p>';
+    if(pref.outil==='semer')h+='<p class="spAide">Choisissez le symbole avec le bouton en haut à droite du dessin (ou dans la bande ci-dessous), puis glissez le doigt le long d’une berge : il est posé à intervalles réguliers. L’épaisseur règle sa taille.</p>';
     if(pref.outil==='symbole'||pref.outil==='semer'||panneau==='symboles'){
       h+='<label class="spStylet"><input type="checkbox" data-a="symo"'+(pref.symOrigine?' checked':'')+'> Symboles dans leurs couleurs d’origine (sinon, couleur choisie)</label><div class="spPanneau spSymboles" aria-label="Symboles de la légende">'+SYMBOLES.map(([k,t])=>'<button type="button" class="spSym'+(pref.symbole===k?' sel':'')+'" data-a="s:'+k+'" data-glisse-sym="'+k+'" title="'+t+' — touchez pour choisir, glissez dans le schéma"><canvas width="44" height="44" data-sym="'+k+'"></canvas><span>'+t+'</span></button>').join('')+
         '</div><p class="spAide">Touchez le schéma pour poser le symbole, ou faites-le glisser depuis la bande ou la légende. Le symbole posé reste encadré : poignée d’angle pour la taille, poignée du haut pour pivoter, glisser pour déplacer.</p>';
@@ -421,7 +422,7 @@
   }
   /* Outils et « Annuler / Rétablir » posés sur le cadre du dessin : boutons compacts (icônes seules),
      colonne à gauche (rangée en bas si le cadre est trop bas), historique en haut à droite. */
-  let sur=null;
+  let sur=null,choixOuvert=false;
   function placerSur(){
     const c=toile();if(!sur||!c)return;
     if(sur.parentElement!==c.parentElement)c.parentElement.appendChild(sur);
@@ -436,18 +437,26 @@
       sur.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.classList.contains('inactif'))return;action(b.dataset.a,b)});
       if(window.ResizeObserver)new ResizeObserver(placerSur).observe(c);addEventListener('resize',placerSur)}
     sur.innerHTML='<div class="spPalette" role="toolbar" aria-label="Outils de dessin">'+OUTILS.map(([k,t])=>btn('spMini','o:'+k,ic(k),t,pref.outil===k)).join('')+'</div>'+
-      '<div class="spHisto">'+btn('spMini','annuler',ic('annuler'),'Annuler')+btn('spMini','refaire',ic('retablir'),'Rétablir')+'</div>';
+      '<div class="spHisto">'+
+      (/^(symbole|semer)$/.test(pref.outil)?'<button type="button" class="spB spMini spSymBtn'+(choixOuvert?' sel':'')+'" data-a="choix" title="Choisir le symbole" aria-label="Choisir le symbole" aria-expanded="'+choixOuvert+'"><canvas width="30" height="30" data-sym="'+pref.symbole+'"></canvas><i aria-hidden="true"></i></button>':'')+
+      btn('spMini','annuler',ic('annuler'),'Annuler')+btn('spMini','refaire',ic('retablir'),'Rétablir')+btn('spMini spReinit','reinit',ic('reinit'),'Réinitialiser le dessin (tout effacer — « Annuler » le rattrape)')+'</div>'+
+      (choixOuvert&&/^(symbole|semer)$/.test(pref.outil)?'<div class="spChoix" role="listbox" aria-label="Symbole à '+(pref.outil==='semer'?'semer':'poser')+'">'+SYMBOLES.map(([k,t])=>'<button type="button" role="option" aria-selected="'+(pref.symbole===k)+'" class="spChoixSym'+(pref.symbole===k?' sel':'')+'" data-a="s:'+k+'" title="'+t+'"><canvas width="36" height="36" data-sym="'+k+'"></canvas><span>'+t+'</span></button>').join('')+'</div>':'');
+    sur.querySelectorAll('canvas[data-sym]').forEach(cv=>dessinerSymbole(cv.getContext('2d'),cv.dataset.sym,cv.width/2,cv.height/2,cv.width*.8,0,coulSym()));
     placerSur();
   }
   function majBoutons(){
     if(!barre)return;
     const a=sur?.querySelector('[data-a="annuler"]'),r=sur?.querySelector('[data-a="refaire"]'),x=barre.querySelector('[data-a="export"]');
+    sur?.querySelector('[data-a="reinit"]')?.classList.toggle('inactif',!state.draw);
     if(a)a.classList.toggle('inactif',!annuler.length);if(r)r.classList.toggle('inactif',!refaire.length);if(x)x.classList.toggle('inactif',!state.draw);const l=barre.querySelector('[data-a="legende"]');if(l)l.classList.toggle('inactif',!utilises.size);
   }
   function action(a,el){
     if(sel&&!/^(e|c|cp|symo)$/.test(a.split(':')[0]))finSel();
     const [k,v]=a.split(/:(.*)/s);
-    if(k==='o'){pref.outil=v;if(v!=='symbole'&&v!=='semer'&&panneau==='symboles')panneau='';garder()}
+    if(k!=='choix')choixOuvert=false;
+    if(k==='choix')choixOuvert=!choixOuvert;
+    else if(k==='reinit'){$('clearDraw')?.click();setTimeout(majBoutons,0);return dessinerBarre()}
+    else if(k==='o'){pref.outil=v;if(v!=='symbole'&&v!=='semer'&&panneau==='symboles')panneau='';garder()}
     else if(k==='c'){pref.couleur=v;if(pref.outil==='gomme')pref.outil='crayon';if(pref.outil==='symbole')pref.symOrigine=false;garder()}
     else if(k==='e'){pref.ep=v;garder()}
     else if(k==='s'){pref.symbole=v;if(pref.outil!=='semer')pref.outil='symbole';garder()}
