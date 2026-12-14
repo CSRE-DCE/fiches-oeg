@@ -180,7 +180,6 @@
     prelEau:S('M12 3c3.5 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.5 6-11zM9.8 12.3l4.4 4.4M14.2 12.3l-4.4 4.4',['#00AC9F','#d6f2ef'],'M12 3c3.5 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.5 6-11z'),
     prelSed:S('M2.5 19.5c1.5-6 5-9.5 9.5-9.5s8 3.5 9.5 9.5zM9.8 12.8l4.4 4.4M14.2 12.8l-4.4 4.4',['#8e3b1f','#f6e3d6'],'M2.5 19.5c1.5-6 5-9.5 9.5-9.5s8 3.5 9.5 9.5z'),
     sens:S('M3 12h17M14 6l6 6-6 6',['#1d6fb8']),
-    nord:S('M12 2.5 8.5 10h7zM8 21.5v-8l8 8v-8',['#17212b'],'M12 2.5 8.5 10h7z'),
     foret:S('M2 11a2.5 2.5 0 0 1 5 0a2.5 2.5 0 0 1 5 0a2.5 2.5 0 0 1 5 0a2.5 2.5 0 0 1 5 0M4.5 17a2.5 2.5 0 0 1 5 0a2.5 2.5 0 0 1 5 0a2.5 2.5 0 0 1 5 0',['#1e6b34']),
     herbes:S('M2 19.5h20M5 19.5 3.5 13M7 19.5V11M9 19.5l1.5-6M15 19.5 13.5 13M17 19.5V11M19 19.5l1.5-6',['#4c9a2a']),
     branche:S('M3 18 21 7M9 14.5 7 8.5M14.5 11.2l5 3.3',['#7a4b24']),
@@ -200,7 +199,9 @@
     industrie:S('M2.5 20.5v-9l5 3v-3l5 3V6h4v14.5zM2 20.5h20M17.5 3.5c1.2-1 2.6-1 4 0',['#4b5563','#e5e7eb'],'M2.5 20.5v-9l5 3v-3l5 3V6h4v14.5z'),
     pontBois:S('M2 9h20M2 15h20M5 9v6M9 9v6M13 9v6M17 9v6M21 9v6',['#8a5a2b','#ecd7b8'],'M2 9h20v6H2z'),
     pontRoute:S('M2 8.5h20M2 12h20M4 12v8M20 12v8M4 20c1-4 4-6 8-6s7 2 8 6',['#4b5563','#eceff1'],'M2 8.5h20V12H2z'),
-    cale:S('M2 7.5h4l11 9.5h5M2 7.5V17h15M13.5 20.5c1.5-1 3-1 4.3 0s2.8 1 4.2 0',['#5f6b78','#eceff1'],'M2 7.5h4l11 9.5H2z')
+    piste:S('M2.5 16 5.5 14M9 11.7 12 9.7M15.5 7.4l3-2M5.5 20.5l3-2M12 16.2l3-2M18.5 11.9l3-2',['#9a6a35']),
+    dechets:S('M7 9.5c-3.5 2.5-4.5 6.5-3 9.5s9 3 10.5 0 .5-7-3-9.5zM7 9.5 8 6l1.5 1.5L11 6l.5 3.5M16 12.5h5v8h-5zM16 15h5',['#6b5b4b','#e6e0d8'],'M7 9.5c-3.5 2.5-4.5 6.5-3 9.5s9 3 10.5 0 .5-7-3-9.5zM16 12.5h5v8h-5z'),
+    irisation:S('M3 10a9 5 0 1 0 18 0 9 5 0 1 0-18 0M7 10a5 2.5 0 1 0 10 0 5 2.5 0 1 0-10 0M3 19.5c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0 3 1 4.5 0',['#7b4fa0','#ece3f5'],'M3 10a9 5 0 1 0 18 0 9 5 0 1 0-18 0')
   };
   // Pictogramme SVG en couleurs (teinte pâle dessous, trait par-dessus)
   window.symboleSvg=(k,cls='pic picLegende')=>{const s=SYMBOLES_DESSIN[k];if(!s)return '';
@@ -211,6 +212,6 @@
     ['voiture','Voiture'],['roches','Roches / cailloux'],['bateau','Bateau non motorisé'],['carbet','Carbet'],
     ['sens','Sens du courant'],['bateauM','Bateau motorisé'],['boues','Boues'],['pontBois','Pont en bois'],
     ['maison','Maison'],['village','Village'],['humain','Activité humaine'],['sables','Sables'],['pontRoute','Pont routier'],
-    ['cale','Cale de mise à l’eau (ou débarcadère)'],['industrie','Activité industrielle']
+    ['piste','Piste'],['industrie','Activité industrielle'],['dechets','Déchets'],['irisation','Irisation (film d’hydrocarbures)']
   ].map(([k,t])=>({cle:k,texte:t,svg:symboleSvg(k)}));
 })();

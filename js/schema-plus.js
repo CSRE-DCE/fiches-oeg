@@ -45,11 +45,11 @@
      Dessinés dans un carré 24×24 centré sur le point posé, puis agrandis à la taille choisie. */
   const SYMBOLES=[
     ['prelEau','Point de prélèvement eau'],['prelSed','Point de prélèvement sédiment'],['sens','Sens du courant'],
-    ['nord','Nord'],['foret','Forêt (grosse végétation)'],['herbes','Herbes'],['branche','Branche'],['arbre','Arbre'],
+    ['foret','Forêt (grosse végétation)'],['herbes','Herbes'],['branche','Branche'],['arbre','Arbre'],
     ['tronc','Tronc d’arbre'],['plantes','Plantes aquatiques'],['roches','Roches / cailloux'],['sables','Sables'],
     ['boues','Boues'],['bateau','Bateau non motorisé'],['bateauM','Bateau motorisé'],['voiture','Voiture'],
     ['maison','Maison'],['carbet','Carbet'],['village','Village'],['humain','Activité humaine'],
-    ['industrie','Activité industrielle'],['pontBois','Pont en bois'],['pontRoute','Pont routier'],['cale','Cale de mise à l’eau']
+    ['industrie','Activité industrielle'],['pontBois','Pont en bois'],['pontRoute','Pont routier'],['piste','Piste'],['dechets','Déchets'],['irisation','Irisation']
   ];
   // Tracés partagés avec la légende à l'écran (pictos.js : SYMBOLES_DESSIN, carré 24×24)
   const P2D={};
