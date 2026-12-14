@@ -562,6 +562,9 @@ body.sans-animations .attente{opacity:1;transform:none}
 .railDefil .rdPouce{position:absolute;left:0;right:0;top:0;border-radius:999px;background:var(--oeg-bleu);opacity:.55;
   box-shadow:0 4px 12px rgba(8,71,126,.25);display:grid;place-items:center;transition:opacity .2s ease,background-color .2s ease;will-change:transform}
 .railDefil .rdPrise{width:40%;height:14px;border-top:2px solid rgba(255,255,255,.85);border-bottom:2px solid rgba(255,255,255,.85)}
+.railDefil .rdVides{position:absolute;inset:0;pointer-events:none}
+.railDefil .rdVides b{position:absolute;left:-3px;right:-3px;height:6px;margin-top:-3px;border-radius:3px;background:var(--a-remplir,#E08E0B);box-shadow:0 0 0 1.5px #fff}
+.railDefil .rdVides b.plusieurs{height:10px;margin-top:-5px}
 .railDefil.actif{cursor:grabbing}
 .railDefil.actif .rdPiste{background:rgba(11,92,168,.14)}
 .railDefil.actif .rdPouce{opacity:1;background:var(--oeg-turquoise)}

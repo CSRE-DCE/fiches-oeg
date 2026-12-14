@@ -172,38 +172,45 @@
   window.pictoVue=v=>svg(VUES[v],'pic picVue');
   window.listesPicto=new Set(Object.keys(CHOIX).concat('teinte'));
 
-  // ---------- Légende du schéma : symboles redessinés d'après la fiche de référence ----------
-  const L={
-    preleEau:'<circle cx="12" cy="12" r="7.5"/><path d="M7 7l10 10M17 7 7 17"/>',
-    preleSed:'<rect x="4.5" y="4.5" width="15" height="15"/><path d="M4.5 4.5l15 15M19.5 4.5l-15 15M12 4.5v15M4.5 12h15"/>',
-    foret:[4,9,14,19].map(x=>`<path d="M${x-2} 15c-1.8-1.5-1.8-6 0-6.6 1.5-.6 3.5.6 3.5 3.3s-2 4-3.5 3.3"/>`).join(''),
-    herbes:'<path d="M2 14c1.2-2.5 2.2-2.5 3 0s1.8 2.5 3 0 1.8-2.5 3 0 1.8 2.5 3 0 1.8-2.5 3 0 1.8 2.5 3 0"/>',
-    branche:'<path d="M3 12h18M8 12 4 7M8 12l-4 5M14 12l-3-4"/>',
-    arbre:'<path d="M12 21v-6M12 15c-4 0-6-2.2-6-4.6 0-1.8 1.2-3 2.6-3.2C9 5 10.3 3.5 12 3.5s3 1.5 3.4 3.7c1.4.2 2.6 1.4 2.6 3.2 0 2.4-2 4.6-6 4.6z"/>',
-    tronc:'<path d="M3 9.5h15v-2l3 4-3 4v-2H3zM6 9.5v4"/>',
-    plantes:'<path d="M12 19c0-5 0-9 0-12M12 19c-2-4-5-6-8-6 0 3 3 6 8 6zM12 19c2-4 5-6 8-6 0 3-3 6-8 6z"/><path d="M12 7c-1.5 1.5-1.5 4 0 6 1.5-2 1.5-4.5 0-6z"/>',
-    voiture:'<path d="M3.5 15.5v-3l2-4h11l3 4h1v3zM7 8.5v4M3.5 12.5h17"/><circle cx="7.5" cy="16" r="1.8"/><circle cx="16.5" cy="16" r="1.8"/>',
-    roches:'<circle cx="8" cy="13" r="5.5"/><path d="M4.5 9l7 7.5M3.5 12.5l6 6M6.5 8l6.5 7"/><path d="M15.5 18.5l1.5-6 3-2 1.5 3-1 5z"/><path d="M17 12.5l2.5 6"/>',
-    bateau:'<path d="M3 12h11l7 5H3z"/><path d="M3 12V9"/>',
-    carbet:'<path d="M3 11 12 5l9 6M6 9v9M18 9v9M3 18h18"/><path d="M9 14h6"/>',
-    courant:'<path d="M3 12h17M15 7l5 5-5 5"/>',
-    bateauMoteur:'<path d="M3 7h12l6 5-6 5H3z"/><path d="M6.5 14.5V9.5l2.5 3 2.5-3v5"/>',
-    boues:'<path d="M3 11c1-1.6 2-1.6 3 0s2 1.6 3 0 2-1.6 3 0 2 1.6 3 0 2-1.6 3 0 2 1.6 3 0M3 15c1-1.6 2-1.6 3 0s2 1.6 3 0 2-1.6 3 0 2 1.6 3 0 2-1.6 3 0 2 1.6 3 0"/>'+[[5,8],[11,7.5],[17,8],[8,18],[14,18.5],[20,18]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".9" ${PLEIN}/>`).join(''),
-    pontBois:'<path d="M3 6.5h18M3 17.5h18M4.5 6.5v11M8 6.5v11M11.5 6.5v11M15 6.5v11M18.5 6.5v11"/>',
-    maison:'<path d="M4 11 12 4.5l8 6.5M6 9.5V19h12V9.5M10 19v-5h4v5"/>',
-    village:'<path d="M2 15l4.5-5 4.5 5M5 13.5V17h3v-3.5M13 15l4.5-5 4.5 5M16 13.5V17h3v-3.5"/>',
-    humaine:'<circle cx="8" cy="5.5" r="2"/><circle cx="16" cy="5.5" r="2"/><path d="M8 7.5v7M5 10h6M8 14.5l-2.5 5M8 14.5l2.5 5M16 7.5v7M13 10h6M16 14.5l-2.5 5M16 14.5l2.5 5"/>',
-    sables:[[6,8],[10,6.5],[14,8],[18,7],[5,12],[9,11],[13,12.5],[17,11.5],[7,16],[11,15.5],[15,16.5],[19,15],[12,9]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".9" ${PLEIN}/>`).join(''),
-    pontRoutier:'<path d="M2 8h20M2 16h20M2 12h3.5M9 12h6M18.5 12H22"/>',
-    cale:'<rect x="3" y="7" width="18" height="10"/><path d="M3 12l5-5M3 17 13 7M8 17 18 7M13 17l8-8M18 17l3-3"/>',
-    industrie:'<path d="M3 20V11l5 3v-3l5 3V5h4v15zM3 20h18"/><path d="M14.5 8v1.5"/>'
+  // ---------- Symboles du schéma : une seule définition (légende à l'écran + dessin sur la toile) ----------
+  // Carré 24×24, quelques traits chacun : faciles à refaire à main levée sur une fiche papier.
+  // d = trait, f = forme pleine (teinte claire) dessinée dessous, c = [trait, teinte]
+  const S=(d,c,f)=>({d,c,f});
+  window.SYMBOLES_DESSIN={
+    prelEau:S('M12 3c3.5 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.5 6-11zM9.8 12.3l4.4 4.4M14.2 12.3l-4.4 4.4',['#c0392b','#fdecea'],'M12 3c3.5 4.5 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.5 6-11z'),
+    prelSed:S('M2.5 19.5c1.5-6 5-9.5 9.5-9.5s8 3.5 9.5 9.5zM9.8 12.8l4.4 4.4M14.2 12.8l-4.4 4.4',['#8e3b1f','#f6e3d6'],'M2.5 19.5c1.5-6 5-9.5 9.5-9.5s8 3.5 9.5 9.5z'),
+    sens:S('M3 12h17M14 6l6 6-6 6',['#1d6fb8']),
+    nord:S('M12 2.5 8.5 10h7zM8 21.5v-8l8 8v-8',['#17212b'],'M12 2.5 8.5 10h7z'),
+    foret:S('M2.5 19.5 6 10l3.5 9.5M8.5 19.5 12 6l3.5 13.5M14.5 19.5 18 10l3.5 9.5',['#1e6b34','#cfe8c4'],'M2.5 19.5 6 10l3 8 3-12 3 12 3-8 3.5 9.5z'),
+    herbes:S('M2 19.5h20M5 19.5 3.5 13M7 19.5V11M9 19.5l1.5-6M15 19.5 13.5 13M17 19.5V11M19 19.5l1.5-6',['#4c9a2a']),
+    branche:S('M3 18 21 7M9 14.5 7 8.5M14.5 11.2l5 3.3',['#7a4b24']),
+    arbre:S('M12 21v-6M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12z',['#2e7d32','#c8e6c0'],'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12z'),
+    tronc:S('M5.5 9h13M5.5 15h13M5.5 9a2 3 0 0 0 0 6M18.5 9a2 3 0 1 1 0 6 2 3 0 1 1 0-6',['#7a4b24','#e7cfb0'],'M5.5 9h13a2 3 0 0 1 0 6h-13a2 3 0 0 1 0-6z'),
+    plantes:S('M2.5 19c1.6-1.3 3.2-1.3 4.8 0s3.2 1.3 4.8 0 3.2-1.3 4.8 0 3.2 1.3 4.8 0M12 17V5.5M8.5 17c0-4-1-7-3.5-9.5M15.5 17c0-4 1-7 3.5-9.5',['#178a6a']),
+    roches:S('M2.5 19.5 4.5 13l4-2.5 4 3 .8 6zM13.3 19.5l2-4.5 3.2-1.2 3 2.2v3.5z',['#5f6b78','#dde2e8'],'M2.5 19.5 4.5 13l4-2.5 4 3 .8 6zM13.3 19.5l2-4.5 3.2-1.2 3 2.2v3.5z'),
+    sables:S([[5,8],[10,6.5],[15,8],[19.5,6.5],[3.5,12.5],[8,11.5],[12.5,12.5],[17,11.5],[21,12.5],[5.5,17],[10,16],[14.5,17],[19,16]].map(([x,y])=>`M${x} ${y}h.01`).join(''),['#c79a16']),
+    boues:S('M2.5 9.5c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0M2.5 15c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0 3.2 1.6 4.8 0M7 19.5h.01M12 19.5h.01M17 19.5h.01',['#6b4a2b']),
+    bateau:S('M2 12.5h20l-3.5 5h-13zM15 12.5l4-8',['#1d4e89','#dbe8f6'],'M2 12.5h20l-3.5 5h-13z'),
+    bateauM:S('M7 12.5h15l-3.5 5H9.5zM2.5 9h4v4.5h-4zM4.5 13.5v5',['#1d4e89','#dbe8f6'],'M7 12.5h15l-3.5 5H9.5z'),
+    voiture:S('M2.5 16.5v-4.5l3.5-4.5h10l4 4.5h1.5v4.5zM5.5 17.5a2 2 0 1 0 4 0 2 2 0 0 0-4 0M14.5 17.5a2 2 0 1 0 4 0 2 2 0 0 0-4 0',['#37474f','#e3e8ec'],'M2.5 16.5v-4.5l3.5-4.5h10l4 4.5h1.5v4.5z'),
+    maison:S('M3.5 11.5 12 4l8.5 7.5M6 9.5V20h12V9.5M10 20v-5h4v5',['#b5562b','#f8dfd1'],'M6 9.3 12 4l6 5.3V20H6z'),
+    carbet:S('M2 11 12 4l10 7zM5.5 11v9M18.5 11v9M3 20h18',['#8a5a2b','#f1dfc6'],'M2 11 12 4l10 7z'),
+    village:S('M2 19.5V14l4-4 4 4v5.5zM14 19.5V14l4-4 4 4v5.5z',['#b5562b','#f8dfd1'],'M2 19.5V14l4-4 4 4v5.5zM14 19.5V14l4-4 4 4v5.5z'),
+    humain:S('M12 3a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4M12 7.5v7.5M7 10.5h10M12 15l-3.5 6M12 15l3.5 6',['#37474f']),
+    industrie:S('M2.5 20.5v-9l5 3v-3l5 3V6h4v14.5zM2 20.5h20M17.5 3.5c1.2-1 2.6-1 4 0',['#4b5563','#e5e7eb'],'M2.5 20.5v-9l5 3v-3l5 3V6h4v14.5z'),
+    pontBois:S('M2 9h20M2 15h20M5 9v6M9 9v6M13 9v6M17 9v6M21 9v6',['#8a5a2b','#ecd7b8'],'M2 9h20v6H2z'),
+    pontRoute:S('M2 8.5h20M2 12h20M4 12v8M20 12v8M4 20c1-4 4-6 8-6s7 2 8 6',['#4b5563','#eceff1'],'M2 8.5h20V12H2z'),
+    cale:S('M2 7.5h4l11 9.5h5M2 7.5V17h15M13.5 20.5c1.5-1 3-1 4.3 0s2.8 1 4.2 0',['#5f6b78','#eceff1'],'M2 7.5h4l11 9.5H2z')
   };
+  // Pictogramme SVG en couleurs (teinte pâle dessous, trait par-dessus)
+  window.symboleSvg=(k,cls='pic picLegende')=>{const s=SYMBOLES_DESSIN[k];if(!s)return '';
+    return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${s.f?`<path d="${s.f}" fill="${s.c[1]||'none'}" stroke="none"/>`:''}<path d="${s.d}" fill="none" stroke="${s.c[0]}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
   window.LEGENDE_SCHEMA=[
-    ['preleEau','Point de prélèvement eau'],['preleSed','Point de prélèvement sédiment'],['foret','Forêt (ou grosses végétations)'],
+    ['prelEau','Point de prélèvement eau'],['prelSed','Point de prélèvement sédiment'],['foret','Forêt (ou grosses végétations)'],
     ['herbes','Herbes'],['branche','Branche'],['arbre','Arbre'],['tronc','Tronc d’arbre'],['plantes','Plantes aquatiques'],
     ['voiture','Voiture'],['roches','Roches / cailloux'],['bateau','Bateau non motorisé'],['carbet','Carbet'],
-    ['courant','Sens du courant'],['bateauMoteur','Bateau motorisé'],['boues','Boues'],['pontBois','Pont en bois'],
-    ['maison','Maison'],['village','Village'],['humaine','Activité humaine'],['sables','Sables'],['pontRoutier','Pont routier'],
+    ['sens','Sens du courant'],['bateauM','Bateau motorisé'],['boues','Boues'],['pontBois','Pont en bois'],
+    ['maison','Maison'],['village','Village'],['humain','Activité humaine'],['sables','Sables'],['pontRoute','Pont routier'],
     ['cale','Cale de mise à l’eau (ou débarcadère)'],['industrie','Activité industrielle']
-  ].map(([k,t])=>({cle:k,texte:t,svg:svg(L[k],'pic picLegende')}));
+  ].map(([k,t])=>({cle:k,texte:t,svg:symboleSvg(k)}));
 })();

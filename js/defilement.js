@@ -2,12 +2,13 @@
  * Affichée quand la marge à droite des cartes le permet et que la page est longue. On fait glisser le
  * curseur au doigt pour aller vite ; un appui sur la piste y saute. Pendant le glissement, une bulle
  * donne le chapitre atteint ; des repères marquent le début de chaque chapitre.
+ * Quand « Cases vides » est activé, des repères orange marquent les cases à remplir : un appui dessus y mène.
  */
 (function(){
   const MARGE_MIN=22;      // place minimale (px) à droite des cartes pour afficher la barre
   const LARGEUR_MAX=30;    // largeur maximale de la barre
   const POUCE_MIN=64;      // hauteur minimale du curseur (cible tactile confortable)
-  let rail,piste,pouce,bulle,reperes,glisse=null,raf=0,dernierChap='';
+  let rail,piste,pouce,bulle,reperes,vides,glisse=null,raf=0,dernierChap='',cibles=[];
 
   const doc=()=>document.documentElement;
   const maxDefil=()=>Math.max(0,doc().scrollHeight-innerHeight);
@@ -15,9 +16,9 @@
 
   function creer(){
     rail=document.createElement('div');rail.className='guide railDefil';rail.setAttribute('aria-hidden','true');
-    rail.innerHTML='<div class="rdPiste"><div class="rdReperes"></div></div><div class="rdPouce"><span class="rdPrise"></span></div><div class="rdBulle"></div>';
+    rail.innerHTML='<div class="rdPiste"><div class="rdReperes"></div></div><div class="rdPouce"><span class="rdPrise"></span></div><div class="rdVides"></div><div class="rdBulle"></div>';
     document.body.appendChild(rail);
-    piste=rail.querySelector('.rdPiste');pouce=rail.querySelector('.rdPouce');bulle=rail.querySelector('.rdBulle');reperes=rail.querySelector('.rdReperes');
+    piste=rail.querySelector('.rdPiste');pouce=rail.querySelector('.rdPouce');bulle=rail.querySelector('.rdBulle');reperes=rail.querySelector('.rdReperes');vides=rail.querySelector('.rdVides');
     rail.addEventListener('pointerdown',debut);
   }
 
@@ -42,6 +43,33 @@
     document.querySelectorAll('.card>h2').forEach(h=>{if(!h.offsetParent)return;
       const y=h.getBoundingClientRect().top+scrollY;html.push('<i style="top:'+(Math.min(1,y/H)*100).toFixed(2)+'%"></i>')});
     const s=html.join('');if(reperes._s!==s){reperes._s=s;reperes.innerHTML=s}
+    majVides(g,H);
+  }
+
+  // Cases à remplir (classe « aRemplir », posée par fiche-guidage.js) : un repère orange par case,
+  // les repères trop proches sur la piste sont regroupés (le premier de la pile est la destination)
+  function majVides(g,H){
+    cibles=[];
+    if(document.body.classList.contains('voirVides')){
+      const els=[...document.querySelectorAll('.aRemplir')].filter(e=>!e.parentElement.closest('.aRemplir')&&e.getClientRects().length);
+      els.map(e=>{const r=e.getBoundingClientRect();return {el:e,y:(r.top+scrollY+r.height/2)/H}}).sort((a,b)=>a.y-b.y)
+        .forEach(c=>{const px=Math.min(1,c.y)*g.hPiste,d=cibles[cibles.length-1];if(d&&px-d.px<14){d.n++;return}cibles.push({el:c.el,px,n:1})});
+    }
+    const s=cibles.map(c=>'<b style="top:'+c.px.toFixed(1)+'px"'+(c.n>1?' class="plusieurs"':'')+'></b>').join('');
+    if(vides._s!==s){vides._s=s;vides.innerHTML=s}
+  }
+  // Repère le plus proche du doigt (zone d’appui : ±14 px)
+  function videSous(e){
+    const y=e.clientY-rail.getBoundingClientRect().top;let best=null;
+    cibles.forEach(c=>{const d=Math.abs(c.px-y);if(d<=14&&(!best||d<best.d))best={d,c}});
+    return best&&best.c;
+  }
+  function allerVide(c){
+    const el=c.el;if(!el.isConnected)return;
+    el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+    el.classList.remove('cibleGuide');void el.offsetWidth;el.classList.add('cibleGuide');
+    setTimeout(()=>el.classList.remove('cibleGuide'),1600);
+    if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}
   }
 
   function maj(){
@@ -71,6 +99,7 @@
   }
   function debut(e){
     if(e.button>0)return;e.preventDefault();
+    const v=videSous(e);if(v){allerVide(v);return}
     const rp=rail.getBoundingClientRect(),rq=pouce.getBoundingClientRect();
     const surPouce=e.clientY>=rq.top&&e.clientY<=rq.bottom;
     // Appui sur la piste : le curseur vient se centrer sous le doigt, puis suit le glissement
@@ -93,7 +122,7 @@
     creer();maj();
     addEventListener('scroll',planifier,{passive:true});addEventListener('resize',planifier);
     if(window.ResizeObserver)new ResizeObserver(planifier).observe(document.body);
-    document.addEventListener('click',e=>{if(e.target.closest('.tab'))setTimeout(planifier,50)});
+    document.addEventListener('click',e=>{if(e.target.closest('.tab,#voirVidesBtn'))setTimeout(planifier,50)});
     setInterval(planifier,1500); // contenu qui change (chapitres affichés / masqués)
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();

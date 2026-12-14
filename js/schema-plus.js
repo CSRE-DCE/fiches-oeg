@@ -39,8 +39,8 @@
   };
   const ic=n=>svg(ICO[n]||'');
 
-  /* ---------- Symboles de la légende du schéma (img/legende-schema.png) ----------
-     Dessinés au trait dans un carré unité centré (−0,5…0,5), puis agrandis à la taille choisie. */
+  /* ---------- Symboles du schéma (tracés dans pictos.js : SYMBOLES_DESSIN) ----------
+     Dessinés dans un carré 24×24 centré sur le point posé, puis agrandis à la taille choisie. */
   const SYMBOLES=[
     ['prelEau','Point de prélèvement eau'],['prelSed','Point de prélèvement sédiment'],['sens','Sens du courant'],
     ['nord','Nord'],['foret','Forêt (grosse végétation)'],['herbes','Herbes'],['branche','Branche'],['arbre','Arbre'],
@@ -49,54 +49,16 @@
     ['maison','Maison'],['carbet','Carbet'],['village','Village'],['humain','Activité humaine'],
     ['industrie','Activité industrielle'],['pontBois','Pont en bois'],['pontRoute','Pont routier'],['cale','Cale de mise à l’eau']
   ];
-  // Couleurs d'origine des symboles : [trait, remplissage]
-  const TEINTES={prelEau:['#c0392b','#fdecea'],prelSed:['#8e3b1f','#f6e3d6'],sens:['#1d6fb8'],nord:['#17212b'],
-    foret:['#1e6b34','#cfe8c4'],herbes:['#4c9a2a'],branche:['#7a4b24'],arbre:['#2e7d32','#c8e6c0'],tronc:['#7a4b24','#e7cfb0'],
-    plantes:['#178a6a','#c9eedf'],roches:['#5f6b78','#dde2e8'],sables:['#c79a16'],boues:['#6b4a2b'],bateau:['#1d4e89','#dbe8f6'],
-    bateauM:['#1d4e89','#dbe8f6'],voiture:['#37474f','#e3e8ec'],maison:['#b5562b','#f8dfd1'],carbet:['#8a5a2b','#f1dfc6'],
-    village:['#b5562b','#f8dfd1'],humain:['#37474f'],industrie:['#4b5563','#e5e7eb'],pontBois:['#8a5a2b','#ecd7b8'],
-    pontRoute:['#4b5563','#eceff1'],cale:['#5f6b78','#eceff1']};
+  // Tracés partagés avec la légende à l'écran (pictos.js : SYMBOLES_DESSIN, carré 24×24)
+  const P2D={};
   function dessinerSymbole(g,nom,x,y,taille,angle,couleur){
-    const [st,fi]=couleur?[couleur,null]:(TEINTES[nom]||['#17212b']);
-    g.save();g.translate(x,y);g.rotate(angle||0);g.scale(taille,taille);
-    g.strokeStyle=st;g.fillStyle=st;g.lineWidth=Math.max(1.8,taille/20)/taille;g.lineCap='round';g.lineJoin='round';
-    const FS=(f=fi)=>{if(f){g.fillStyle=f;g.fill();g.fillStyle=st}g.stroke()};
-    const P=(...pts)=>{g.beginPath();g.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);g.stroke()};
-    const Pf=(...pts)=>{g.beginPath();g.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)g.lineTo(pts[i],pts[i+1]);g.closePath();FS()};
-    const C=(cx,cy,r,a0=0,a1=Math.PI*2)=>{g.beginPath();g.arc(cx,cy,r,a0,a1);g.stroke()};
-    const Cf=(cx,cy,r)=>{g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);FS()};
-    const R=(a,b,w,h)=>{g.beginPath();g.rect(a,b,w,h);FS()};
-    const E=(cx,cy,rx,ry,rot)=>{g.beginPath();g.ellipse(cx,cy,rx,ry,rot,0,Math.PI*2);FS()};
-    const bateau=()=>Pf(-.45,-.2,.15,-.2,.45,0,.15,.2,-.45,.2);
-    const txt=(t,cx,cy,s)=>{g.font='800 '+s+'px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,cx,cy)};
-    switch(nom){
-      case 'prelEau':Cf(0,0,.4);P(-.27,-.27,.27,.27);P(-.27,.27,.27,-.27);break;
-      case 'prelSed':R(-.38,-.38,.76,.76);P(-.38,-.38,.38,.38);P(-.38,.38,.38,-.38);P(0,-.38,0,.38);P(-.38,0,.38,0);break;
-      case 'sens':g.lineWidth*=1.3;P(-.45,0,.4,0);g.beginPath();g.moveTo(.2,-.2);g.lineTo(.47,0);g.lineTo(.2,.2);g.closePath();g.fill();break;
-      case 'nord':g.beginPath();g.moveTo(0,-.45);g.lineTo(.16,-.12);g.lineTo(0,-.2);g.lineTo(-.16,-.12);g.closePath();g.fill();P(0,-.2,0,.05);txt('N',0,.28,.32);break;
-      case 'foret':for(let i=0;i<4;i++){g.beginPath();g.arc(-.33+i*.22,0,.12,Math.PI*.15,Math.PI*1.85+.01);FS()}break;
-      case 'herbes':{g.beginPath();g.moveTo(-.45,0);for(let i=1;i<=10;i++)g.lineTo(-.45+i*.09,i%2?-.12:.06);g.stroke();break}
-      case 'branche':P(.45,0,-.45,0);P(-.05,0,-.4,-.25);P(-.05,0,-.4,.25);break;
-      case 'arbre':{const t=couleur||'#7a4b24';g.strokeStyle=t;g.lineWidth*=1.4;P(0,.45,0,.08);g.strokeStyle=st;g.lineWidth/=1.4;
-        g.beginPath();g.arc(-.16,-.06,.16,0,Math.PI*2);g.arc(.16,-.06,.16,0,Math.PI*2);g.moveTo(.17,-.26);g.arc(0,-.26,.17,0,Math.PI*2);if(fi){g.fillStyle=fi;g.fill()}
-        C(-.16,-.06,.16);C(.16,-.06,.16);C(0,-.26,.17);break}
-      case 'tronc':R(-.42,-.13,.74,.26);E(.32,0,.08,.13,0);P(-.25,-.13,-.3,0,-.25,.13);break;
-      case 'plantes':E(0,-.08,.09,.3,0);E(-.2,.08,.08,.24,-.7);E(.2,.08,.08,.24,.7);break;
-      case 'roches':Cf(-.18,.12,.18);Cf(.17,.08,.22);Cf(-.02,-.2,.14);break;
-      case 'sables':[[-.3,-.2],[-.1,-.25],[.12,-.18],[.3,-.24],[-.35,.02],[-.15,.0],[.05,.04],[.25,-.02],[-.28,.22],[-.05,.24],[.15,.2],[.34,.18]].forEach(([a,b])=>{g.beginPath();g.arc(a,b,.04,0,Math.PI*2);g.fill()});break;
-      case 'boues':for(let r=0;r<3;r++)for(let i=0;i<4-r%2;i++)C(-.33+i*.22+(r%2)*.11,-.2+r*.2,.09,Math.PI,0);break;
-      case 'bateau':bateau();break;
-      case 'bateauM':bateau();txt('M',-.08,0,.26);break;
-      case 'voiture':Pf(-.28,-.08,-.18,-.3,.18,-.3,.28,-.08);R(-.45,-.08,.9,.22);Cf(-.25,.2,.09);Cf(.25,.2,.09);break;
-      case 'maison':Pf(-.32,.4,-.32,-.05,0,-.38,.32,-.05,.32,.4);R(-.08,.12,.16,.28);break;
-      case 'carbet':Pf(-.45,0,0,-.35,.45,0);P(-.3,0,-.3,.38);P(.3,0,.3,.38);break;
-      case 'village':Pf(-.48,.15,-.25,-.15,-.02,.15);Pf(.02,.15,.25,-.15,.48,.15);P(-.4,.15,-.4,.3,-.1,.3,-.1,.15);P(.1,.15,.1,.3,.4,.3,.4,.15);break;
-      case 'humain':[-.18,.18].forEach(cx=>{Cf(cx,-.28,.09);P(cx,-.19,cx,.12);P(cx-.13,-.05,cx+.13,-.05);P(cx-.11,.4,cx,.12,cx+.11,.4)});break;
-      case 'industrie':Pf(-.45,.38,-.45,0,-.2,-.15,-.2,0,.05,-.15,.05,0,.2,0,.2,-.4,.34,-.4,.34,0,.45,0,.45,.38);break;
-      case 'pontBois':R(-.45,-.25,.9,.5);for(let i=1;i<6;i++)P(-.45+i*.15,-.25,-.45+i*.15,.25);break;
-      case 'pontRoute':if(fi){g.fillStyle=fi;g.fillRect(-.45,-.2,.9,.4);g.fillStyle=st}P(-.45,-.2,.45,-.2);P(-.45,.2,.45,.2);for(let i=0;i<4;i++)P(-.42+i*.24,0,-.3+i*.24,0);break;
-      case 'cale':R(-.45,-.2,.9,.4);g.save();g.beginPath();g.rect(-.45,-.2,.9,.4);g.clip();for(let i=-6;i<8;i++)P(-.45+i*.12,.2,-.25+i*.12,-.2);g.restore();break;
-    }
+    const s=window.SYMBOLES_DESSIN?.[nom];if(!s)return;
+    const p=P2D[nom]||(P2D[nom]={d:new Path2D(s.d),f:s.f?new Path2D(s.f):null});
+    const st=couleur||s.c[0],fi=couleur?null:s.c[1];
+    g.save();g.translate(x,y);g.rotate(angle||0);g.scale(taille/24,taille/24);g.translate(-12,-12);
+    g.setLineDash([]);g.lineCap='round';g.lineJoin='round';g.lineWidth=Math.max(1.8,taille/20)*24/taille;
+    if(p.f&&fi){g.fillStyle=fi;g.fill(p.f)}
+    g.strokeStyle=st;g.stroke(p.d);
     g.restore();
   }
 
@@ -476,7 +438,7 @@
 
   /* ---------- Glisser un symbole (bande des symboles ou légende sous le schéma) jusque dans le schéma ----------
      Souris / stylet : on glisse directement. Doigt : appui long (¼ s), puis on glisse. */
-  const LEG2SYM={preleEau:'prelEau',preleSed:'prelSed',courant:'sens',bateauMoteur:'bateauM',humaine:'humain',pontRoutier:'pontRoute'};
+  const LEG2SYM={};
   let glisse=null;
   function finGlisse(){if(!glisse)return;clearTimeout(glisse.t);glisse.fant?.remove();toile()?.classList.remove('spCible');glisse=null}
   function debutGlisse(){
