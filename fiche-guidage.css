@@ -689,7 +689,7 @@ canvas#draw[data-outil="texte"]{cursor:text}
 body.schemaPlein{overflow:hidden}
 body.schemaPlein .schemaBlock:has(#draw){position:fixed;inset:0;z-index:1000;margin:0;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));
   background:#fff;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain}
-body.schemaPlein .schemaBlock:has(#draw)>:not(.drawToolbar):not(canvas){display:none}
+body.schemaPlein .schemaBlock:has(#draw)>:not(.drawToolbar):not(canvas):not(.spSurToile):not(.spSel):not(.spTexte){display:none}
 body.schemaPlein #draw{flex:none;width:min(100%,calc((100dvh - 230px)*1.5));margin:0 auto}
 @media(max-width:599px){.spOutil span{display:none}.spOutil{padding:6px}.spDroite{margin-left:0}.spB>span{font-size:12px}}
 @media print{.spBarre,.spTexte{display:none!important}}
@@ -1033,3 +1033,17 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 .planRiviere .pgRiviere{background:#A9D5EE}
 /* Filet discret entre chaque groupe de la fiche (intitulé + sa saisie) */
 .field.avecFilet:not(.premierRang){border-top:1px solid #E6ECF1;padding-top:14px;margin-top:2px}
+
+/* Schéma : outils et annuler / rétablir sur le cadre du dessin (écran seulement) */
+.spSurToile{position:absolute;z-index:5;pointer-events:none}
+.spPalette,.spHisto{position:absolute;pointer-events:auto;display:grid;gap:2px;padding:3px;border-radius:12px;background:rgba(255,255,255,.92);
+  box-shadow:0 2px 10px rgba(8,71,126,.16),0 0 0 1px rgba(8,71,126,.08);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.spPalette{left:6px;top:6px;max-height:calc(100% - 12px);grid-auto-flow:column;grid-template-rows:repeat(auto-fill,38px);grid-auto-columns:38px}
+.spHisto{right:6px;top:6px;grid-auto-flow:column}
+.spB.spMini{min-width:38px;min-height:38px;width:38px;height:38px;padding:0;border-radius:9px;background:transparent}
+.spB.spMini .ic{width:20px;height:20px}
+.spPalette .spMini.sel{background:var(--oeg-bleu);color:#fff;box-shadow:none}
+@media(pointer:coarse){.spPalette{grid-template-rows:repeat(auto-fill,40px);grid-auto-columns:40px}.spB.spMini{min-width:40px;min-height:40px;width:40px;height:40px}}
+.spSurToile.enLigne .spPalette{top:auto;bottom:6px;max-height:none;max-width:calc(100% - 12px);grid-template-rows:none;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.spSurToile.enLigne .spPalette::-webkit-scrollbar{display:none}
+@media print{.spSurToile{display:none!important}}
