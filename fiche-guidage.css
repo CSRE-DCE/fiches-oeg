@@ -1056,4 +1056,6 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 .spChoixSym{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;padding:4px 2px;border:1.5px solid transparent;border-radius:9px;background:#F7F9FB;font:600 10.5px/1.2 system-ui,sans-serif;color:var(--encre,#17212b);text-align:center;cursor:pointer}
 .spChoixSym canvas{width:36px;height:36px}
 .spChoixSym.sel{border-color:var(--oeg-bleu);background:#E8F1F8}
+.spZone .spSelCadre{border-style:dashed;cursor:move}
+canvas#draw[data-outil="selection"]{cursor:crosshair}
 @media print{.spSurToile{display:none!important}}

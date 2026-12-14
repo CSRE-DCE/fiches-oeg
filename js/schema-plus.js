@@ -37,6 +37,7 @@
     legende:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="8" cy="9.5" r="1.6"/><path d="M11.5 9.5h5.5M8 14.5h.01M11.5 14.5h5.5"/>',
     stylet:'<path d="M14.5 4.5l5 5L9 20H4v-5z"/><path d="M12 7l5 5"/>',
     reinit:'<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 3.5v3.7h3.7"/><path d="M10 10l4 4M14 10l-4 4"/>',
+    selection:'<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M12 8.5v7M8.5 12h7M10.5 10 12 8.5l1.5 1.5M10.5 14l1.5 1.5 1.5-1.5"/>',
     semer:'<path d="M3 20c4-.5 6-4 9-6.5s6-3 9-7" stroke-dasharray="1 3.2"/><path d="M4.5 15.5 6.5 10l2 5.5zM10.5 11 12.5 5.5l2 5.5zM16.5 16 18.5 10.5l2 5.5z"/>'
   };
   const ic=n=>svg(ICO[n]||'');
@@ -87,7 +88,7 @@
   /* ---------- État ---------- */
   const COULEURS=[['#17212b','Noir'],['#c0392b','Rouge'],['#1d6fb8','Bleu'],['#2e8b3d','Vert'],['#e08e0b','Orange'],['#7a4b24','Brun']];
   const EPAISSEURS=[['fin',2,'Fin'],['moyen',4,'Moyen'],['epais',8,'Épais']];
-  const OUTILS=[['crayon','Crayon'],['gomme','Gomme'],['surligneur','Surligneur'],['trait','Trait'],['fleche','Flèche'],['rect','Rectangle'],['ellipse','Ellipse'],['zone','Zone'],['numero','Numéro'],['texte','Texte'],['symbole','Symbole'],['semer','Semer']];
+  const OUTILS=[['selection','Sélection'],['crayon','Crayon'],['gomme','Gomme'],['surligneur','Surligneur'],['trait','Trait'],['fleche','Flèche'],['rect','Rectangle'],['ellipse','Ellipse'],['zone','Zone'],['numero','Numéro'],['texte','Texte'],['symbole','Symbole'],['semer','Semer']];
   let pref={outil:'crayon',couleur:'#17212b',ep:'moyen',symbole:'prelEau',grille:false,styletSeul:false,symOrigine:true,tirets:false};
   try{Object.assign(pref,JSON.parse(localStorage.getItem('oeg_schema_outils')||'{}'))}catch(_){}
   const garder=()=>{try{localStorage.setItem('oeg_schema_outils',JSON.stringify(pref))}catch(_){}};
@@ -108,8 +109,8 @@
     if(typeof setCanvasContent==='function')setCanvasContent(c,data||'');
     if(window.markDraftDirty)window.markDraftDirty();majBoutons();
   }
-  function defaire(){finSel();if(!annuler.length)return;refaire.push(state.draw||'');appliquer(annuler.pop())}
-  function redo(){finSel();if(!refaire.length)return;annuler.push(state.draw||'');appliquer(refaire.pop())}
+  function defaire(){finZone();finSel();if(!annuler.length)return;refaire.push(state.draw||'');appliquer(annuler.pop())}
+  function redo(){finZone();finSel();if(!refaire.length)return;annuler.push(state.draw||'');appliquer(refaire.pop())}
 
   /* ---------- Saisie au doigt / stylet ---------- */
   let geste=null;
@@ -208,6 +209,62 @@
     selEl.onpointerup=selEl.onpointercancel=ev=>{if(!manip||ev.pointerId!==manip.id)return;manip=null;selEl.onpointermove=null;redessinerSel(true)};
   }
 
+  /* ---------- Outil Sélection : déplacer / agrandir une partie du dessin ----------
+     Le schéma est une image : on entoure d'un rectangle ce qu'on veut reprendre (forme, symbole, texte, trait…),
+     la partie découpée flotte au-dessus du reste ; glisser le cadre = déplacer, poignée d'angle = taille.
+     « OK », un autre outil ou un appui hors du cadre la pose ; un seul « Annuler » revient à l'état d'avant. */
+  let zsel=null,zEl=null,zmanip=null;
+  function creerZone(a,b){
+    const c=toile(),q=c.getBoundingClientRect(),g=c.getContext('2d');
+    const x=Math.max(0,Math.min(a[0],b[0])),y=Math.max(0,Math.min(a[1],b[1])),w=Math.min(q.width,Math.max(a[0],b[0]))-x,h=Math.min(q.height,Math.max(a[1],b[1]))-y;
+    if(w<10||h<10)return;
+    const kx=c.width/q.width,ky=c.height/q.height,X=Math.round(x*kx),Y=Math.round(y*ky),W=Math.max(1,Math.round(w*kx)),H=Math.max(1,Math.round(h*ky));
+    let img;try{img=g.getImageData(X,Y,W,H)}catch(_){return}
+    const flot=document.createElement('canvas');flot.width=W;flot.height=H;flot.getContext('2d').putImageData(img,0,0);
+    g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(X,Y,W,H);g.restore();
+    let base;try{base=g.getImageData(0,0,c.width,c.height)}catch(_){return}
+    zsel={x,y,w,h,flot,base,avant:state.draw};vibrer();rendreZone();
+  }
+  function rendreZone(){
+    const c=toile(),g=c.getContext('2d');if(!zsel)return;
+    g.save();g.setTransform(1,0,0,1,0,0);g.putImageData(zsel.base,0,0);g.restore();
+    g.save();g.globalAlpha=1;g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.drawImage(zsel.flot,zsel.x,zsel.y,zsel.w,zsel.h);g.restore();afficherZone();
+  }
+  function afficherZone(){
+    const c=toile();if(!zsel||!c)return;
+    if(!zEl||zEl.parentElement!==c.parentElement){zEl?.remove();zEl=document.createElement('div');zEl.className='guide spSel spZone';
+      zEl.innerHTML='<div class="spSelCadre" data-m="move"><span class="spSelTaille" data-m="size" title="Agrandir / réduire"></span></div>'+
+        '<div class="spSelOutils"><button type="button" data-s="moins" aria-label="Plus petit">−</button><button type="button" data-s="plus" aria-label="Plus grand">+</button>'+
+        '<button type="button" data-s="suppr" aria-label="Supprimer la sélection">'+svg('<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/>')+'</button><button type="button" data-s="ok" class="spSelOk">OK</button></div>';
+      c.parentElement.appendChild(zEl);
+      zEl.addEventListener('pointerdown',debutZone);
+      zEl.querySelector('.spSelOutils').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||!zsel)return;const k=b.dataset.s;
+        if(k==='ok')return finZone();
+        if(k==='suppr'){const g=c.getContext('2d');g.save();g.setTransform(1,0,0,1,0,0);g.putImageData(zsel.base,0,0);g.restore();const av=zsel.avant;zsel=null;zEl.remove();zEl=null;valider(av);return}
+        const f=k==='plus'?1.2:1/1.2,cx=zsel.x+zsel.w/2,cy=zsel.y+zsel.h/2;
+        if(Math.min(zsel.w,zsel.h)*f<8)return;zsel.w*=f;zsel.h*=f;zsel.x=cx-zsel.w/2;zsel.y=cy-zsel.h/2;rendreZone()});
+    }
+    const m=versBloc(c),cadre=zEl.querySelector('.spSelCadre');
+    cadre.style.cssText='left:'+(m.ox+zsel.x*m.sx)+'px;top:'+(m.oy+zsel.y*m.sy)+'px;width:'+(zsel.w*m.sx)+'px;height:'+(zsel.h*m.sy)+'px';
+    const o=zEl.querySelector('.spSelOutils'),bas=zsel.y+zsel.h+56>c.getBoundingClientRect().height;
+    o.style.left=(m.ox+(zsel.x+zsel.w/2)*m.sx)+'px';o.style.top=(bas?m.oy+zsel.y*m.sy-56:m.oy+(zsel.y+zsel.h)*m.sy+12)+'px';
+  }
+  function debutZone(e){
+    const t=e.target.closest('[data-m]');if(!t||!zsel)return;e.preventDefault();e.stopPropagation();
+    const c=toile(),p=pos(c,e);zmanip={m:t.dataset.m,id:e.pointerId,p0:p,x0:zsel.x,y0:zsel.y,w0:zsel.w,h0:zsel.h};
+    try{zEl.setPointerCapture(e.pointerId)}catch(_){}
+    zEl.onpointermove=ev=>{if(!zmanip||ev.pointerId!==zmanip.id)return;const q=pos(c,ev),dx=q[0]-zmanip.p0[0],dy=q[1]-zmanip.p0[1];
+      if(zmanip.m==='move'){zsel.x=zmanip.x0+dx;zsel.y=zmanip.y0+dy}
+      // poignée d'angle : proportions gardées (le symbole ou la forme ne se déforme pas)
+      else{const f=Math.max(8/Math.min(zmanip.w0,zmanip.h0),Math.max((zmanip.w0+dx)/zmanip.w0,(zmanip.h0+dy)/zmanip.h0));zsel.w=zmanip.w0*f;zsel.h=zmanip.h0*f}
+      rendreZone()};
+    zEl.onpointerup=zEl.onpointercancel=ev=>{if(!zmanip||ev.pointerId!==zmanip.id)return;zmanip=null;zEl.onpointermove=null};
+  }
+  function finZone(){
+    if(!zsel)return;const av=zsel.avant;rendreZone();zEl?.remove();zEl=null;zsel=null;zmanip=null;valider(av);
+  }
+
   const tailleSymbole=()=>({fin:28,moyen:42,epais:62})[pref.ep]||42;
   /* ---------- Encre : tracé fluide façon Word / S Pen ----------
      Le trait en cours est dessiné sur un calque à faible latence (canevas « desynchronized ») posé sur le
@@ -266,6 +323,7 @@
     // au lieu d'en commencer un autre ; le stylet n'est jamais concerné.
     if(e.pointerType==='touch'&&geste&&geste.type==='touch'&&geste.id!==e.pointerId){annulerGeste();return}
     if(sel)finSel();
+    if(zsel)finZone();
     if(e.pointerType==='pen'&&!styletVu){styletVu=true;pref.styletSeul=true;garder();dessinerBarre()}
     if(pref.styletSeul&&e.pointerType==='touch')return; // paume ou doigt pendant l'usage du stylet
     // Bouton latéral du S Pen ou bout gomme : gomme le temps du trait
@@ -311,6 +369,9 @@
       return;
     }
     if(o==='semer'){for(const ev of evts.length?evts:[e]){const q=pos(c,ev);semerLe(g,geste.pts[geste.pts.length-1],q);geste.pts.push(q)}return}
+    if(o==='selection'){if(geste.base)g.putImageData(geste.base,0,0);geste.fin=p;
+      g.save();g.globalAlpha=1;g.globalCompositeOperation='source-over';g.lineWidth=1.5;g.setLineDash([6,5]);g.strokeStyle='#00AC9F';
+      g.strokeRect(Math.min(geste.p[0],p[0]),Math.min(geste.p[1],p[1]),Math.abs(p[0]-geste.p[0]),Math.abs(p[1]-geste.p[1]));g.restore();return}
     if(geste.base)g.putImageData(geste.base,0,0);
     styler(g,o);
     if(o==='surligneur'){geste.pts.push(p);const pts=geste.pts;g.beginPath();g.moveTo(pts[0][0],pts[0][1]);
@@ -335,6 +396,7 @@
     const gst=geste;geste=null;
     const g=toile().getContext('2d');g.globalAlpha=1;g.globalCompositeOperation='source-over';
     if(gst.o==='texte'){if(e.type==='pointerup')saisirTexte(gst.p);return}
+    if(gst.o==='selection'){if(gst.base)g.putImageData(gst.base,0,0);if(e.type==='pointerup'&&gst.fin)creerZone(gst.p,gst.fin);return}
     if(gst.o==='crayon'){const cw=toile();g.save();g.setLineDash([]);g.fillStyle=gst.coul;g.strokeStyle=gst.coul;contourEncre(g,gst.pts,gst.ep,gst.stylet);g.restore();
       effacerCalque()}
     if(gst.o==='symbole'||gst.o==='semer'){utilises.add(pref.symbole);vibrer()}
@@ -402,6 +464,7 @@
     if(styletVu||pref.styletSeul)h+='<label class="spStylet">'+ic('stylet')+'<input type="checkbox" data-a="stylet"'+(pref.styletSeul?' checked':'')+'> Stylet seul : la main posée sur l’écran ne dessine pas</label>';
     if(pref.outil==='numero')h+='<p class="spAide">Touchez le schéma pour poser le repère n° '+numero+' (numérotation automatique). <button type="button" class="spLien" data-a="num1">Recommencer à 1</button></p>';
     if(pref.outil==='zone')h+='<p class="spAide">Entourez une zone (forêt, dépôt, zone polluée…) : elle est colorée en transparence.</p>';
+    if(pref.outil==='selection')h+='<p class="spAide">Entourez d’un rectangle ce que vous voulez reprendre (forme, symbole, texte, trait…) : glissez le cadre pour le déplacer, la poignée d’angle pour l’agrandir ou le réduire, puis « OK ».</p>';
     if(pref.outil==='semer')h+='<p class="spAide">Choisissez le symbole avec le bouton en haut à droite du dessin (ou dans la bande ci-dessous), puis glissez le doigt le long d’une berge : il est posé à intervalles réguliers. L’épaisseur règle sa taille.</p>';
     if(pref.outil==='symbole'||pref.outil==='semer'||panneau==='symboles'){
       h+='<label class="spStylet"><input type="checkbox" data-a="symo"'+(pref.symOrigine?' checked':'')+'> Symboles dans leurs couleurs d’origine (sinon, couleur choisie)</label><div class="spPanneau spSymboles" aria-label="Symboles de la légende">'+SYMBOLES.map(([k,t])=>'<button type="button" class="spSym'+(pref.symbole===k?' sel':'')+'" data-a="s:'+k+'" data-glisse-sym="'+k+'" title="'+t+' — touchez pour choisir, glissez dans le schéma"><canvas width="44" height="44" data-sym="'+k+'"></canvas><span>'+t+'</span></button>').join('')+
@@ -452,6 +515,7 @@
   }
   function action(a,el){
     if(sel&&!/^(e|c|cp|symo)$/.test(a.split(':')[0]))finSel();
+    if(zsel&&!/^(annuler|refaire)$/.test(a))finZone();
     const [k,v]=a.split(/:(.*)/s);
     if(k!=='choix')choixOuvert=false;
     if(k==='choix')choixOuvert=!choixOuvert;
@@ -550,7 +614,7 @@
       connu=state.draw;dessinerBarre();
     }
     // Autre fiche ouverte, nouvelle fiche… : l'historique repart de zéro
-    if(state.draw!==connu&&!geste&&!manip){finSel();annuler=[];refaire=[];connu=state.draw;if(!state.draw){numero=1;utilises.clear()}majBoutons()}
+    if(state.draw!==connu&&!geste&&!manip&&!zsel){finSel();annuler=[];refaire=[];connu=state.draw;if(!state.draw){numero=1;utilises.clear()}majBoutons()}
     brancherLegende();placerSur();
     const np=(state.photos||[]).length;if(np!==brancher.np){brancher.np=np;if(!geste&&!document.querySelector('.spTexte'))dessinerBarre()}
   }
