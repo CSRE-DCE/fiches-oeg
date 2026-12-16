@@ -781,8 +781,54 @@
     }
   }
 
+  /* =====================================================================
+     11. Réseau / marché : une illustration par réseau sur son bouton (écran seulement ; la fiche imprimée ne lit pas ces boutons)
+     ===================================================================== */
+  const RL='fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+  const RESEAU_PIC={
+    // RCO : cours d'eau entre ses berges, sous les collines
+    RCO:'<path d="M3 17c5-4 9-5 14-2s8 2 12-1 10-3 16 1" '+RL+' opacity=".5"/>'+
+      '<path class="rEau" d="M21 17C17 25 25 29 15 37S7 44 5 46H43C38 44 31 41 29 36S27 24 27 17z" fill="#4FA3D9" fill-opacity=".45" stroke="none"/>'+
+      '<path d="M21 17C17 25 25 29 15 37S7 44 5 46M27 17C27 24 26 30 29 36S38 44 43 46" '+RL+'/>'+
+      '<path class="rCourant" d="M21 25l2.5 2.5 2.5-2.5M18 37l3 3 3-3" '+RL+' stroke-width="1.8"/>'+
+      '<g class="rArbre"><path d="M8 32v-5" '+RL+'/><circle cx="8" cy="23" r="4" fill="#5DB27A" fill-opacity=".75" stroke="currentColor" stroke-width="1.8"/></g>'+
+      '<g class="rArbre"><path d="M41 28v-4" '+RL+'/><circle cx="41" cy="20.5" r="3.3" fill="#5DB27A" fill-opacity=".75" stroke="currentColor" stroke-width="1.8"/></g>',
+    // BIO : poisson, plante aquatique et petites bêtes de l'eau
+    BIO:'<path d="M3 40c4-2 7 2 11 0s7-2 11 0 7 2 11 0 7-2 9 0" '+RL+' opacity=".5"/>'+
+      '<g class="rPoisson"><path d="M6 24c5-7 16-8 22 0-6 8-17 7-22 0z" fill="#FFB74D" fill-opacity=".55" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M28 24l7-5v10z" fill="#FFB74D" fill-opacity=".55" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="22.5" r="1.4" fill="currentColor"/><path d="M18 19.5c1.5 2.5 1.5 6.5 0 9" '+RL+' stroke-width="1.5"/></g>'+
+      '<g class="rAlgue"><path d="M42 44c-3-6 3-9 0-15s2-9 0-13" '+RL+'/><path d="M42 33c2-1 3.5-1 4 0M42 23c-1.5-1-3-1-3.5 0" '+RL+' stroke-width="1.6"/></g>'+
+      '<circle class="rBulle" cx="9" cy="13" r="2" '+RL+' stroke-width="1.5"/><circle class="rBulle b2" cx="14" cy="8" r="1.4" '+RL+' stroke-width="1.5"/>',
+    // ESO : couches du sol, nappe d'eau souterraine et piézomètre qui y descend
+    ESO:'<path d="M3 15c8-3 14 1 21-1s14-3 21 0" '+RL+'/>'+
+      '<path d="M3 24h42M3 31h42" '+RL+' stroke-width="1.4" stroke-dasharray="2 4" opacity=".6"/>'+
+      '<path class="rNappe" d="M3 36h42v9H3z" fill="#4FA3D9" fill-opacity=".5" stroke="none"/>'+
+      '<path d="M3 36c5-1.5 9 1.5 14 0s9-1.5 14 0 9 1.5 14 0" '+RL+' stroke="#4FA3D9"/>'+
+      '<path d="M21 6h6v37h-6z" fill="#fff" fill-opacity=".9" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'+
+      '<path class="rNiveau" d="M22.5 37h3v5h-3z" fill="#4FA3D9" stroke="none"/><path d="M19 6h10" '+RL+'/>'+
+      '<path class="rSonde" d="M24 9v14" '+RL+' stroke-width="1.5"/>',
+    // Chimie ESC : fiole d'analyse avec son eau et ses bulles, à côté d'un tube à essai
+    Chimie:'<path class="rLiquide" d="M14.5 30h15l6.5 11a2.5 2.5 0 0 1-2.2 3.7H10.2A2.5 2.5 0 0 1 8 41z" fill="#4FE0D3" fill-opacity=".55" stroke="none"/>'+
+      '<path d="M18 5h8M19 5v13L8 41a2.5 2.5 0 0 0 2.2 3.7h23.6A2.5 2.5 0 0 0 36 41L25 18V5" '+RL+'/>'+
+      '<circle class="rBulle" cx="19" cy="37" r="1.8" fill="currentColor"/><circle class="rBulle b2" cx="25" cy="39" r="1.3" fill="currentColor"/><circle class="rBulle b3" cx="22" cy="34" r="1" fill="currentColor"/>'+
+      '<g class="rTube"><path d="M38 12h6M39 12v22a2 2 0 0 0 4 0V12" '+RL+'/><path d="M39.6 25h2.8v9a1.4 1.4 0 0 1-2.8 0z" fill="#FF8A65" fill-opacity=".7" stroke="none"/></g>',
+    // EL : littoral, soleil, mer et plage
+    EL:'<g class="rSoleil"><circle cx="35" cy="13" r="5" fill="#FFD54F" stroke="currentColor" stroke-width="1.8"/><path d="M35 3.5v2M35 20.5v2M25.5 13h2M42.5 13h2M28.3 6.3l1.4 1.4M40.3 18.3l1.4 1.4M28.3 19.7l1.4-1.4M40.3 7.7l1.4-1.4" '+RL+' stroke-width="1.6"/></g>'+
+      '<path d="M3 37c10-2 18 1 27 6 6 3 11 3 15 2v2H3z" fill="#E8C987" fill-opacity=".75" stroke="none"/>'+
+      '<path class="rMer" d="M3 26c3-2 6-2 9 0s6 2 9 0 6-2 9 0 6 2 9 0 4-1.5 6-.5V35c-4 1-8 1-12-1-9-3-18-3-30 0z" fill="#4FA3D9" fill-opacity=".45" stroke="none"/>'+
+      '<path class="rVague" d="M3 26c3-2 6-2 9 0s6 2 9 0 6-2 9 0 6 2 9 0 4-1.5 6-.5" '+RL+'/>'+
+      '<path d="M3 37c10-2 18 1 27 6 6 3 11 3 15 2" '+RL+'/>'
+  };
+  function illustrerReseaux(){
+    document.querySelectorAll('#networks .chip').forEach(c=>{
+      const n=c.dataset.n;if(!RESEAU_PIC[n]||c.querySelector('.picReseau'))return;
+      const nom=c.textContent.trim();
+      c.innerHTML='<svg class="guide picReseau" data-r="'+n+'" viewBox="0 0 48 48" aria-hidden="true">'+RESEAU_PIC[n]+'</svg><span class="nomReseau">'+nom+'</span>';
+      c.classList.add('avecPicReseau');
+    });
+  }
+
   /* ---------- Relais commun ---------- */
-  function cycle(){preparerChamps();appliquerEtapes();brancherEnregistrement();dessinerT();planPhotos();illustrerFiche();geoViseur();paysageStation();bandesParametres();filetsGroupes()}
+  function cycle(){preparerChamps();appliquerEtapes();brancherEnregistrement();dessinerT();planPhotos();illustrerFiche();geoViseur();paysageStation();bandesParametres();filetsGroupes();illustrerReseaux()}
   setInterval(cycle,1500);
   document.addEventListener('DOMContentLoaded',cycle);
   document.addEventListener('change',()=>setTimeout(cycle,60),true);

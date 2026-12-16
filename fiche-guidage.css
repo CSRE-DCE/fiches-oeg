@@ -1351,3 +1351,36 @@ canvas#draw[data-outil="selection"]{cursor:crosshair}
   /* Teinte de l'eau : la pastille diffuse un halo */
   @keyframes icHalo{0%{box-shadow:0 0 0 2px #fff,0 0 0 2px rgba(255,255,255,.8)}100%{box-shadow:0 0 0 2px #fff,0 0 0 11px rgba(255,255,255,0)}}
 }
+/* Réseau / marché : chaque bouton porte l'illustration de son réseau (saisie-plus.js), en tuiles */
+#networks:has(.avecPicReseau){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+#networks .chip.avecPicReseau{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 6px 9px;border-radius:16px;min-height:96px;text-align:center;line-height:1.15}
+#networks .picReseau{width:48px;height:48px;flex:none;overflow:visible}
+#networks .picReseau *{transform-box:fill-box;transform-origin:50% 50%}
+#networks .nomReseau{font-size:14px;font-weight:800}
+#networks .chip.sel .picReseau [fill="#fff"]{fill:transparent}
+@media(max-width:599px){#networks:has(.avecPicReseau){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#networks .chip.avecPicReseau{min-height:86px}#networks .picReseau{width:40px;height:40px}#networks .nomReseau{font-size:13px}}
+/* Réseau choisi : son illustration s'anime doucement, en boucle */
+@media screen and (prefers-reduced-motion:no-preference){
+  #networks .chip.sel .picReseau{animation:icJaillit .5s cubic-bezier(.34,1.56,.64,1) both}
+  #networks .chip.sel .rCourant{animation:rCourant 2.4s ease-in-out infinite}
+  @keyframes rCourant{0%{translate:0 -3px;opacity:0}30%,70%{opacity:1}100%{translate:0 4px;opacity:0}}
+  #networks .chip.sel .rEau,#networks .chip.sel .rMer,#networks .chip.sel .rNappe{animation:rRespire 3s ease-in-out infinite alternate}
+  @keyframes rRespire{from{opacity:.75}to{opacity:1}}
+  #networks .chip.sel .rArbre{transform-origin:50% 100%;animation:rBalance 3s ease-in-out infinite alternate}
+  @keyframes rBalance{from{rotate:-4deg}to{rotate:4deg}}
+  #networks .chip.sel .rPoisson{animation:rNage 2.6s ease-in-out infinite alternate}
+  @keyframes rNage{from{translate:-2px 1px}to{translate:3px -1px}}
+  #networks .chip.sel .rAlgue{transform-origin:50% 100%;animation:rBalance 2.8s ease-in-out infinite alternate}
+  #networks .chip.sel .rBulle{animation:rBulle 2.4s ease-in infinite}
+  #networks .chip.sel .rBulle.b2{animation-delay:-.8s}#networks .chip.sel .rBulle.b3{animation-delay:-1.6s}
+  @keyframes rBulle{0%{translate:0 3px;opacity:0}25%{opacity:1}100%{translate:0 -6px;opacity:0}}
+  #networks .chip.sel .rNiveau{transform-origin:50% 100%;animation:rNiveau 3s ease-in-out infinite alternate}
+  @keyframes rNiveau{from{scale:1 .5}to{scale:1 1.15}}
+  #networks .chip.sel .rSonde{animation:rSonde 3s ease-in-out infinite alternate}
+  @keyframes rSonde{from{translate:0 0}to{translate:0 8px}}
+  #networks .chip.sel .rTube{transform-origin:50% 0;animation:rBalance 2.2s ease-in-out infinite alternate}
+  #networks .chip.sel .rSoleil{animation:rTourne 18s linear infinite}
+  @keyframes rTourne{to{rotate:360deg}}
+  #networks .chip.sel .rVague{animation:rVague 2.6s ease-in-out infinite alternate}
+  @keyframes rVague{from{translate:-2px 0}to{translate:2px 0}}
+}
