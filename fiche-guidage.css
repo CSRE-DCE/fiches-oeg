@@ -1378,7 +1378,13 @@ canvas#draw[data-outil="selection"]{cursor:crosshair}
   @keyframes rNiveau{from{scale:1 .5}to{scale:1 1.15}}
   #networks .chip.sel .rSonde{animation:rSonde 3s ease-in-out infinite alternate}
   @keyframes rSonde{from{translate:0 0}to{translate:0 8px}}
-  #networks .chip.sel .rTube{transform-origin:50% 0;animation:rBalance 2.2s ease-in-out infinite alternate}
+  #networks .chip.sel .rFiole{transform-origin:50% 100%;animation:rBalance 2.4s ease-in-out infinite alternate}
+  #networks .chip.sel .rCourantH{animation:rCourantH 2.4s ease-in-out infinite}
+  @keyframes rCourantH{0%{translate:-3px 0;opacity:0}30%,70%{opacity:1}100%{translate:4px 0;opacity:0}}
+  #networks .chip.sel .rCurseur{animation:rCurseur 2.6s ease-in-out infinite alternate}
+  @keyframes rCurseur{from{translate:-2px 0}to{translate:3px 0}}
+  #networks .chip.sel .rAlerte{transform-origin:50% 100%;animation:rAlerte 2.6s ease-in-out infinite}
+  @keyframes rAlerte{0%,70%,100%{scale:1}80%{scale:1.15}90%{scale:.97}}
   #networks .chip.sel .rSoleil{animation:rTourne 18s linear infinite}
   @keyframes rTourne{to{rotate:360deg}}
   #networks .chip.sel .rVague{animation:rVague 2.6s ease-in-out infinite alternate}

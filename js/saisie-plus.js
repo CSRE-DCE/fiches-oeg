@@ -786,13 +786,15 @@
      ===================================================================== */
   const RL='fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
   const RESEAU_PIC={
-    // RCO : cours d'eau entre ses berges, sous les collines
-    RCO:'<path d="M3 17c5-4 9-5 14-2s8 2 12-1 10-3 16 1" '+RL+' opacity=".5"/>'+
-      '<path class="rEau" d="M21 17C17 25 25 29 15 37S7 44 5 46H43C38 44 31 41 29 36S27 24 27 17z" fill="#4FA3D9" fill-opacity=".45" stroke="none"/>'+
-      '<path d="M21 17C17 25 25 29 15 37S7 44 5 46M27 17C27 24 26 30 29 36S38 44 43 46" '+RL+'/>'+
-      '<path class="rCourant" d="M21 25l2.5 2.5 2.5-2.5M18 37l3 3 3-3" '+RL+' stroke-width="1.8"/>'+
-      '<g class="rArbre"><path d="M8 32v-5" '+RL+'/><circle cx="8" cy="23" r="4" fill="#5DB27A" fill-opacity=".75" stroke="currentColor" stroke-width="1.8"/></g>'+
-      '<g class="rArbre"><path d="M41 28v-4" '+RL+'/><circle cx="41" cy="20.5" r="3.3" fill="#5DB27A" fill-opacity=".75" stroke="currentColor" stroke-width="1.8"/></g>',
+    // RCO : cours d'eau suivi car à risque de ne pas atteindre le bon état (DCE) : échelle d'état, curseur en deçà de l'objectif, alerte
+    RCO:'<path d="M5 9h7.6v6H5z" fill="#1E88E5" stroke="none"/><path d="M12.6 9h7.6v6h-7.6z" fill="#43A047" stroke="none"/><path d="M20.2 9h7.6v6h-7.6z" fill="#FDD835" stroke="none"/><path d="M27.8 9h7.6v6h-7.6z" fill="#FB8C00" stroke="none"/><path d="M35.4 9H43v6h-7.6z" fill="#E53935" stroke="none"/>'+
+      '<rect x="5" y="9" width="38" height="6" rx="1.5" '+RL+' stroke-width="1.8"/>'+
+      '<path d="M16.4 6v12" '+RL+' stroke-width="1.6" stroke-dasharray="2 2"/><path d="M16.4 4.5l3.5 1.5-3.5 1.5" fill="#43A047" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>'+
+      '<path class="rCurseur" d="M31.6 17l-3 4h6z" fill="currentColor"/>'+
+      '<path class="rEau" d="M3 33c4-2.5 8-2.5 12 0s8 2.5 12 0 8-2.5 12 0 4 2.5 6 1.5V45H3z" fill="#4FA3D9" fill-opacity=".45" stroke="none"/>'+
+      '<path d="M3 33c4-2.5 8-2.5 12 0s8 2.5 12 0 8-2.5 12 0 4 2.5 6 1.5" '+RL+'/>'+
+      '<path class="rCourantH" d="M16 39h9m-3-3 3 3-3 3" '+RL+' stroke-width="1.8"/>'+
+      '<g class="rAlerte"><path d="M11 18.5l6.2 10.8H4.8z" fill="#FFB300" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M11 22.5v3M11 27.4v.1" '+RL+' stroke="#3a2a00" stroke-width="1.8"/></g>',
     // BIO : poisson, plante aquatique et petites bêtes de l'eau
     BIO:'<path d="M3 40c4-2 7 2 11 0s7-2 11 0 7 2 11 0 7-2 9 0" '+RL+' opacity=".5"/>'+
       '<g class="rPoisson"><path d="M6 24c5-7 16-8 22 0-6 8-17 7-22 0z" fill="#FFB74D" fill-opacity=".55" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M28 24l7-5v10z" fill="#FFB74D" fill-opacity=".55" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="22.5" r="1.4" fill="currentColor"/><path d="M18 19.5c1.5 2.5 1.5 6.5 0 9" '+RL+' stroke-width="1.5"/></g>'+
@@ -806,11 +808,13 @@
       '<path d="M21 6h6v37h-6z" fill="#fff" fill-opacity=".9" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'+
       '<path class="rNiveau" d="M22.5 37h3v5h-3z" fill="#4FA3D9" stroke="none"/><path d="M19 6h10" '+RL+'/>'+
       '<path class="rSonde" d="M24 9v14" '+RL+' stroke-width="1.5"/>',
-    // Chimie ESC : fiole d'analyse avec son eau et ses bulles, à côté d'un tube à essai
-    Chimie:'<path class="rLiquide" d="M14.5 30h15l6.5 11a2.5 2.5 0 0 1-2.2 3.7H10.2A2.5 2.5 0 0 1 8 41z" fill="#4FE0D3" fill-opacity=".55" stroke="none"/>'+
-      '<path d="M18 5h8M19 5v13L8 41a2.5 2.5 0 0 0 2.2 3.7h23.6A2.5 2.5 0 0 0 36 41L25 18V5" '+RL+'/>'+
-      '<circle class="rBulle" cx="19" cy="37" r="1.8" fill="currentColor"/><circle class="rBulle b2" cx="25" cy="39" r="1.3" fill="currentColor"/><circle class="rBulle b3" cx="22" cy="34" r="1" fill="currentColor"/>'+
-      '<g class="rTube"><path d="M38 12h6M39 12v22a2 2 0 0 0 4 0V12" '+RL+'/><path d="M39.6 25h2.8v9a1.4 1.4 0 0 1-2.8 0z" fill="#FF8A65" fill-opacity=".7" stroke="none"/></g>',
+    // Chimie ESC : cours d'eau entre ses berges, une fiole d'analyse plongée près de la rive
+    Chimie:'<path d="M3 17c5-4 9-5 14-2s8 2 12-1 10-3 16 1" '+RL+' opacity=".5"/>'+
+      '<path class="rEau" d="M21 17C17 25 25 29 15 37S7 44 5 46H43C38 44 31 41 29 36S27 24 27 17z" fill="#4FA3D9" fill-opacity=".45" stroke="none"/>'+
+      '<path d="M21 17C17 25 25 29 15 37S7 44 5 46M27 17C27 24 26 30 29 36S38 44 43 46" '+RL+'/>'+
+      '<path class="rCourant" d="M21 25l2.5 2.5 2.5-2.5M18 37l3 3 3-3" '+RL+' stroke-width="1.8"/>'+
+      '<g class="rArbre"><path d="M8 32v-5" '+RL+'/><circle cx="8" cy="23" r="4" fill="#5DB27A" fill-opacity=".75" stroke="currentColor" stroke-width="1.8"/></g>'+
+      '<g class="rFiole"><path d="M39 20.5l-4.2 7.6a1.4 1.4 0 0 0 1.2 2.1h8a1.4 1.4 0 0 0 1.2-2.1l-4.2-7.6v-4.5h-2zM38 16h4" fill="#fff" fill-opacity=".9" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M36.6 25.5h6.8l1.6 2.9a.9.9 0 0 1-.8 1.3h-8.4a.9.9 0 0 1-.8-1.3z" fill="#4FE0D3" stroke="none"/><circle class="rBulle" cx="39.4" cy="27.4" r=".9" fill="currentColor"/><circle class="rBulle b2" cx="41.2" cy="28.2" r=".7" fill="currentColor"/></g>',
     // EL : littoral, soleil, mer et plage
     EL:'<g class="rSoleil"><circle cx="35" cy="13" r="5" fill="#FFD54F" stroke="currentColor" stroke-width="1.8"/><path d="M35 3.5v2M35 20.5v2M25.5 13h2M42.5 13h2M28.3 6.3l1.4 1.4M40.3 18.3l1.4 1.4M28.3 19.7l1.4-1.4M40.3 7.7l1.4-1.4" '+RL+' stroke-width="1.6"/></g>'+
       '<path d="M3 37c10-2 18 1 27 6 6 3 11 3 15 2v2H3z" fill="#E8C987" fill-opacity=".75" stroke="none"/>'+
