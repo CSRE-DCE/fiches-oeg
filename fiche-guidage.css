@@ -1359,34 +1359,50 @@ canvas#draw[data-outil="selection"]{cursor:crosshair}
 #networks .nomReseau{font-size:14px;font-weight:800}
 #networks .chip.sel .picReseau [fill="#fff"]{fill:transparent}
 @media(max-width:599px){#networks:has(.avecPicReseau){grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#networks .chip.avecPicReseau{min-height:86px}#networks .picReseau{width:40px;height:40px}#networks .nomReseau{font-size:13px}}
-/* Réseau choisi : son illustration s'anime doucement, en boucle */
+/* Réseau / marché : chaque illustration vit en permanence, en boucle (le réseau choisi rebondit en plus à la sélection) */
 @media screen and (prefers-reduced-motion:no-preference){
   #networks .chip.sel .picReseau{animation:icJaillit .5s cubic-bezier(.34,1.56,.64,1) both}
-  #networks .chip.sel .rCourant{animation:rCourant 2.4s ease-in-out infinite}
-  @keyframes rCourant{0%{translate:0 -3px;opacity:0}30%,70%{opacity:1}100%{translate:0 4px;opacity:0}}
-  #networks .chip.sel .rEau,#networks .chip.sel .rMer,#networks .chip.sel .rNappe{animation:rRespire 3s ease-in-out infinite alternate}
-  @keyframes rRespire{from{opacity:.75}to{opacity:1}}
-  #networks .chip.sel .rArbre{transform-origin:50% 100%;animation:rBalance 3s ease-in-out infinite alternate}
-  @keyframes rBalance{from{rotate:-4deg}to{rotate:4deg}}
-  #networks .chip.sel .rPoisson{animation:rNage 2.6s ease-in-out infinite alternate}
-  @keyframes rNage{from{translate:-2px 1px}to{translate:3px -1px}}
-  #networks .chip.sel .rAlgue{transform-origin:50% 100%;animation:rBalance 2.8s ease-in-out infinite alternate}
-  #networks .chip.sel .rBulle{animation:rBulle 2.4s ease-in infinite}
-  #networks .chip.sel .rBulle.b2{animation-delay:-.8s}#networks .chip.sel .rBulle.b3{animation-delay:-1.6s}
-  @keyframes rBulle{0%{translate:0 3px;opacity:0}25%{opacity:1}100%{translate:0 -6px;opacity:0}}
-  #networks .chip.sel .rNiveau{transform-origin:50% 100%;animation:rNiveau 3s ease-in-out infinite alternate}
-  @keyframes rNiveau{from{scale:1 .5}to{scale:1 1.15}}
-  #networks .chip.sel .rSonde{animation:rSonde 3s ease-in-out infinite alternate}
-  @keyframes rSonde{from{translate:0 0}to{translate:0 8px}}
-  #networks .chip.sel .rFiole{transform-origin:50% 100%;animation:rBalance 2.4s ease-in-out infinite alternate}
-  #networks .chip.sel .rCourantH{animation:rCourantH 2.4s ease-in-out infinite}
-  @keyframes rCourantH{0%{translate:-3px 0;opacity:0}30%,70%{opacity:1}100%{translate:4px 0;opacity:0}}
-  #networks .chip.sel .rCurseur{animation:rCurseur 2.6s ease-in-out infinite alternate}
-  @keyframes rCurseur{from{translate:-2px 0}to{translate:3px 0}}
-  #networks .chip.sel .rAlerte{transform-origin:50% 100%;animation:rAlerte 2.6s ease-in-out infinite}
-  @keyframes rAlerte{0%,70%,100%{scale:1}80%{scale:1.15}90%{scale:.97}}
-  #networks .chip.sel .rSoleil{animation:rTourne 18s linear infinite}
+  #networks .rEau,#networks .rMer,#networks .rNappe,#networks .rLiquide{animation:rRespire 2.4s ease-in-out infinite alternate}
+  @keyframes rRespire{from{opacity:.6}to{opacity:1}}
+  /* RCO : le curseur part du bon état et glisse jusqu'à l'orange ; l'alerte se déclenche */
+  #networks .rCurseur{animation:rCurseur 3.2s cubic-bezier(.3,.7,.3,1) infinite}
+  @keyframes rCurseur{0%,8%{translate:-15px 0}55%{translate:1.5px 0}64%{translate:-1px 0}72%,100%{translate:0 0}}
+  #networks .rAlerte{transform-origin:50% 100%;animation:rAlerte 3.2s ease-out infinite}
+  @keyframes rAlerte{0%,55%{scale:.85;opacity:.55;rotate:0deg}64%{scale:1.28;opacity:1;rotate:-8deg}72%{rotate:7deg}80%{scale:1;rotate:-4deg}88%{rotate:2deg}100%{scale:1;opacity:1;rotate:0deg}}
+  #networks .rCourantH{animation:rCourantH 1.6s ease-in-out infinite}
+  @keyframes rCourantH{0%{translate:-6px 0;opacity:0}25%,70%{opacity:1}100%{translate:7px 0;opacity:0}}
+  /* Chimie ESC : la rivière coule, les arbres et la fiole bougent, les bulles montent */
+  #networks .rCourant{animation:rCourant 1.5s ease-in infinite}
+  @keyframes rCourant{0%{translate:0 -5px;opacity:0}25%,70%{opacity:1}100%{translate:0 6px;opacity:0}}
+  #networks .rArbre{transform-origin:50% 100%;animation:rBalance 2.2s ease-in-out infinite alternate}
+  #networks .rArbre+.rArbre{animation-delay:-1.1s}
+  @keyframes rBalance{from{rotate:-8deg}to{rotate:8deg}}
+  #networks .rFiole{transform-origin:50% 100%;animation:rFiole 2s ease-in-out infinite}
+  @keyframes rFiole{0%,100%{rotate:-10deg}50%{rotate:10deg}}
+  /* BIO : le poisson nage en ondulant, la crevette donne des coups de queue, la diatomée glisse, l'algue ondule */
+  #networks .rPoisson{animation:rNage 2.2s ease-in-out infinite}
+  @keyframes rNage{0%,100%{translate:-3px 1px;rotate:-5deg}25%{rotate:4deg}50%{translate:4px -2px;rotate:-4deg}75%{rotate:5deg}}
+  #networks .rCrevette{transform-origin:20% 80%;animation:rCrevette 2.8s cubic-bezier(.2,.8,.2,1) infinite}
+  @keyframes rCrevette{0%,60%{translate:0 0;rotate:0deg}66%{translate:-4px -3px;rotate:-12deg}80%{translate:-2px -1px;rotate:-4deg}100%{translate:0 0;rotate:0deg}}
+  #networks .rQueue{transform-origin:100% 0;animation:rQueue .5s ease-in-out infinite alternate}
+  @keyframes rQueue{from{rotate:-14deg}to{rotate:14deg}}
+  #networks .rAntennes{transform-origin:0 100%;animation:rAntennes 1.3s ease-in-out infinite alternate}
+  @keyframes rAntennes{from{rotate:-7deg}to{rotate:6deg}}
+  #networks .rDiatomee{animation:rDiatomee 4s ease-in-out infinite alternate}
+  @keyframes rDiatomee{from{translate:-3px 1px;rotate:-10deg}to{translate:3px -1px;rotate:10deg}}
+  #networks .rAlgue{transform-origin:50% 100%;animation:rBalance 2.4s ease-in-out infinite alternate}
+  #networks .rBulle{animation:rBulle 1.8s ease-in infinite}
+  #networks .rBulle.b2{animation-delay:-.6s}#networks .rBulle.b3{animation-delay:-1.2s}
+  @keyframes rBulle{0%{translate:0 4px;scale:.5;opacity:0}20%{opacity:1}100%{translate:0 -9px;scale:1.1;opacity:0}}
+  /* ESO : la sonde descend dans le piézomètre, l'eau y monte et descend, la nappe ondule */
+  #networks .rNiveau{transform-origin:50% 100%;animation:rNiveau 2.6s ease-in-out infinite alternate}
+  @keyframes rNiveau{from{scale:1 .35}to{scale:1 1.25}}
+  #networks .rSonde{animation:rSonde 2.6s ease-in-out infinite alternate}
+  @keyframes rSonde{from{translate:0 -2px}to{translate:0 11px}}
+  /* EL : le soleil tourne et rayonne, les vagues roulent */
+  #networks .rSoleil{animation:rTourne 9s linear infinite,rRayonne 1.8s ease-in-out infinite alternate}
   @keyframes rTourne{to{rotate:360deg}}
-  #networks .chip.sel .rVague{animation:rVague 2.6s ease-in-out infinite alternate}
-  @keyframes rVague{from{translate:-2px 0}to{translate:2px 0}}
+  @keyframes rRayonne{from{scale:.92}to{scale:1.1}}
+  #networks .rVague{animation:rVague 1.8s ease-in-out infinite alternate}
+  @keyframes rVague{from{translate:-3.5px .5px}to{translate:3.5px -.5px}}
 }

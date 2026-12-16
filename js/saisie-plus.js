@@ -782,7 +782,7 @@
   }
 
   /* =====================================================================
-     11. Réseau / marché : une illustration par réseau sur son bouton (écran seulement ; la fiche imprimée ne lit pas ces boutons)
+     11. Réseau / marché : une illustration animée en boucle par réseau sur son bouton (écran seulement ; la fiche imprimée ne lit pas ces boutons)
      ===================================================================== */
   const RL='fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
   const RESEAU_PIC={
@@ -796,15 +796,24 @@
       '<path class="rCourantH" d="M16 39h9m-3-3 3 3-3 3" '+RL+' stroke-width="1.8"/>'+
       '<g class="rAlerte"><path d="M11 18.5l6.2 10.8H4.8z" fill="#FFB300" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M11 22.5v3M11 27.4v.1" '+RL+' stroke="#3a2a00" stroke-width="1.8"/></g>',
     // BIO : poisson, plante aquatique et petites bêtes de l'eau
-    BIO:'<path d="M3 40c4-2 7 2 11 0s7-2 11 0 7 2 11 0 7-2 9 0" '+RL+' opacity=".5"/>'+
-      '<g class="rPoisson"><path d="M6 24c5-7 16-8 22 0-6 8-17 7-22 0z" fill="#FFB74D" fill-opacity=".55" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M28 24l7-5v10z" fill="#FFB74D" fill-opacity=".55" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="22.5" r="1.4" fill="currentColor"/><path d="M18 19.5c1.5 2.5 1.5 6.5 0 9" '+RL+' stroke-width="1.5"/></g>'+
+    BIO:'<path d="M3 45.5c6-1.5 12 0 18-.6s10-1 16 0 6 .6 8 .3" '+RL+' opacity=".45"/>'+
+      // diatomée (navicule) : frustule allongé doré, raphé et stries
+      '<g class="rDiatomee"><path d="M24 8.5c3.5-3.6 12.5-3.6 16 0-3.5 3.6-12.5 3.6-16 0z" fill="#D4AF37" fill-opacity=".85" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M27 8.5h10" '+RL+' stroke-width="1.2"/><path d="M28.5 6.6v.9M31 6.1v1.2M33.5 6.1v1.2M36 6.6v.9M28.5 9.5v.9M31 9.2v1.2M33.5 9.2v1.2M36 9.5v.9" '+RL+' stroke-width=".9" opacity=".7"/></g>'+
+      // crevette : corps recourbé en anneaux, éventail de la queue, pattes et longues antennes
+      '<g class="rCrevette"><path d="M7.5 43.5c-2-4.5.5-9.5 6-10.5 4.5-.8 8.5 1 10 4.3l-3.6 1.6c-1.2-2-3.6-3-6.2-2.5-3 .6-4.6 3.3-3.6 6.4z" fill="#FF8A80" fill-opacity=".7" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>'+
+        '<path d="M12.6 35.4l1.3 2.8M16.4 34.4l.6 3M20 35.1l-.6 2.9" '+RL+' stroke-width="1.1"/>'+
+        '<path class="rQueue" d="M8.2 43.2l-3.7 1.1M8.2 43.2l-1.9 3M8.2 43.2l1 3.2" '+RL+' stroke-width="1.5"/>'+
+        '<path d="M15 39.5l-.6 2.8M17.6 39l.2 2.8M20.2 38.6l.9 2.6" '+RL+' stroke-width="1.1"/>'+
+        '<circle cx="21.4" cy="35.2" r="1" fill="currentColor"/>'+
+        '<path class="rAntennes" d="M23.4 37.2c3-3.8 7-5.2 11-4.6M23.2 37.7c3.6-1.6 7.4-1.2 10.5.8" '+RL+' stroke-width="1.1"/></g>'+
+      '<g class="rPoisson"><path d="M6 19.5c5-7 16-8 22 0-6 8-17 7-22 0z" fill="#FFB74D" fill-opacity=".55" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M28 19.5l7-5v10z" fill="#FFB74D" fill-opacity=".55" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="18" r="1.4" fill="currentColor"/><path d="M18 15c1.5 2.5 1.5 6.5 0 9" '+RL+' stroke-width="1.5"/></g>'+
       '<g class="rAlgue"><path d="M42 44c-3-6 3-9 0-15s2-9 0-13" '+RL+'/><path d="M42 33c2-1 3.5-1 4 0M42 23c-1.5-1-3-1-3.5 0" '+RL+' stroke-width="1.6"/></g>'+
-      '<circle class="rBulle" cx="9" cy="13" r="2" '+RL+' stroke-width="1.5"/><circle class="rBulle b2" cx="14" cy="8" r="1.4" '+RL+' stroke-width="1.5"/>',
+      '<circle class="rBulle" cx="4" cy="12" r="1.8" '+RL+' stroke-width="1.5"/><circle class="rBulle b2" cx="8" cy="6.5" r="1.3" '+RL+' stroke-width="1.5"/>',
     // ESO : couches du sol, nappe d'eau souterraine et piézomètre qui y descend
     ESO:'<path d="M3 15c8-3 14 1 21-1s14-3 21 0" '+RL+'/>'+
       '<path d="M3 24h42M3 31h42" '+RL+' stroke-width="1.4" stroke-dasharray="2 4" opacity=".6"/>'+
       '<path class="rNappe" d="M3 36h42v9H3z" fill="#4FA3D9" fill-opacity=".5" stroke="none"/>'+
-      '<path d="M3 36c5-1.5 9 1.5 14 0s9-1.5 14 0 9 1.5 14 0" '+RL+' stroke="#4FA3D9"/>'+
+      '<path class="rVague" d="M3 36c5-1.5 9 1.5 14 0s9-1.5 14 0 9 1.5 14 0" '+RL+' stroke="#4FA3D9"/>'+
       '<path d="M21 6h6v37h-6z" fill="#fff" fill-opacity=".9" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'+
       '<path class="rNiveau" d="M22.5 37h3v5h-3z" fill="#4FA3D9" stroke="none"/><path d="M19 6h10" '+RL+'/>'+
       '<path class="rSonde" d="M24 9v14" '+RL+' stroke-width="1.5"/>',
