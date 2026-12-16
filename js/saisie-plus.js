@@ -406,27 +406,25 @@
      classement des photos restent ceux de js/people-stations-core.js.
      ===================================================================== */
   const VUES=['Amont','Aval','Rive gauche','Rive droite'];
-  // Petit paysage de rivière vu du dessus : berges en herbe avec arbres, grève de sable, eau qui s'écoule
-  // de gauche à droite (vaguelettes animées, immobiles si l'appareil demande moins d'animations).
-  // Plan sobre : un ruban d'eau bleu entre deux berges, des filets de courant qui défilent d'amont (gauche) vers l'aval (droite)
-  // Le cours d'eau occupe toute la hauteur du cadre : les deux berges ne sont plus qu'un liseré en haut et en bas
+  // Plan sobre vu du dessus : un ruban d'eau bleu, le courant va d'amont (gauche) vers l'aval (droite).
+  // Le cours d'eau occupe toute la hauteur du cadre : les deux berges ne sont plus qu'un liseré en haut et en bas.
+  // Courant : rangées de chevrons › qui glissent d'amont vers l'aval (calque .pgChevrons, motif CSS à taille fixe :
+  // jamais déformé quel que soit le format du cadre ; immobile si l'appareil demande moins d'animations).
   function riviereSvg(){
-    const W=1200,H=700,v=['a','b','c'];
-    const filets=Array.from({length:12},(_,k)=>[70+k*51,v[k%3]]);
-    const lignes=filets.map(([y,c])=>'<path class="pgFilet pgF'+c+'" d="M-40 '+y+'C200 '+(y-10)+' 400 '+(y+10)+' 600 '+y+'S1000 '+(y-10)+' 1240 '+y+'"/>').join('');
+    const W=1200,H=700;
     return '<svg class="pgPaysage" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+
       '<defs><linearGradient id="pgEau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C4E2F4"/><stop offset=".5" stop-color="#A9D5EE"/><stop offset="1" stop-color="#C4E2F4"/></linearGradient></defs>'+
       '<rect width="'+W+'" height="'+H+'" fill="url(#pgEau)"/>'+
       '<path d="M0 0H1200V14C1000 24 800 6 600 16S200 24 0 12Z" fill="#E4EEF4"/><path d="M0 700H1200V686C1000 676 800 694 600 684S200 676 0 688Z" fill="#E4EEF4"/>'+
       '<path d="M0 12C200 24 400 6 600 16S1000 24 1200 14M0 688C200 676 400 694 600 684S1000 676 1200 686" fill="none" stroke="#8FC3E2" stroke-width="3" vector-effect="non-scaling-stroke"/>'+
-      '<g fill="none" stroke="#fff" stroke-linecap="round">'+lignes+'</g></svg>';
+      '</svg><div class="pgChevrons"></div>';
   }
   function planPhotos(){
     const h=document.querySelector('.photoGroups');if(!h)return;
     if(!h.classList.contains('planRiviere')){
       h.classList.add('planRiviere');
       const r=document.createElement('div');r.className='guide pgRiviere';r.setAttribute('aria-hidden','true');
-      r.innerHTML=riviereSvg()+'<span class="pgEtiquette"><span class="pgFleche">'+ic('suivant')+'</span><span class="pgSens">Sens du courant</span><span class="pgFleche">'+ic('suivant')+'</span></span>';
+      r.innerHTML=riviereSvg()+'<span class="pgEtiquette"><span class="pgFleche">'+ic('suivant')+'</span><span class="pgSens">Écoulement naturel<small>sans influence de la marée</small></span><span class="pgFleche">'+ic('suivant')+'</span></span>';
       h.prepend(r);
       const c=document.createElement('div');c.className='guide pgCompte';h.before(c);
     }
@@ -439,25 +437,25 @@
      Écran seulement (éléments .guide, ignorés par la fiche imprimée).
      ===================================================================== */
   const G='fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"';
-  const pic=(corps,cls)=>'<svg class="pic '+cls+'" viewBox="0 0 24 24" aria-hidden="true"><g '+G+'>'+corps+'</g></svg>';
+  const pic=(corps,cls,ic)=>'<svg class="pic '+cls+'"'+(ic?' data-ic="'+ic+'"':'')+' viewBox="0 0 24 24" aria-hidden="true"><g '+G+'>'+corps+'</g></svg>';
   const P5={
-    goutte:'<path d="M12 3.5s-6 6.6-6 11a6 6 0 0 0 12 0c0-4.4-6-11-6-11z"/>',
-    gouttes:'<path d="M7 4s-3.5 3.8-3.5 6.4a3.5 3.5 0 0 0 7 0C10.5 7.8 7 4 7 4zM17 4s-3.5 3.8-3.5 6.4a3.5 3.5 0 0 0 7 0C20.5 7.8 17 4 17 4zM12 12s-3.5 3.8-3.5 6.4a3.5 3.5 0 0 0 7 0c0-2.6-3.5-6.4-3.5-6.4z"/>',
-    autre:'<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',
-    direct:'<rect x="9" y="2.5" width="6" height="11" rx="1.5"/><path d="M10.5 2.5V1.5h3v1"/><path d="M3 15.5c2-1.5 4 1.5 6 0s4 1.5 6 0 4 1.5 6 0M3 20c2-1.5 4 1.5 6 0s4 1.5 6 0 4 1.5 6 0"/>',
-    seau:'<path d="M4.5 9h15l-1.8 11.5H6.3z"/><path d="M6.5 9a5.5 5.5 0 0 1 11 0"/><path d="M6 13.5h12" stroke-opacity=".5"/>',
-    oui:'<circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.7 2.7 5.3-5.5"/>',
-    non:'<circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/>',
-    pompe:'<rect x="3.5" y="11" width="10" height="9" rx="1.5"/><path d="M8.5 11V6.5h8V20M16.5 9.5h4M18.5 7.5v4M6.5 15.5h4"/>',
-    seringue:'<path d="M18 3l3 3M19.5 4.5l-3 3M16.5 7.5l-9 9-3.5 1 1-3.5 9-9z"/><path d="M5.5 18.5 3 21M10.5 9.5l2 2M8.5 11.5l2 2"/>',
-    glaciere:'<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 12.5h18M9 9V6h6v3"/><path d="M12 14.5v4M10.3 15.5l3.4 2M10.3 17.5l3.4-2" stroke-opacity=".7"/>',
-    camion:'<path d="M2.5 6.5h11v10h-11zM13.5 10h4l3 3.5v3h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/><path d="M8 8.5v5.5M5.6 9.8l4.8 2.9M5.6 12.7l4.8-2.9" stroke-opacity=".8"/>',
-    pastilles:'<circle cx="8" cy="12" r="4.5"/><circle cx="17.5" cy="12" r="3.5"/><path d="M8 9.5v5M6 11.5l2-2 2 2M17.5 10.5v3M16 12l1.5 1.5L19 12"/>',
-    thermo:'<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v7.5"/>',
-    enregistreur:'<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M6.5 14.5l3-3.5 3 2.5 4.5-5.5"/>',
-    feuille:'<path d="M5 19c0-8 5-13.5 14-14-.5 9-6 14-14 14zM5 19l7.5-7.5"/>',
-    metaux:'<path d="M3 18l3-7h12l3 7zM7.5 11l1.5-4h6l1.5 4"/>',
-    flacon:'<path d="M10 2.5h4M10.5 2.5v4L7 11v9a1.5 1.5 0 0 0 1.5 1.5h7A1.5 1.5 0 0 0 17 20v-9l-3.5-4.5v-4"/><path d="M7 14h10"/>',
+    goutte:'<path class="aTombe" d="M12 3.5s-6 6.6-6 11a6 6 0 0 0 12 0c0-4.4-6-11-6-11z"/>',
+    gouttes:'<path class="aTombe" d="M7 4s-3.5 3.8-3.5 6.4a3.5 3.5 0 0 0 7 0C10.5 7.8 7 4 7 4z"/><path class="aTombe t1" d="M17 4s-3.5 3.8-3.5 6.4a3.5 3.5 0 0 0 7 0C20.5 7.8 17 4 17 4z"/><path class="aTombe t2" d="M12 12s-3.5 3.8-3.5 6.4a3.5 3.5 0 0 0 7 0c0-2.6-3.5-6.4-3.5-6.4z"/>',
+    autre:'<circle class="aPoint3" cx="6" cy="12" r="1.3"/><circle class="aPoint3 d1" cx="12" cy="12" r="1.3"/><circle class="aPoint3 d2" cx="18" cy="12" r="1.3"/>',
+    direct:'<g class="aPlonge"><rect x="9" y="2.5" width="6" height="11" rx="1.5"/><path d="M10.5 2.5V1.5h3v1"/></g><path class="aVague" d="M3 15.5c2-1.5 4 1.5 6 0s4 1.5 6 0 4 1.5 6 0"/><path class="aVague v1" d="M3 20c2-1.5 4 1.5 6 0s4 1.5 6 0 4 1.5 6 0"/>',
+    seau:'<g class="aSeau"><path class="aEauSeau" opacity="0" d="M5.2 13.5h13.6l-1.1 7H6.3z"/><path d="M4.5 9h15l-1.8 11.5H6.3z"/><path d="M6.5 9a5.5 5.5 0 0 1 11 0"/><path class="aRemplit" d="M6 13.5h12" stroke-opacity=".5"/></g><circle class="aGoutteSeau" opacity="0" cx="12" cy="21.3" r=".7"/><path class="aVagueSeau" opacity="0" d="M1.5 22.6c1.7-1 3.3-1 5 0s3.3 1 5 0 3.3-1 5 0 3.3 1 5 0"/>',
+    oui:'<circle class="aRond" cx="12" cy="12" r="8.5"/><path class="aCoche" pathLength="1" d="M8 12.3l2.7 2.7 5.3-5.5"/>',
+    non:'<circle class="aRond" cx="12" cy="12" r="8.5"/><path class="aCroix" pathLength="1" d="M9 9l6 6"/><path class="aCroix c1" pathLength="1" d="M15 9l-6 6"/>',
+    pompe:'<rect x="3.5" y="11" width="10" height="9" rx="1.5"/><path class="aTuyau" d="M8.5 11V6.5h8V20"/><path class="aLevier" d="M16.5 9.5h4M18.5 7.5v4"/><path d="M6.5 15.5h4"/>',
+    seringue:'<path class="aPiston" d="M18 3l3 3M19.5 4.5l-3 3"/><path d="M16.5 7.5l-9 9-3.5 1 1-3.5 9-9z"/><path d="M5.5 18.5 3 21M10.5 9.5l2 2M8.5 11.5l2 2"/><circle class="aGoutteAig" opacity="0" cx="2.7" cy="21.6" r=".8"/>',
+    glaciere:'<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 12.5h18M9 9V6h6v3"/><path class="aFlocon" d="M12 14.5v4M10.3 15.5l3.4 2M10.3 17.5l3.4-2" stroke-opacity=".7"/><path class="aFroid" opacity="0" d="M5.5 7.5c.7-.9-.7-1.6 0-2.5"/><path class="aFroid f1" opacity="0" d="M18.5 7.5c.7-.9-.7-1.6 0-2.5"/>',
+    camion:'<g class="aCamion"><path d="M2.5 6.5h11v10h-11zM13.5 10h4l3 3.5v3h-7"/><path class="aFlocon" d="M8 8.5v5.5M5.6 9.8l4.8 2.9M5.6 12.7l4.8-2.9" stroke-opacity=".8"/></g><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/><path class="aVitesse" opacity="0" d="M.4 9.5h1.4"/><path class="aVitesse v1" opacity="0" d="M.2 13h1.6"/>',
+    pastilles:'<circle cx="8" cy="12" r="4.5"/><circle cx="17.5" cy="12" r="3.5"/><path class="aMonte" d="M8 9.5v5M6 11.5l2-2 2 2"/><path class="aDescend" d="M17.5 10.5v3M16 12l1.5 1.5L19 12"/>',
+    thermo:'<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path class="aMercure" d="M12 9v7.5"/>',
+    enregistreur:'<rect x="3.5" y="5" width="17" height="14" rx="2"/><path class="aCourbe" pathLength="1" d="M6.5 14.5l3-3.5 3 2.5 4.5-5.5"/><circle class="aRec" opacity="0" cx="6.5" cy="8" r=".9"/>',
+    feuille:'<path class="aFeuille" d="M5 19c0-8 5-13.5 14-14-.5 9-6 14-14 14zM5 19l7.5-7.5"/>',
+    metaux:'<path class="aLingot" d="M3 18l3-7h12l3 7zM7.5 11l1.5-4h6l1.5 4"/><path class="aBrille" opacity="0" d="M19.5 2.5v3M18 4h3"/>',
+    flacon:'<path d="M10 2.5h4M10.5 2.5v4L7 11v9a1.5 1.5 0 0 0 1.5 1.5h7A1.5 1.5 0 0 0 17 20v-9l-3.5-4.5v-4"/><path class="aNiveauFlacon" d="M7 14h10"/><circle class="aBulle2" opacity="0" cx="10.5" cy="19.5" r=".7"/><circle class="aBulle2 b1" opacity="0" cx="13.5" cy="18.5" r=".6"/>',
     entonnoir:'<path d="M3.5 4h17l-6.5 8v6l-4 2.5V12z"/>',
     calendrier:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
     horloge:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
@@ -465,10 +463,10 @@
     pipette:'<path d="M14.5 3.5l6 6M17.5 6.5l-9 9-3 1 1-3 9-9"/><path d="M5 19.5c0 1-1.5 1.8-1.5 1.8S2 20.5 2 19.5s1.5-2.3 1.5-2.3S5 18.5 5 19.5z"/>',
     code:'<path d="M4 6v12M7 6v12M10.5 6v12M13 6v12M16.5 6v12M20 6v12"/>',
     note:'<path d="M5 3.5h10l4 4v13H5z"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4"/>',
-    personne:'<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5a7 7 0 0 1 14 0"/>',
+    personne:'<circle class="aTete" cx="12" cy="7.5" r="3.5"/><path d="M5 20.5a7 7 0 0 1 14 0"/>',
     chrono:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.5 1.5M9.5 2.5h5M12 2.5v3.5M18.5 6.5l1.5-1.5"/>',
     batiment:'<path d="M3.5 20.5h17M6 20.5V8.5l6-4.5 6 4.5v12"/><path d="M10 20.5v-5h4v5M9.5 11.5h.01M14.5 11.5h.01"/>',
-    globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.5 5.3 3.5 8.5s-1 6.1-3.5 8.5c-2.5-2.4-3.5-5.3-3.5-8.5s1-6.1 3.5-8.5z"/>',
+    globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path class="aLentille" d="M12 3.5c2.5 2.4 3.5 5.3 3.5 8.5s-1 6.1-3.5 8.5c-2.5-2.4-3.5-5.3-3.5-8.5s1-6.1 3.5-8.5z"/><path class="aMeridien" opacity="0" d="M12 3.5a8.5 8.5 0 0 1 0 17"/><path class="aMeridien m1" opacity="0" d="M12 3.5a8.5 8.5 0 0 1 0 17"/><path class="aMeridien m2" opacity="0" d="M12 3.5a8.5 8.5 0 0 1 0 17"/>',
     livre:'<path d="M4.5 5.5a2 2 0 0 1 2-2h13v14h-13a2 2 0 0 0-2 2z"/><path d="M4.5 19.5a2 2 0 0 0 2 2h13v-4M8.5 8h7M8.5 11.5h5"/>',
     version:'<path d="M3.5 12.5V4h8.5l8.5 8.5-8.5 8.5z"/><circle cx="8" cy="8.5" r="1.4"/>',
     cible:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9"/>',
@@ -482,12 +480,12 @@
     sediment:'<path d="M3 7.5c3-1.5 6 1.5 9 0s6 1.5 9 0M3 12.5h18M3 17.5h18"/><circle cx="7" cy="15" r=".9"/><circle cx="13" cy="15" r=".9"/><circle cx="17.5" cy="20" r=".9"/><circle cx="9.5" cy="20" r=".9"/>',
     gants:'<path d="M7.5 21v-4.5L4.5 12a1.5 1.5 0 0 1 2.6-1.5l1.4 2V5a1.5 1.5 0 0 1 3 0v6V3.8a1.5 1.5 0 0 1 3 0V11V5.5a1.5 1.5 0 0 1 3 0V15c0 3-1.5 4.5-2.5 6"/>',
     regle:'<rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6.5 8v3M10.5 8v4.5M14.5 8v3M18.5 8v4.5"/>',
-    pelle:'<path d="M14 3.5l6.5 6.5M17.2 6.8 10.5 13.5"/><path d="M10.5 13.5c-1.8-1.8-4.3-1.6-5.6-.3l-1.4 1.4c1 3.2 2.9 5.1 6 6l1.4-1.4c1.3-1.3 1.5-3.9-.4-5.7z"/>',
-    benne:'<path d="M12 2.5V8M6.5 8h11l2.5 5.5c-2 2.5-4.7 3.5-8 3.5s-6-1-8-3.5zM12 8v9M9 20.5h6"/>',
-    carotte:'<rect x="8.5" y="2.5" width="7" height="19" rx="1.5"/><path d="M8.5 8h7M8.5 12.5h7M8.5 17h7"/>',
+    pelle:'<g class="aPelle"><path d="M14 3.5l6.5 6.5M17.2 6.8 10.5 13.5"/><path d="M10.5 13.5c-1.8-1.8-4.3-1.6-5.6-.3l-1.4 1.4c1 3.2 2.9 5.1 6 6l1.4-1.4c1.3-1.3 1.5-3.9-.4-5.7z"/></g><circle class="aTerre" opacity="0" cx="5.5" cy="20.6" r=".7"/><circle class="aTerre t1" opacity="0" cx="8.2" cy="21.4" r=".6"/>',
+    benne:'<path class="aCable" d="M12 2.5V8"/><g class="aBenne"><path d="M6.5 8h11l2.5 5.5c-2 2.5-4.7 3.5-8 3.5s-6-1-8-3.5zM12 8v9"/></g><path d="M9 20.5h6"/>',
+    carotte:'<g class="aCarotte"><rect x="8.5" y="2.5" width="7" height="19" rx="1.5"/><path class="aCouche" d="M8.5 8h7"/><path class="aCouche c1" d="M8.5 12.5h7"/><path class="aCouche c2" d="M8.5 17h7"/></g>',
     tamis:'<ellipse cx="12" cy="8" rx="8.5" ry="3"/><path d="M3.5 8v3c0 1.7 3.8 3 8.5 3s8.5-1.3 8.5-3V8M10 17.5h.01M13.5 19.5h.01M12 21h.01M11.5 16h.01"/>',
-    grains:'<circle cx="7" cy="8" r="2.5"/><circle cx="15.5" cy="7" r="1.8"/><circle cx="11.5" cy="13" r="2"/><circle cx="17" cy="15.5" r="2.6"/><circle cx="6.5" cy="17" r="1.7"/>',
-    grainsFins:'<circle cx="6" cy="7" r="1"/><circle cx="10.5" cy="9" r="1"/><circle cx="15" cy="6.5" r="1"/><circle cx="18" cy="11" r="1"/><circle cx="8" cy="13.5" r="1"/><circle cx="13" cy="13" r="1"/><circle cx="16.5" cy="17" r="1"/><circle cx="10.5" cy="18" r="1"/><circle cx="5.5" cy="18.5" r="1"/>',
+    grains:'<circle class="aGrainG" cx="7" cy="8" r="2.5"/><circle class="aGrainG g1" cx="15.5" cy="7" r="1.8"/><circle class="aGrainG g2" cx="11.5" cy="13" r="2"/><circle class="aGrainG g3" cx="17" cy="15.5" r="2.6"/><circle class="aGrainG g4" cx="6.5" cy="17" r="1.7"/>',
+    grainsFins:'<circle class="aGrainF g0" cx="6" cy="7" r="1"/><circle class="aGrainF g1" cx="10.5" cy="9" r="1"/><circle class="aGrainF g2" cx="15" cy="6.5" r="1"/><circle class="aGrainF g3" cx="18" cy="11" r="1"/><circle class="aGrainF g4" cx="8" cy="13.5" r="1"/><circle class="aGrainF g5" cx="13" cy="13" r="1"/><circle class="aGrainF g6" cx="16.5" cy="17" r="1"/><circle class="aGrainF g7" cx="10.5" cy="18" r="1"/><circle class="aGrainF g8" cx="5.5" cy="18.5" r="1"/>',
     meteo:'<circle cx="8.5" cy="8.5" r="3.3"/><path d="M8.5 2.3v1.4M2.3 8.5h1.4M4 4l1 1M13 4l-1 1"/><path d="M8.5 20.5h8.5a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6 1.3A2.9 2.9 0 0 0 8.5 20.5z"/>',
     seuil:'<path d="M2.5 9c1.5-1 3 1 4.5 0s3 1 4.5 0M2.5 13h9V9M11.5 13v7.5M15 17c1.5-1 3 1 5.5 0M15 20.5c1.5-1 3 1 5.5 0M11.5 9.5c1.5 0 3 2 3.5 6"/>',
     vagues:'<path d="M3 8c1.5-1.3 3 1.3 4.5 0s3-1.3 4.5 0 3 1.3 4.5 0 3-1.3 4.5 0M3 12.5c1.5-1.3 3 1.3 4.5 0s3-1.3 4.5 0 3 1.3 4.5 0 3-1.3 4.5 0M3 17c1.5-1.3 3 1.3 4.5 0s3-1.3 4.5 0 3 1.3 4.5 0 3-1.3 4.5 0"/>',
@@ -569,7 +567,7 @@
         l.classList.add('avecPicChoix');
         const tx=(l.textContent||'').trim(),k=l.closest('#preleveurs')?'personne':(CHOIX5[tx]||CHOIX5[(l.dataset.v||'').trim()]||(!tx?CHOIX5[(l.querySelector('input')?.value||'').trim()]:null));
         if(!k||!P5[k])return;
-        const h='<span class="guide picChoix">'+pic(P5[k],'')+'</span>';
+        const h='<span class="guide picChoix">'+pic(P5[k],'',k)+'</span>';
         const inp=l.querySelector('input[type=radio],input[type=checkbox]');if(inp)inp.insertAdjacentHTML('afterend',h);else l.insertAdjacentHTML('afterbegin',h);
       });
     });
@@ -652,63 +650,83 @@
   // Éléments communs (viewBox 1200 × 100 ; l'essentiel est dessiné au centre, x 320 → 880, visible sur tablette comme sur téléphone)
   const eau=(y)=>'<path d="M0 '+y+'C150 '+(y-6)+' 300 '+(y+6)+' 450 '+y+'S750 '+(y-6)+' 900 '+y+' 1100 '+(y+5)+' 1200 '+y+'V100H0Z" fill="#4FA3D9" opacity=".3"/>';
   const T='fill="currentColor"',S='fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
-  const SB='fill="#fff" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"'; // trait sur fond blanc (un attribut fill en double rend l'image invalide)
-  const thermo=(x,y,h,niv)=>'<g '+S+' stroke-width="3"><path d="M'+(x-5)+' '+y+'v'+h+'a10 10 0 1 0 10 0v-'+h+'a5 5 0 0 0-10 0z" fill="#fff"/></g><circle cx="'+x+'" cy="'+(y+h+8)+'" r="6" '+T+'/><rect x="'+(x-2)+'" y="'+(y+h*(1-niv))+'" width="4" height="'+(h*niv+4)+'" '+T+'/>'+
+  const SB='fill="#fff" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
+  const cl=(a,c)=>a?' class="'+c+'"':''; // classe d'animation, posée seulement dans la version animée du bandeau // trait sur fond blanc (un attribut fill en double rend l'image invalide)
+  const thermo=(x,y,h,niv,a,k)=>'<g '+S+' stroke-width="3"><path d="M'+(x-5)+' '+y+'v'+h+'a10 10 0 1 0 10 0v-'+h+'a5 5 0 0 0-10 0z" fill="#fff"/></g><circle cx="'+x+'" cy="'+(y+h+8)+'" r="6" '+T+'/><rect'+cl(a,'mt d'+(k||0))+' x="'+(x-2)+'" y="'+(y+h*(1-niv))+'" width="4" height="'+(h*niv+4)+'" '+T+'/>'+
     [0,1,2,3].map(k=>'<path d="M'+(x+5)+' '+(y+6+k*h/4)+'h5" '+S+' stroke-width="2"/>').join('');
-  const nuage=(x,y,k,o)=>'<path d="M'+x+' '+y+'a'+12*k+' '+12*k+' 0 0 1 '+22*k+'-6 '+11*k+' '+11*k+' 0 0 1 '+20*k+' 6 '+8*k+' '+8*k+' 0 0 1 0 '+16*k+'h-'+46*k+'a'+8*k+' '+8*k+' 0 0 1 '+4*k+'-16z" fill="#fff" opacity="'+o+'"/>';
+  const nuage=(x,y,k,o,c)=>'<path'+(c||'')+' d="M'+x+' '+y+'a'+12*k+' '+12*k+' 0 0 1 '+22*k+'-6 '+11*k+' '+11*k+' 0 0 1 '+20*k+' 6 '+8*k+' '+8*k+' 0 0 1 0 '+16*k+'h-'+46*k+'a'+8*k+' '+8*k+' 0 0 1 '+4*k+'-16z" fill="#fff" opacity="'+o+'"/>';
   const MOTIFS={
     // pH : l'échelle de 0 à 14, de l'acide (rouge) au basique (violet), et une goutte posée sur la valeur neutre
-    ph:()=>{const c=['#D32F2F','#E64A19','#F57C00','#FFA000','#FBC02D','#C0CA33','#7CB342','#43A047','#00897B','#00ACC1','#039BE5','#1E88E5','#3949AB','#5E35B1','#8E24AA'];
+    ph:a=>{const c=['#D32F2F','#E64A19','#F57C00','#FFA000','#FBC02D','#C0CA33','#7CB342','#43A047','#00897B','#00ACC1','#039BE5','#1E88E5','#3949AB','#5E35B1','#8E24AA'];
       let h='';const x0=420,w=360/15;c.forEach((col,i)=>{h+='<rect x="'+(x0+i*w)+'" y="44" width="'+(w+.5)+'" height="26" fill="'+col+'"/><text x="'+(x0+i*w+w/2)+'" y="62" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">'+i+'</text>'});
       h+='<rect x="'+x0+'" y="44" width="360" height="26" rx="6" fill="none" stroke="#fff" stroke-width="2"/>';
       h+='<text x="'+(x0+4)+'" y="36" font-size="13" font-weight="800" '+T+'>ACIDE</text><text x="600" y="36" text-anchor="middle" font-size="13" font-weight="800" '+T+'>NEUTRE</text><text x="'+(x0+356)+'" y="36" text-anchor="end" font-size="13" font-weight="800" '+T+'>BASIQUE</text>';
-      [[110,40],[170,62],[1040,44],[1110,64]].forEach(([x,y])=>h+='<path d="M'+x+' '+(y-14)+'c-8 11-9 15-9 18a9 9 0 0 0 18 0c0-3-1-7-9-18z" '+T+' opacity=".3"/>');
+      [[110,40],[170,62],[1040,44],[1110,64]].forEach(([x,y],k)=>h+='<path'+cl(a,'fl d'+k)+' d="M'+x+' '+(y-14)+'c-8 11-9 15-9 18a9 9 0 0 0 18 0c0-3-1-7-9-18z" '+T+' opacity=".3"/>');
+      // animé : un curseur glisse doucement d'un côté à l'autre de la valeur neutre
+      if(a)h+='<path class="ba" d="M600 74l-7 10h14z" '+T+'/>';
       return h},
     // Température de l'eau : thermomètres plongés dans l'eau
-    temp:()=>eau(52)+'<path d="M0 52C150 46 300 58 450 52S750 46 900 52 1100 57 1200 52" '+S+' stroke-width="3" opacity=".6"/>'+
-      thermo(440,10,44,.45)+thermo(600,6,48,.6)+thermo(760,10,44,.5)+
-      [[120,70],[220,62],[960,68],[1080,62]].map(([x,y])=>'<path d="M'+x+' '+y+'q12-6 24 0t24 0" '+S+' stroke-width="2.5" opacity=".55"/>').join(''),
+    temp:a=>eau(52)+'<path'+cl(a,'fl')+' d="M0 52C150 46 300 58 450 52S750 46 900 52 1100 57 1200 52" '+S+' stroke-width="3" opacity=".6"/>'+
+      thermo(440,10,44,.45,a,0)+thermo(600,6,48,.6,a,2)+thermo(760,10,44,.5,a,4)+
+      [[120,70],[220,62],[960,68],[1080,62]].map(([x,y],k)=>'<path'+cl(a,'dr d'+k)+' d="M'+x+' '+y+'q12-6 24 0t24 0" '+S+' stroke-width="2.5" opacity=".55"/>').join(''),
     // Température de l'air : thermomètre dehors, soleil, nuages, vent
-    air:()=>'<circle cx="420" cy="36" r="18" fill="#FFD54F" opacity=".9"/>'+[0,1,2,3,4,5,6,7].map(k=>{const a=k*Math.PI/4;return '<path d="M'+(420+Math.cos(a)*24)+' '+(36+Math.sin(a)*24)+'L'+(420+Math.cos(a)*31)+' '+(36+Math.sin(a)*31)+'" stroke="#FFB300" stroke-width="3" stroke-linecap="round"/>'}).join('')+
-      nuage(720,30,1.4,.95)+nuage(200,26,1.1,.85)+nuage(980,34,1.2,.85)+
-      thermo(600,8,50,.7)+'<path d="M480 74q30-8 60 0M660 70q40-10 80 0M820 76q30-8 60 0" '+S+' stroke-width="2.5" opacity=".5"/>'+
+    air:an=>'<circle cx="420" cy="36" r="18" fill="#FFD54F" opacity=".9"/>'+(an?'<g class="tr">':'')+[0,1,2,3,4,5,6,7].map(k=>{const a=k*Math.PI/4;return '<path d="M'+(420+Math.cos(a)*24)+' '+(36+Math.sin(a)*24)+'L'+(420+Math.cos(a)*31)+' '+(36+Math.sin(a)*31)+'" stroke="#FFB300" stroke-width="3" stroke-linecap="round"/>'}).join('')+(an?'</g>':'')+
+      nuage(720,30,1.4,.95,cl(an,'dr d1'))+nuage(200,26,1.1,.85,cl(an,'dr d3'))+nuage(980,34,1.2,.85,cl(an,'dr d5'))+
+      thermo(600,8,50,.7,an,2)+'<path'+cl(an,'dr d2')+' d="M480 74q30-8 60 0M660 70q40-10 80 0M820 76q30-8 60 0" '+S+' stroke-width="2.5" opacity=".5"/>'+
       '<path d="M0 84H1200" '+S+' stroke-width="3" opacity=".35"/>',
     // Conductivité : deux électrodes dans l'eau, le courant passe grâce aux ions
-    cond:()=>{let h=eau(40)+'<g '+S+' stroke-width="3"><path d="M520 12V30M680 12V30M520 12H580M620 12H680"/><path d="M592 4l-10 10h10l-8 10 18-14h-10l8-6z" '+T+' stroke="none"/></g>'+
+    cond:a=>{let h=eau(40)+'<g '+S+' stroke-width="3"><path d="M520 12V30M680 12V30M520 12H580M620 12H680"/><path'+cl(a,'bl')+' d="M592 4l-10 10h10l-8 10 18-14h-10l8-6z" '+T+' stroke="none"/></g>'+
         '<rect x="512" y="30" width="16" height="50" rx="3" '+T+'/><rect x="672" y="30" width="16" height="50" rx="3" '+T+'/>'+
         '<text x="546" y="56" font-size="22" font-weight="800" '+T+'>+</text><text x="636" y="72" font-size="24" font-weight="800" '+T+'>−</text>'+
-        '<path d="M548 70h26M566 64l8 6-8 6M652 50h-26M634 44l-8 6 8 6" '+S+' stroke-width="2.5"/>';
-      [[180,62,'+'],[260,76,'−'],[360,60,'+'],[840,64,'−'],[930,76,'+'],[1040,60,'−']].forEach(([x,y,t])=>h+='<circle cx="'+x+'" cy="'+y+'" r="10" fill="#fff" opacity=".8"/><text x="'+x+'" y="'+(y+6)+'" text-anchor="middle" font-size="16" font-weight="800" '+T+'>'+t+'</text>');
+        '<path'+cl(a,'bl d2')+' d="M548 70h26M566 64l8 6-8 6M652 50h-26M634 44l-8 6 8 6" '+S+' stroke-width="2.5"/>';
+      [[180,62,'+'],[260,76,'−'],[360,60,'+'],[840,64,'−'],[930,76,'+'],[1040,60,'−']].forEach(([x,y,t],k)=>h+=(a?'<g class="fl d'+k+'">':'')+'<circle cx="'+x+'" cy="'+y+'" r="10" fill="#fff" opacity=".8"/><text x="'+x+'" y="'+(y+6)+'" text-anchor="middle" font-size="16" font-weight="800" '+T+'>'+t+'</text>'+(a?'</g>':''));
       return h},
     // Salinité : sel versé dans l'eau, ions Na⁺ et Cl⁻ dissous
-    sal:()=>{let h=eau(56)+'<g transform="translate(0 10) rotate(25 600 22)"><path d="M584 8h32l-4 34h-24z" '+SB+' stroke-width="3"/><path d="M582 8h36v-6h-36z" '+T+'/><circle cx="594" cy="5" r="1.5" fill="#fff"/><circle cx="600" cy="5" r="1.5" fill="#fff"/><circle cx="606" cy="5" r="1.5" fill="#fff"/></g>';
-      [[574,44],[566,50],[580,52],[560,40]].forEach(([x,y])=>h+='<rect x="'+x+'" y="'+y+'" width="5" height="5" '+T+'/>');
-      [[420,74,'Na⁺'],[500,86,'Cl⁻'],[690,76,'Na⁺'],[780,88,'Cl⁻'],[220,78,'Cl⁻'],[980,78,'Na⁺']].forEach(([x,y,t])=>h+='<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="15" font-weight="800" '+T+' opacity=".8">'+t+'</text>');
+    sal:a=>{let h=eau(56)+'<g transform="translate(0 10) rotate(25 600 22)">'+(a?'<g class="se">':'')+'<path d="M584 8h32l-4 34h-24z" '+SB+' stroke-width="3"/><path d="M582 8h36v-6h-36z" '+T+'/><circle cx="594" cy="5" r="1.5" fill="#fff"/><circle cx="600" cy="5" r="1.5" fill="#fff"/><circle cx="606" cy="5" r="1.5" fill="#fff"/>'+(a?'</g>':'')+'</g>';
+      [[574,44],[566,50],[580,52],[560,40]].forEach(([x,y],k)=>h+='<rect'+cl(a,'to d'+k)+' x="'+x+'" y="'+y+'" width="5" height="5" '+T+'/>');
+      [[420,74,'Na⁺'],[500,86,'Cl⁻'],[690,76,'Na⁺'],[780,88,'Cl⁻'],[220,78,'Cl⁻'],[980,78,'Na⁺']].forEach(([x,y,t],k)=>h+='<text'+cl(a,'fl d'+k)+' x="'+x+'" y="'+y+'" text-anchor="middle" font-size="15" font-weight="800" '+T+' opacity=".8">'+t+'</text>');
       return h},
     // Oxygène dissous : molécules d'O₂ et bulles dans l'eau
-    o2:()=>{let h=eau(30)+'<g class="insBulles">';
-      [[420,58],[540,46],[660,64],[780,50],[260,62],[940,60]].forEach(([x,y],k)=>h+='<g opacity="'+(k<4?1:.6)+'"><circle cx="'+(x-8)+'" cy="'+y+'" r="11" '+SB+' stroke-width="2.5"/><circle cx="'+(x+8)+'" cy="'+y+'" r="11" '+SB+' stroke-width="2.5"/><text x="'+(x-8)+'" y="'+(y+5)+'" text-anchor="middle" font-size="12" font-weight="800" '+T+'>O</text><text x="'+(x+8)+'" y="'+(y+5)+'" text-anchor="middle" font-size="12" font-weight="800" '+T+'>O</text></g>');
-      for(let i=0;i<16;i++){const x=40+i*75+rnd(i)*30,y=40+rnd(i+11)*44,r=2.5+rnd(i+6)*4;h+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="#fff" stroke-width="2"/>'}
+    o2:a=>{let h=eau(30)+'<g class="insBulles">';
+      [[420,58],[540,46],[660,64],[780,50],[260,62],[940,60]].forEach(([x,y],k)=>h+='<g'+cl(a,'fl d'+k)+' opacity="'+(k<4?1:.6)+'"><circle cx="'+(x-8)+'" cy="'+y+'" r="11" '+SB+' stroke-width="2.5"/><circle cx="'+(x+8)+'" cy="'+y+'" r="11" '+SB+' stroke-width="2.5"/><text x="'+(x-8)+'" y="'+(y+5)+'" text-anchor="middle" font-size="12" font-weight="800" '+T+'>O</text><text x="'+(x+8)+'" y="'+(y+5)+'" text-anchor="middle" font-size="12" font-weight="800" '+T+'>O</text></g>');
+      for(let i=0;i<16;i++){const x=40+i*75+rnd(i)*30,y=40+rnd(i+11)*44,r=2.5+rnd(i+6)*4;h+='<circle'+cl(a,'mo d'+(i%6))+' cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="#fff" stroke-width="2"/>'}
       return h+'</g>'},
     // Saturation en oxygène : jauge 0 → 100 % au-dessus de l'eau oxygénée
-    o2b:()=>{let h=eau(52)+'<rect x="360" y="14" width="480" height="18" rx="9" fill="#fff"/><rect x="360" y="14" width="370" height="18" rx="9" '+T+' opacity=".75"/><rect x="360" y="14" width="480" height="18" rx="9" '+S+' stroke-width="2"/>'+
+    o2b:a=>{let h=eau(52)+'<rect x="360" y="14" width="480" height="18" rx="9" fill="#fff"/><rect'+cl(a,'ja')+' x="360" y="14" width="370" height="18" rx="9" '+T+' opacity=".75"/><rect x="360" y="14" width="480" height="18" rx="9" '+S+' stroke-width="2"/>'+
         '<text x="360" y="46" font-size="12" font-weight="700" '+T+'>0 %</text><text x="600" y="46" text-anchor="middle" font-size="12" font-weight="700" '+T+'>50 %</text><text x="840" y="46" text-anchor="end" font-size="12" font-weight="700" '+T+'>100 %</text>'+
         '<text x="740" y="28" font-size="13" font-weight="800" fill="#fff">O₂</text><g class="insBulles">';
-      for(let i=0;i<24;i++){const x=20+i*50+rnd(i+3)*24,y=62+rnd(i+20)*26,r=2.5+rnd(i+9)*5;h+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="#fff" stroke-width="2"/>'}
+      for(let i=0;i<24;i++){const x=20+i*50+rnd(i+3)*24,y=62+rnd(i+20)*26,r=2.5+rnd(i+9)*5;h+='<circle'+cl(a,'mo d'+(i%6))+' cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="#fff" stroke-width="2"/>'}
       return h+'</g>'},
     // Turbidité : faisceau lumineux diffusé par les particules en suspension, eau de plus en plus trouble
-    turb:()=>{let h='<defs><linearGradient id="insTurb" x1="0" x2="1"><stop offset="0" stop-color="#CFE3EE"/><stop offset="1" stop-color="#9C8463"/></linearGradient></defs><rect y="20" width="1200" height="80" fill="url(#insTurb)" opacity=".55"/>'+
-        '<path d="M360 46L860 36V66L360 58Z" fill="#FFF3B0" opacity=".85"/><circle cx="350" cy="52" r="14" fill="#FFD54F"/><circle cx="350" cy="52" r="14" '+S+' stroke-width="2.5"/>'+
+    turb:a=>{let h='<defs><linearGradient id="insTurb" x1="0" x2="1"><stop offset="0" stop-color="#CFE3EE"/><stop offset="1" stop-color="#9C8463"/></linearGradient></defs><rect y="20" width="1200" height="80" fill="url(#insTurb)" opacity=".55"/>'+
+        '<path'+cl(a,'lu')+' d="M360 46L860 36V66L360 58Z" fill="#FFF3B0" opacity=".85"/><circle cx="350" cy="52" r="14" fill="#FFD54F"/><circle cx="350" cy="52" r="14" '+S+' stroke-width="2.5"/>'+
         '<rect x="862" y="36" width="14" height="30" rx="3" '+T+'/>';
-      for(let i=0;i<60;i++){const x=rnd(i)*1200,y=24+rnd(i+30)*64;h+='<circle cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="'+(1.5+2.5*x/1200).toFixed(1)+'" '+T+' opacity="'+(.25+.5*x/1200).toFixed(2)+'"/>'}
+      // animé : les particules en suspension dérivent doucement, en trois groupes décalés
+      const pt=[[],[],[]],tous=[];for(let i=0;i<60;i++){const x=rnd(i)*1200,y=24+rnd(i+30)*64,c='<circle cx="'+x.toFixed(0)+'" cy="'+y.toFixed(0)+'" r="'+(1.5+2.5*x/1200).toFixed(1)+'" '+T+' opacity="'+(.25+.5*x/1200).toFixed(2)+'"/>';pt[i%3].push(c);tous.push(c)}
+      h+=a?pt.map((g,k)=>'<g class="dr d'+(k*2)+'">'+g.join('')+'</g>').join(''):tous.join('');
       [[480,50],[600,44],[720,58]].forEach(([x,y])=>h+='<circle cx="'+x+'" cy="'+y+'" r="3.5" '+T+'/><path d="M'+x+' '+y+'l-10-16M'+x+' '+y+'l12-14M'+x+' '+y+'l8 16" stroke="#FFC107" stroke-width="2" stroke-linecap="round"/>');
       return h}
   };
   const PARAM_MOTIF={iv_ph:'ph',iv_temp:'temp',iv_air:'air',iv_cond:'cond',iv_sal:'sal',iv_o2mg:'o2',iv_o2pc:'o2b',iv_turb_1:'turb'};
   // Le bandeau est posé en image de fond de la carte du paramètre : il défile avec elle, suit ses coins arrondis
   // et ne peut chevaucher aucun autre élément (un calque superposé se décalait pendant l'animation d'apparition).
-  const svgBande=(motif,ic,trait,fond)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 100" preserveAspectRatio="xMidYMid slice" font-family="Barlow,Arial,sans-serif" color="'+ic+'">'+
-    '<rect width="1200" height="100" fill="'+(trait||ic)+'" opacity=".28"/>'+MOTIFS[motif]()+
+  /* Version animée (paramètre sélectionné) : boucles douces qui se raccordent sans à-coup — va-et-vient
+     ralenti aux extrémités, bulles et grains qui apparaissent et s'effacent, soleil qui tourne lentement. */
+  const ANIM_BANDE='<style>*{transform-box:fill-box}'+
+    '.fl{animation:fl 2.6s ease-in-out infinite alternate}@keyframes fl{from{transform:translateY(2px)}to{transform:translateY(-3px)}}'+
+    '.dr{animation:dr 5s ease-in-out infinite alternate}@keyframes dr{from{transform:translateX(-9px)}to{transform:translateX(9px)}}'+
+    '.mt{transform-origin:50% 100%;animation:mt 3.2s ease-in-out infinite alternate}@keyframes mt{from{transform:scaleY(.78)}to{transform:scaleY(1.06)}}'+
+    '.tr{transform-origin:50% 50%;animation:tr 26s linear infinite}@keyframes tr{to{transform:rotate(360deg)}}'+
+    '.mo{animation:mo 3.4s ease-in infinite}@keyframes mo{0%{transform:translateY(6px);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateY(-22px);opacity:0}}'+
+    '.to{animation:to 1.9s ease-in infinite}@keyframes to{0%{transform:translateY(-8px);opacity:0}25%{opacity:1}100%{transform:translateY(18px);opacity:0}}'+
+    '.bl{animation:bl 1.8s ease-in-out infinite alternate}@keyframes bl{from{opacity:1}to{opacity:.35}}'+
+    '.lu{animation:lu 2.6s ease-in-out infinite alternate}@keyframes lu{from{opacity:.95}to{opacity:.55}}'+
+    '.ja{transform-origin:0 50%;animation:ja 3.6s ease-in-out infinite alternate}@keyframes ja{from{transform:scaleX(.9)}to{transform:scaleX(1.04)}}'+
+    '.ba{animation:ba 3.4s ease-in-out infinite alternate}@keyframes ba{from{transform:translateX(-60px)}to{transform:translateX(60px)}}'+
+    '.se{transform-origin:50% 0;animation:se 1.9s ease-in-out infinite alternate}@keyframes se{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}'+
+    '.d1{animation-delay:-.6s}.d2{animation-delay:-1.2s}.d3{animation-delay:-1.8s}.d4{animation-delay:-2.4s}.d5{animation-delay:-3s}</style>';
+  const svgBande=(motif,ic,trait,fond,anim)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 100" preserveAspectRatio="xMidYMid slice" font-family="Barlow,Arial,sans-serif" color="'+ic+'">'+
+    (anim?ANIM_BANDE:'')+'<rect width="1200" height="100" fill="'+(trait||ic)+'" opacity=".28"/>'+MOTIFS[motif](!!anim)+
     (fond?'<path d="M0 100V88C200 76 400 98 600 88S1000 76 1200 88V100Z" fill="'+fond+'"/>':'')+'</svg>';
   const urlSvg=svg=>'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
   const EL_MOTIF={el_temp_surf:'temp',el_ph_surf:'ph',el_sal_surf:'sal',el_condus_surf:'cond',el_o2mg_surf:'o2',el_o2pc_surf:'o2b',el_turb_surf_1:'turb'};
@@ -717,9 +735,10 @@
       const id=Object.keys(PARAM_MOTIF).find(k=>tr.querySelector('#'+k));if(!id)return;
       const cs=getComputedStyle(tr),v=n=>cs.getPropertyValue(n).trim();
       const ic=v('--fam-ic'),trait=v('--fam-trait'),fond=v('--fam-fond');if(!ic||!fond)return;
-      const cle=id+ic+fond;if(tr.dataset.bande===cle)return;
-      tr.style.setProperty('background-image',urlSvg(svgBande(PARAM_MOTIF[id],ic,trait,fond)),'important');
-      tr.dataset.bande=cle;tr.classList.add('avecBande');
+      const cle=id+ic+fond;if(tr.dataset.bande===cle&&tr._bandes)return;
+      tr._bandes=[urlSvg(svgBande(PARAM_MOTIF[id],ic,trait,fond)),urlSvg(svgBande(PARAM_MOTIF[id],ic,trait,fond,true))];
+      tr.style.setProperty('background-image',tr._bandes[0],'important');
+      tr.dataset.bande=cle;tr.dataset.anime='';tr.classList.add('avecBande');
     });
     // EL - Suivi littoral : tableau à colonnes (surface / intermédiaire / fond) → une ligne-bandeau sur toute la largeur
     // au-dessus de chaque paramètre. Masquée par défaut (style en ligne) et affichée seulement par fiche-guidage.css,
@@ -730,10 +749,24 @@
       const cs=getComputedStyle(tr),v=n=>cs.getPropertyValue(n).trim();
       const ic=v('--fam-ic'),trait=v('--fam-trait');if(!ic)return;
       const b=document.createElement('tr');b.className='guide elBande';b.style.display='none';b.setAttribute('aria-hidden','true');
-      const td=document.createElement('td');td.colSpan=tr.cells.length||5;td.style.backgroundImage=urlSvg(svgBande(EL_MOTIF[id],ic,trait,''));
-      b.appendChild(td);tr.before(b);
+      const td=document.createElement('td');td.colSpan=tr.cells.length||5;
+      b._bandes=[urlSvg(svgBande(EL_MOTIF[id],ic,trait,'')),urlSvg(svgBande(EL_MOTIF[id],ic,trait,'',true))];b._ligne=tr;b.dataset.anime='';
+      td.style.backgroundImage=b._bandes[0];b.appendChild(td);tr.before(b);
     });
+    majBandes();
   }
+  /* Paramètre sélectionné → son dessin s'anime en boucle : mode de mesure choisi (in-situ, seau…), ou, sans mode,
+     une valeur saisie ; et toujours pendant la saisie dans sa ligne. Rien ne bouge si l'appareil demande moins d'animations. */
+  function majBandes(){
+    const ae=document.activeElement,ok=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const dedans=tr=>!!ae&&ae!==document.body&&tr.contains(ae);
+    const rempli=tr=>[...tr.querySelectorAll('input:is([type=number],[type=text],:not([type]))')].some(e=>String(e.value||'').trim()!=='');
+    const choisi=tr=>{const m=tr.querySelector('select[id^="imode_"]');return m?(!!m.value&&m.value!=='non mesuré'):rempli(tr)};
+    const poser=(el,cible,actif)=>{if(!el._bandes)return;const v=actif?'1':'';if(el.dataset.anime===v)return;el.dataset.anime=v;cible.style.setProperty('background-image',el._bandes[actif?1:0],'important')};
+    document.querySelectorAll('#insituCard .insituTable tr.avecBande').forEach(tr=>poser(tr,tr,ok&&(dedans(tr)||choisi(tr))));
+    document.querySelectorAll('#insituCard .elBande').forEach(b=>{const tr=b._ligne;if(tr&&b.firstElementChild)poser(b,b.firstElementChild,ok&&(dedans(tr)||rempli(tr)))});
+  }
+  ['focusin','focusout','change','input','click'].forEach(t=>document.addEventListener(t,e=>{if(e.target?.closest?.('#insituCard'))requestAnimationFrame(majBandes)},true));
 
   /* =====================================================================
      10. Filet discret entre chaque groupe (intitulé + sa saisie) : la première rangée de chaque carte n'en a pas
@@ -748,8 +781,67 @@
     }
   }
 
+  /* =====================================================================
+     11. Réseau / marché : une illustration animée en boucle par réseau sur son bouton (écran seulement ; la fiche imprimée ne lit pas ces boutons)
+     ===================================================================== */
+  const RL='fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+  const RESEAU_PIC={
+    // RCO : cours d'eau suivi car à risque de ne pas atteindre le bon état (DCE) : échelle d'état, curseur en deçà de l'objectif, alerte
+    RCO:'<path d="M5 9h7.6v6H5z" fill="#1E88E5" stroke="none"/><path d="M12.6 9h7.6v6h-7.6z" fill="#43A047" stroke="none"/><path d="M20.2 9h7.6v6h-7.6z" fill="#FDD835" stroke="none"/><path d="M27.8 9h7.6v6h-7.6z" fill="#FB8C00" stroke="none"/><path d="M35.4 9H43v6h-7.6z" fill="#E53935" stroke="none"/>'+
+      '<rect x="5" y="9" width="38" height="6" rx="1.5" '+RL+' stroke-width="1.8"/>'+
+      '<path d="M16.4 6v12" '+RL+' stroke-width="1.6" stroke-dasharray="2 2"/><path d="M16.4 4.5l3.5 1.5-3.5 1.5" fill="#43A047" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>'+
+      '<path class="rCurseur" d="M31.6 17l-3 4h6z" fill="currentColor"/>'+
+      '<path class="rEau" d="M3 33c4-2.5 8-2.5 12 0s8 2.5 12 0 8-2.5 12 0 4 2.5 6 1.5V45H3z" fill="#4FA3D9" fill-opacity=".45" stroke="none"/>'+
+      '<path d="M3 33c4-2.5 8-2.5 12 0s8 2.5 12 0 8-2.5 12 0 4 2.5 6 1.5" '+RL+'/>'+
+      '<path class="rCourantH" d="M16 39h9m-3-3 3 3-3 3" '+RL+' stroke-width="1.8"/>'+
+      '<g class="rAlerte"><path d="M11 18.5l6.2 10.8H4.8z" fill="#FFB300" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M11 22.5v3M11 27.4v.1" '+RL+' stroke="#3a2a00" stroke-width="1.8"/></g>',
+    // BIO : poisson, plante aquatique et petites bêtes de l'eau
+    BIO:'<path d="M3 45.5c6-1.5 12 0 18-.6s10-1 16 0 6 .6 8 .3" '+RL+' opacity=".45"/>'+
+      // diatomée (navicule) : frustule allongé doré, raphé et stries
+      '<g class="rDiatomee"><path d="M24 8.5c3.5-3.6 12.5-3.6 16 0-3.5 3.6-12.5 3.6-16 0z" fill="#D4AF37" fill-opacity=".85" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M27 8.5h10" '+RL+' stroke-width="1.2"/><path d="M28.5 6.6v.9M31 6.1v1.2M33.5 6.1v1.2M36 6.6v.9M28.5 9.5v.9M31 9.2v1.2M33.5 9.2v1.2M36 9.5v.9" '+RL+' stroke-width=".9" opacity=".7"/></g>'+
+      // crevette : corps recourbé en anneaux, éventail de la queue, pattes et longues antennes
+      '<g class="rCrevette"><path d="M7.5 43.5c-2-4.5.5-9.5 6-10.5 4.5-.8 8.5 1 10 4.3l-3.6 1.6c-1.2-2-3.6-3-6.2-2.5-3 .6-4.6 3.3-3.6 6.4z" fill="#FF8A80" fill-opacity=".7" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>'+
+        '<path d="M12.6 35.4l1.3 2.8M16.4 34.4l.6 3M20 35.1l-.6 2.9" '+RL+' stroke-width="1.1"/>'+
+        '<path class="rQueue" d="M8.2 43.2l-3.7 1.1M8.2 43.2l-1.9 3M8.2 43.2l1 3.2" '+RL+' stroke-width="1.5"/>'+
+        '<path d="M15 39.5l-.6 2.8M17.6 39l.2 2.8M20.2 38.6l.9 2.6" '+RL+' stroke-width="1.1"/>'+
+        '<circle cx="21.4" cy="35.2" r="1" fill="currentColor"/>'+
+        '<path class="rAntennes" d="M23.4 37.2c3-3.8 7-5.2 11-4.6M23.2 37.7c3.6-1.6 7.4-1.2 10.5.8" '+RL+' stroke-width="1.1"/></g>'+
+      '<g class="rPoisson"><path d="M6 19.5c5-7 16-8 22 0-6 8-17 7-22 0z" fill="#FFB74D" fill-opacity=".55" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M28 19.5l7-5v10z" fill="#FFB74D" fill-opacity=".55" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="18" r="1.4" fill="currentColor"/><path d="M18 15c1.5 2.5 1.5 6.5 0 9" '+RL+' stroke-width="1.5"/></g>'+
+      '<g class="rAlgue"><path d="M42 44c-3-6 3-9 0-15s2-9 0-13" '+RL+'/><path d="M42 33c2-1 3.5-1 4 0M42 23c-1.5-1-3-1-3.5 0" '+RL+' stroke-width="1.6"/></g>'+
+      '<circle class="rBulle" cx="4" cy="12" r="1.8" '+RL+' stroke-width="1.5"/><circle class="rBulle b2" cx="8" cy="6.5" r="1.3" '+RL+' stroke-width="1.5"/>',
+    // ESO : couches du sol, nappe d'eau souterraine et piézomètre qui y descend
+    ESO:'<path d="M3 15c8-3 14 1 21-1s14-3 21 0" '+RL+'/>'+
+      '<path d="M3 24h42M3 31h42" '+RL+' stroke-width="1.4" stroke-dasharray="2 4" opacity=".6"/>'+
+      '<path class="rNappe" d="M3 36h42v9H3z" fill="#4FA3D9" fill-opacity=".5" stroke="none"/>'+
+      '<path class="rVague" d="M3 36c5-1.5 9 1.5 14 0s9-1.5 14 0 9 1.5 14 0" '+RL+' stroke="#4FA3D9"/>'+
+      '<path d="M21 6h6v37h-6z" fill="#fff" fill-opacity=".9" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'+
+      '<path class="rNiveau" d="M22.5 37h3v5h-3z" fill="#4FA3D9" stroke="none"/><path d="M19 6h10" '+RL+'/>'+
+      '<path class="rSonde" d="M24 9v14" '+RL+' stroke-width="1.5"/>',
+    // Chimie ESC : cours d'eau entre ses berges, une fiole d'analyse plongée près de la rive
+    Chimie:'<path d="M3 17c5-4 9-5 14-2s8 2 12-1 10-3 16 1" '+RL+' opacity=".5"/>'+
+      '<path class="rEau" d="M21 17C17 25 25 29 15 37S7 44 5 46H43C38 44 31 41 29 36S27 24 27 17z" fill="#4FA3D9" fill-opacity=".45" stroke="none"/>'+
+      '<path d="M21 17C17 25 25 29 15 37S7 44 5 46M27 17C27 24 26 30 29 36S38 44 43 46" '+RL+'/>'+
+      '<path class="rCourant" d="M21 25l2.5 2.5 2.5-2.5M18 37l3 3 3-3" '+RL+' stroke-width="1.8"/>'+
+      '<g class="rArbre"><path d="M8 32v-5" '+RL+'/><circle cx="8" cy="23" r="4" fill="#5DB27A" fill-opacity=".75" stroke="currentColor" stroke-width="1.8"/></g>'+
+      '<g class="rFiole"><path d="M39 20.5l-4.2 7.6a1.4 1.4 0 0 0 1.2 2.1h8a1.4 1.4 0 0 0 1.2-2.1l-4.2-7.6v-4.5h-2zM38 16h4" fill="#fff" fill-opacity=".9" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M36.6 25.5h6.8l1.6 2.9a.9.9 0 0 1-.8 1.3h-8.4a.9.9 0 0 1-.8-1.3z" fill="#4FE0D3" stroke="none"/><circle class="rBulle" cx="39.4" cy="27.4" r=".9" fill="currentColor"/><circle class="rBulle b2" cx="41.2" cy="28.2" r=".7" fill="currentColor"/></g>',
+    // EL : littoral, soleil, mer et plage
+    EL:'<g class="rSoleil"><circle cx="35" cy="13" r="5" fill="#FFD54F" stroke="currentColor" stroke-width="1.8"/><path d="M35 3.5v2M35 20.5v2M25.5 13h2M42.5 13h2M28.3 6.3l1.4 1.4M40.3 18.3l1.4 1.4M28.3 19.7l1.4-1.4M40.3 7.7l1.4-1.4" '+RL+' stroke-width="1.6"/></g>'+
+      '<path d="M3 37c10-2 18 1 27 6 6 3 11 3 15 2v2H3z" fill="#E8C987" fill-opacity=".75" stroke="none"/>'+
+      '<path class="rMer" d="M3 26c3-2 6-2 9 0s6 2 9 0 6-2 9 0 6 2 9 0 4-1.5 6-.5V35c-4 1-8 1-12-1-9-3-18-3-30 0z" fill="#4FA3D9" fill-opacity=".45" stroke="none"/>'+
+      '<path class="rVague" d="M3 26c3-2 6-2 9 0s6 2 9 0 6-2 9 0 6 2 9 0 4-1.5 6-.5" '+RL+'/>'+
+      '<path d="M3 37c10-2 18 1 27 6 6 3 11 3 15 2" '+RL+'/>'
+  };
+  function illustrerReseaux(){
+    document.querySelectorAll('#networks .chip').forEach(c=>{
+      const n=c.dataset.n;if(!RESEAU_PIC[n]||c.querySelector('.picReseau'))return;
+      const nom=c.textContent.trim();
+      c.innerHTML='<svg class="guide picReseau" data-r="'+n+'" viewBox="0 0 48 48" aria-hidden="true">'+RESEAU_PIC[n]+'</svg><span class="nomReseau">'+nom+'</span>';
+      c.classList.add('avecPicReseau');
+    });
+  }
+
   /* ---------- Relais commun ---------- */
-  function cycle(){preparerChamps();appliquerEtapes();brancherEnregistrement();dessinerT();planPhotos();illustrerFiche();geoViseur();paysageStation();bandesParametres();filetsGroupes()}
+  function cycle(){preparerChamps();appliquerEtapes();brancherEnregistrement();dessinerT();planPhotos();illustrerFiche();geoViseur();paysageStation();bandesParametres();filetsGroupes();illustrerReseaux()}
   setInterval(cycle,1500);
   document.addEventListener('DOMContentLoaded',cycle);
   document.addEventListener('change',()=>setTimeout(cycle,60),true);

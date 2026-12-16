@@ -124,7 +124,9 @@
     // EL : la session est obligatoire (sans elle, la fiche n'était rattachée à aucune campagne dans le suivi)
     if(state.network==='EL'&&!val('session')){blocking.push('Campagne / session (obligatoire pour le réseau EL)');fields.push('session')}
     if(!val('date')){blocking.push('Date de la visite');fields.push('date')}
-    if(!val('start')){warnings.push('Heure de début');fields.push('start')}
+    // Heure de début : seulement si le prélèvement est réalisé (sinon la case est masquée, c'est l'heure de passage qui compte)
+    const nonRealise=typeof isNonRealise==='function'&&isNonRealise();
+    if(!nonRealise&&!val('start')){warnings.push('Heure de début');fields.push('start')}
     if(!(state.preleveurs||[]).length){warnings.push('Préleveur(s)');fields.push('preleveurs')}
     // Prélèvement non réalisé : motif, photo(s) et coordonnées obligatoires ; pas de contrôle des mesures (masquées)
     if(typeof isNonRealise==='function'&&isNonRealise()){

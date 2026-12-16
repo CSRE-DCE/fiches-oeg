@@ -67,6 +67,8 @@ html,body{background:var(--fond-page);color:var(--encre);font-family:var(--polic
   color:var(--oeg-bleu);border-bottom:0;padding-bottom:0;margin:0 0 16px}
 .card>h2::before{content:none;flex:none;width:32px;height:32px;background:var(--oeg-turquoise);
   -webkit-mask:var(--illus,var(--illus-document)) center/contain no-repeat;mask:var(--illus,var(--illus-document)) center/contain no-repeat}
+/* Titres de groupe (1 · Réseau, marché et station…) : turquoise de la charte, à l'écran (fiche imprimée inchangée) */
+@media screen{.card>h2{color:var(--oeg-turquoise)}}
 #new>.card:has(#networks){--illus:var(--illus-reseau)}
 #autoCard{--illus:var(--illus-info)}#missionCard{--illus:var(--illus-mission)}#mediaCard{--illus:var(--illus-photo)}
 #sampleCard{--illus:var(--illus-flacon)}#specificCard{--illus:var(--illus-liste)}#siteCard{--illus:var(--illus-site)}
