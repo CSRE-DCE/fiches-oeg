@@ -437,25 +437,25 @@
      Écran seulement (éléments .guide, ignorés par la fiche imprimée).
      ===================================================================== */
   const G='fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"';
-  const pic=(corps,cls)=>'<svg class="pic '+cls+'" viewBox="0 0 24 24" aria-hidden="true"><g '+G+'>'+corps+'</g></svg>';
+  const pic=(corps,cls,ic)=>'<svg class="pic '+cls+'"'+(ic?' data-ic="'+ic+'"':'')+' viewBox="0 0 24 24" aria-hidden="true"><g '+G+'>'+corps+'</g></svg>';
   const P5={
-    goutte:'<path d="M12 3.5s-6 6.6-6 11a6 6 0 0 0 12 0c0-4.4-6-11-6-11z"/>',
-    gouttes:'<path d="M7 4s-3.5 3.8-3.5 6.4a3.5 3.5 0 0 0 7 0C10.5 7.8 7 4 7 4zM17 4s-3.5 3.8-3.5 6.4a3.5 3.5 0 0 0 7 0C20.5 7.8 17 4 17 4zM12 12s-3.5 3.8-3.5 6.4a3.5 3.5 0 0 0 7 0c0-2.6-3.5-6.4-3.5-6.4z"/>',
-    autre:'<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',
-    direct:'<rect x="9" y="2.5" width="6" height="11" rx="1.5"/><path d="M10.5 2.5V1.5h3v1"/><path d="M3 15.5c2-1.5 4 1.5 6 0s4 1.5 6 0 4 1.5 6 0M3 20c2-1.5 4 1.5 6 0s4 1.5 6 0 4 1.5 6 0"/>',
-    seau:'<path d="M4.5 9h15l-1.8 11.5H6.3z"/><path d="M6.5 9a5.5 5.5 0 0 1 11 0"/><path d="M6 13.5h12" stroke-opacity=".5"/>',
-    oui:'<circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.7 2.7 5.3-5.5"/>',
-    non:'<circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/>',
-    pompe:'<rect x="3.5" y="11" width="10" height="9" rx="1.5"/><path d="M8.5 11V6.5h8V20M16.5 9.5h4M18.5 7.5v4M6.5 15.5h4"/>',
-    seringue:'<path d="M18 3l3 3M19.5 4.5l-3 3M16.5 7.5l-9 9-3.5 1 1-3.5 9-9z"/><path d="M5.5 18.5 3 21M10.5 9.5l2 2M8.5 11.5l2 2"/>',
-    glaciere:'<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 12.5h18M9 9V6h6v3"/><path d="M12 14.5v4M10.3 15.5l3.4 2M10.3 17.5l3.4-2" stroke-opacity=".7"/>',
-    camion:'<path d="M2.5 6.5h11v10h-11zM13.5 10h4l3 3.5v3h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/><path d="M8 8.5v5.5M5.6 9.8l4.8 2.9M5.6 12.7l4.8-2.9" stroke-opacity=".8"/>',
-    pastilles:'<circle cx="8" cy="12" r="4.5"/><circle cx="17.5" cy="12" r="3.5"/><path d="M8 9.5v5M6 11.5l2-2 2 2M17.5 10.5v3M16 12l1.5 1.5L19 12"/>',
-    thermo:'<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path d="M12 9v7.5"/>',
-    enregistreur:'<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M6.5 14.5l3-3.5 3 2.5 4.5-5.5"/>',
-    feuille:'<path d="M5 19c0-8 5-13.5 14-14-.5 9-6 14-14 14zM5 19l7.5-7.5"/>',
-    metaux:'<path d="M3 18l3-7h12l3 7zM7.5 11l1.5-4h6l1.5 4"/>',
-    flacon:'<path d="M10 2.5h4M10.5 2.5v4L7 11v9a1.5 1.5 0 0 0 1.5 1.5h7A1.5 1.5 0 0 0 17 20v-9l-3.5-4.5v-4"/><path d="M7 14h10"/>',
+    goutte:'<path class="aTombe" d="M12 3.5s-6 6.6-6 11a6 6 0 0 0 12 0c0-4.4-6-11-6-11z"/>',
+    gouttes:'<path class="aTombe" d="M7 4s-3.5 3.8-3.5 6.4a3.5 3.5 0 0 0 7 0C10.5 7.8 7 4 7 4z"/><path class="aTombe t1" d="M17 4s-3.5 3.8-3.5 6.4a3.5 3.5 0 0 0 7 0C20.5 7.8 17 4 17 4z"/><path class="aTombe t2" d="M12 12s-3.5 3.8-3.5 6.4a3.5 3.5 0 0 0 7 0c0-2.6-3.5-6.4-3.5-6.4z"/>',
+    autre:'<circle class="aPoint3" cx="6" cy="12" r="1.3"/><circle class="aPoint3 d1" cx="12" cy="12" r="1.3"/><circle class="aPoint3 d2" cx="18" cy="12" r="1.3"/>',
+    direct:'<g class="aPlonge"><rect x="9" y="2.5" width="6" height="11" rx="1.5"/><path d="M10.5 2.5V1.5h3v1"/></g><path class="aVague" d="M3 15.5c2-1.5 4 1.5 6 0s4 1.5 6 0 4 1.5 6 0"/><path class="aVague v1" d="M3 20c2-1.5 4 1.5 6 0s4 1.5 6 0 4 1.5 6 0"/>',
+    seau:'<g class="aSeau"><path class="aEauSeau" opacity="0" d="M5.2 13.5h13.6l-1.1 7H6.3z"/><path d="M4.5 9h15l-1.8 11.5H6.3z"/><path d="M6.5 9a5.5 5.5 0 0 1 11 0"/><path class="aRemplit" d="M6 13.5h12" stroke-opacity=".5"/></g><circle class="aGoutteSeau" opacity="0" cx="12" cy="21.3" r=".7"/><path class="aVagueSeau" opacity="0" d="M1.5 22.6c1.7-1 3.3-1 5 0s3.3 1 5 0 3.3-1 5 0 3.3 1 5 0"/>',
+    oui:'<circle class="aRond" cx="12" cy="12" r="8.5"/><path class="aCoche" pathLength="1" d="M8 12.3l2.7 2.7 5.3-5.5"/>',
+    non:'<circle class="aRond" cx="12" cy="12" r="8.5"/><path class="aCroix" pathLength="1" d="M9 9l6 6"/><path class="aCroix c1" pathLength="1" d="M15 9l-6 6"/>',
+    pompe:'<rect x="3.5" y="11" width="10" height="9" rx="1.5"/><path class="aTuyau" d="M8.5 11V6.5h8V20"/><path class="aLevier" d="M16.5 9.5h4M18.5 7.5v4"/><path d="M6.5 15.5h4"/>',
+    seringue:'<path class="aPiston" d="M18 3l3 3M19.5 4.5l-3 3"/><path d="M16.5 7.5l-9 9-3.5 1 1-3.5 9-9z"/><path d="M5.5 18.5 3 21M10.5 9.5l2 2M8.5 11.5l2 2"/><circle class="aGoutteAig" opacity="0" cx="2.7" cy="21.6" r=".8"/>',
+    glaciere:'<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 12.5h18M9 9V6h6v3"/><path class="aFlocon" d="M12 14.5v4M10.3 15.5l3.4 2M10.3 17.5l3.4-2" stroke-opacity=".7"/><path class="aFroid" opacity="0" d="M5.5 7.5c.7-.9-.7-1.6 0-2.5"/><path class="aFroid f1" opacity="0" d="M18.5 7.5c.7-.9-.7-1.6 0-2.5"/>',
+    camion:'<g class="aCamion"><path d="M2.5 6.5h11v10h-11zM13.5 10h4l3 3.5v3h-7"/><path class="aFlocon" d="M8 8.5v5.5M5.6 9.8l4.8 2.9M5.6 12.7l4.8-2.9" stroke-opacity=".8"/></g><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/><path class="aVitesse" opacity="0" d="M.4 9.5h1.4"/><path class="aVitesse v1" opacity="0" d="M.2 13h1.6"/>',
+    pastilles:'<circle cx="8" cy="12" r="4.5"/><circle cx="17.5" cy="12" r="3.5"/><path class="aMonte" d="M8 9.5v5M6 11.5l2-2 2 2"/><path class="aDescend" d="M17.5 10.5v3M16 12l1.5 1.5L19 12"/>',
+    thermo:'<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/><path class="aMercure" d="M12 9v7.5"/>',
+    enregistreur:'<rect x="3.5" y="5" width="17" height="14" rx="2"/><path class="aCourbe" pathLength="1" d="M6.5 14.5l3-3.5 3 2.5 4.5-5.5"/><circle class="aRec" opacity="0" cx="6.5" cy="8" r=".9"/>',
+    feuille:'<path class="aFeuille" d="M5 19c0-8 5-13.5 14-14-.5 9-6 14-14 14zM5 19l7.5-7.5"/>',
+    metaux:'<path class="aLingot" d="M3 18l3-7h12l3 7zM7.5 11l1.5-4h6l1.5 4"/><path class="aBrille" opacity="0" d="M19.5 2.5v3M18 4h3"/>',
+    flacon:'<path d="M10 2.5h4M10.5 2.5v4L7 11v9a1.5 1.5 0 0 0 1.5 1.5h7A1.5 1.5 0 0 0 17 20v-9l-3.5-4.5v-4"/><path class="aNiveauFlacon" d="M7 14h10"/><circle class="aBulle2" opacity="0" cx="10.5" cy="19.5" r=".7"/><circle class="aBulle2 b1" opacity="0" cx="13.5" cy="18.5" r=".6"/>',
     entonnoir:'<path d="M3.5 4h17l-6.5 8v6l-4 2.5V12z"/>',
     calendrier:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
     horloge:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/>',
@@ -463,10 +463,10 @@
     pipette:'<path d="M14.5 3.5l6 6M17.5 6.5l-9 9-3 1 1-3 9-9"/><path d="M5 19.5c0 1-1.5 1.8-1.5 1.8S2 20.5 2 19.5s1.5-2.3 1.5-2.3S5 18.5 5 19.5z"/>',
     code:'<path d="M4 6v12M7 6v12M10.5 6v12M13 6v12M16.5 6v12M20 6v12"/>',
     note:'<path d="M5 3.5h10l4 4v13H5z"/><path d="M8.5 11h7M8.5 14.5h7M8.5 18h4"/>',
-    personne:'<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5a7 7 0 0 1 14 0"/>',
+    personne:'<circle class="aTete" cx="12" cy="7.5" r="3.5"/><path d="M5 20.5a7 7 0 0 1 14 0"/>',
     chrono:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5l2.5 1.5M9.5 2.5h5M12 2.5v3.5M18.5 6.5l1.5-1.5"/>',
     batiment:'<path d="M3.5 20.5h17M6 20.5V8.5l6-4.5 6 4.5v12"/><path d="M10 20.5v-5h4v5M9.5 11.5h.01M14.5 11.5h.01"/>',
-    globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.5 5.3 3.5 8.5s-1 6.1-3.5 8.5c-2.5-2.4-3.5-5.3-3.5-8.5s1-6.1 3.5-8.5z"/>',
+    globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path class="aLentille" d="M12 3.5c2.5 2.4 3.5 5.3 3.5 8.5s-1 6.1-3.5 8.5c-2.5-2.4-3.5-5.3-3.5-8.5s1-6.1 3.5-8.5z"/><path class="aMeridien" opacity="0" d="M12 3.5a8.5 8.5 0 0 1 0 17"/><path class="aMeridien m1" opacity="0" d="M12 3.5a8.5 8.5 0 0 1 0 17"/><path class="aMeridien m2" opacity="0" d="M12 3.5a8.5 8.5 0 0 1 0 17"/>',
     livre:'<path d="M4.5 5.5a2 2 0 0 1 2-2h13v14h-13a2 2 0 0 0-2 2z"/><path d="M4.5 19.5a2 2 0 0 0 2 2h13v-4M8.5 8h7M8.5 11.5h5"/>',
     version:'<path d="M3.5 12.5V4h8.5l8.5 8.5-8.5 8.5z"/><circle cx="8" cy="8.5" r="1.4"/>',
     cible:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9"/>',
@@ -480,12 +480,12 @@
     sediment:'<path d="M3 7.5c3-1.5 6 1.5 9 0s6 1.5 9 0M3 12.5h18M3 17.5h18"/><circle cx="7" cy="15" r=".9"/><circle cx="13" cy="15" r=".9"/><circle cx="17.5" cy="20" r=".9"/><circle cx="9.5" cy="20" r=".9"/>',
     gants:'<path d="M7.5 21v-4.5L4.5 12a1.5 1.5 0 0 1 2.6-1.5l1.4 2V5a1.5 1.5 0 0 1 3 0v6V3.8a1.5 1.5 0 0 1 3 0V11V5.5a1.5 1.5 0 0 1 3 0V15c0 3-1.5 4.5-2.5 6"/>',
     regle:'<rect x="2.5" y="8" width="19" height="8" rx="1.5"/><path d="M6.5 8v3M10.5 8v4.5M14.5 8v3M18.5 8v4.5"/>',
-    pelle:'<path d="M14 3.5l6.5 6.5M17.2 6.8 10.5 13.5"/><path d="M10.5 13.5c-1.8-1.8-4.3-1.6-5.6-.3l-1.4 1.4c1 3.2 2.9 5.1 6 6l1.4-1.4c1.3-1.3 1.5-3.9-.4-5.7z"/>',
-    benne:'<path d="M12 2.5V8M6.5 8h11l2.5 5.5c-2 2.5-4.7 3.5-8 3.5s-6-1-8-3.5zM12 8v9M9 20.5h6"/>',
-    carotte:'<rect x="8.5" y="2.5" width="7" height="19" rx="1.5"/><path d="M8.5 8h7M8.5 12.5h7M8.5 17h7"/>',
+    pelle:'<g class="aPelle"><path d="M14 3.5l6.5 6.5M17.2 6.8 10.5 13.5"/><path d="M10.5 13.5c-1.8-1.8-4.3-1.6-5.6-.3l-1.4 1.4c1 3.2 2.9 5.1 6 6l1.4-1.4c1.3-1.3 1.5-3.9-.4-5.7z"/></g><circle class="aTerre" opacity="0" cx="5.5" cy="20.6" r=".7"/><circle class="aTerre t1" opacity="0" cx="8.2" cy="21.4" r=".6"/>',
+    benne:'<path class="aCable" d="M12 2.5V8"/><g class="aBenne"><path d="M6.5 8h11l2.5 5.5c-2 2.5-4.7 3.5-8 3.5s-6-1-8-3.5zM12 8v9"/></g><path d="M9 20.5h6"/>',
+    carotte:'<g class="aCarotte"><rect x="8.5" y="2.5" width="7" height="19" rx="1.5"/><path class="aCouche" d="M8.5 8h7"/><path class="aCouche c1" d="M8.5 12.5h7"/><path class="aCouche c2" d="M8.5 17h7"/></g>',
     tamis:'<ellipse cx="12" cy="8" rx="8.5" ry="3"/><path d="M3.5 8v3c0 1.7 3.8 3 8.5 3s8.5-1.3 8.5-3V8M10 17.5h.01M13.5 19.5h.01M12 21h.01M11.5 16h.01"/>',
-    grains:'<circle cx="7" cy="8" r="2.5"/><circle cx="15.5" cy="7" r="1.8"/><circle cx="11.5" cy="13" r="2"/><circle cx="17" cy="15.5" r="2.6"/><circle cx="6.5" cy="17" r="1.7"/>',
-    grainsFins:'<circle cx="6" cy="7" r="1"/><circle cx="10.5" cy="9" r="1"/><circle cx="15" cy="6.5" r="1"/><circle cx="18" cy="11" r="1"/><circle cx="8" cy="13.5" r="1"/><circle cx="13" cy="13" r="1"/><circle cx="16.5" cy="17" r="1"/><circle cx="10.5" cy="18" r="1"/><circle cx="5.5" cy="18.5" r="1"/>',
+    grains:'<circle class="aGrainG" cx="7" cy="8" r="2.5"/><circle class="aGrainG g1" cx="15.5" cy="7" r="1.8"/><circle class="aGrainG g2" cx="11.5" cy="13" r="2"/><circle class="aGrainG g3" cx="17" cy="15.5" r="2.6"/><circle class="aGrainG g4" cx="6.5" cy="17" r="1.7"/>',
+    grainsFins:'<circle class="aGrainF g0" cx="6" cy="7" r="1"/><circle class="aGrainF g1" cx="10.5" cy="9" r="1"/><circle class="aGrainF g2" cx="15" cy="6.5" r="1"/><circle class="aGrainF g3" cx="18" cy="11" r="1"/><circle class="aGrainF g4" cx="8" cy="13.5" r="1"/><circle class="aGrainF g5" cx="13" cy="13" r="1"/><circle class="aGrainF g6" cx="16.5" cy="17" r="1"/><circle class="aGrainF g7" cx="10.5" cy="18" r="1"/><circle class="aGrainF g8" cx="5.5" cy="18.5" r="1"/>',
     meteo:'<circle cx="8.5" cy="8.5" r="3.3"/><path d="M8.5 2.3v1.4M2.3 8.5h1.4M4 4l1 1M13 4l-1 1"/><path d="M8.5 20.5h8.5a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6 1.3A2.9 2.9 0 0 0 8.5 20.5z"/>',
     seuil:'<path d="M2.5 9c1.5-1 3 1 4.5 0s3 1 4.5 0M2.5 13h9V9M11.5 13v7.5M15 17c1.5-1 3 1 5.5 0M15 20.5c1.5-1 3 1 5.5 0M11.5 9.5c1.5 0 3 2 3.5 6"/>',
     vagues:'<path d="M3 8c1.5-1.3 3 1.3 4.5 0s3-1.3 4.5 0 3 1.3 4.5 0 3-1.3 4.5 0M3 12.5c1.5-1.3 3 1.3 4.5 0s3-1.3 4.5 0 3 1.3 4.5 0 3-1.3 4.5 0M3 17c1.5-1.3 3 1.3 4.5 0s3-1.3 4.5 0 3 1.3 4.5 0 3-1.3 4.5 0"/>',
@@ -567,7 +567,7 @@
         l.classList.add('avecPicChoix');
         const tx=(l.textContent||'').trim(),k=l.closest('#preleveurs')?'personne':(CHOIX5[tx]||CHOIX5[(l.dataset.v||'').trim()]||(!tx?CHOIX5[(l.querySelector('input')?.value||'').trim()]:null));
         if(!k||!P5[k])return;
-        const h='<span class="guide picChoix">'+pic(P5[k],'')+'</span>';
+        const h='<span class="guide picChoix">'+pic(P5[k],'',k)+'</span>';
         const inp=l.querySelector('input[type=radio],input[type=checkbox]');if(inp)inp.insertAdjacentHTML('afterend',h);else l.insertAdjacentHTML('afterbegin',h);
       });
     });
