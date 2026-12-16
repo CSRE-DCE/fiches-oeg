@@ -1406,11 +1406,24 @@ canvas#draw[data-outil="selection"]{cursor:crosshair}
   #networks .rVague{animation:rVague 1.8s ease-in-out infinite alternate}
   @keyframes rVague{from{translate:-3.5px .5px}to{translate:3.5px -.5px}}
 }
-/* Campagne / session rattachée au réseau choisi : la tuile choisie se prolonge en onglet jusqu'au cadre des campagnes */
-#new .field.reseauRelie{margin-bottom:0}
-.reseauRelie #networks .chip.sel{position:relative;border-bottom-left-radius:0;border-bottom-right-radius:0}
-#new .reseauRelie #networks .chip.sel,#new .reseauRelie #networks .chip.sel:hover{box-shadow:0 11px 0 var(--oeg-bleu)}
-#sessionWrap.campagneReliee{transition:border-radius .24s cubic-bezier(.2,.8,.2,1);margin-top:10px;background:var(--oeg-bleu);border-radius:16px;padding:12px 14px 14px;color:#fff}
+/* Campagne / session rattachée au réseau choisi : un onglet bleu (arrondi en haut, congés arrondis en bas) glisse sous
+   la tuile choisie et se raccorde au cadre des campagnes ; le dessin et le nom de la tuile passent au-dessus de lui */
+#new .field.reseauRelie{margin-bottom:0;--conge:12px}
+.reseauRelie #networks{position:relative}
+.reseauRelie #networks .chip{transform:none!important;transition:background-color .26s ease .14s,color .26s ease .1s}
+@media(prefers-reduced-motion:reduce){.reseauRelie #networks .chip{transition:none}}
+body.sans-animations .reseauRelie #networks .chip{transition:none}
+.reseauRelie #networks .chip{isolation:auto}
+.reseauRelie #networks .chip>:not(.onde){position:relative;z-index:2}
+.reseauRelie #networks .chip>.onde{z-index:3}
+#new .reseauRelie #networks .chip.sel,#new .reseauRelie #networks .chip.sel:hover{background:transparent;box-shadow:none;color:#fff}
+.ongletReseau{display:none}
+.reseauRelie #networks>.ongletReseau.on{display:block;position:absolute;z-index:1;pointer-events:none;background:var(--oeg-bleu);border-radius:16px 16px 0 0}
+.reseauRelie #networks>.ongletReseau::before,.reseauRelie #networks>.ongletReseau::after{content:"";position:absolute;bottom:1px;width:var(--conge);height:var(--conge);transition:opacity .2s ease}
+.reseauRelie #networks>.ongletReseau::before{left:calc(-1 * var(--conge));background:radial-gradient(circle at 0 0,transparent calc(var(--conge) - .5px),var(--oeg-bleu) var(--conge))}
+.reseauRelie #networks>.ongletReseau::after{right:calc(-1 * var(--conge));background:radial-gradient(circle at 100% 0,transparent calc(var(--conge) - .5px),var(--oeg-bleu) var(--conge))}
+.reseauRelie #networks>.ongletReseau[data-bord="g"]::before,.reseauRelie #networks>.ongletReseau[data-bord="d"]::after{opacity:0}
+#sessionWrap.campagneReliee{transition:border-radius .3s cubic-bezier(.32,.72,0,1);margin-top:12px;background:var(--oeg-bleu);border-radius:16px;padding:12px 14px 14px;color:#fff;overflow:hidden}
 #sessionWrap.campagneReliee[data-col="0"]{border-top-left-radius:0}
 #sessionWrap.campagneReliee[data-dernier="1"]{border-top-right-radius:0}
 #sessionWrap.campagneReliee>label{color:#BFE3F5}
@@ -1418,7 +1431,7 @@ canvas#draw[data-outil="selection"]{cursor:crosshair}
 #sessionWrap.campagneReliee .sessionBtn{background:#fff;color:var(--oeg-bleu)}
 #sessionWrap.campagneReliee .sessionBtn.on{background:var(--oeg-turquoise);color:#fff}
 #sessionWrap.campagneReliee .sessionBtn.on .sbSaison{color:rgba(255,255,255,.85)}
-#sessionWrap.campagneReliee .sessionBtn:focus-visible{outline-color:#fff}
+#sessionWrap.campagneReliee .sessionBtn:focus-visible{outline-color:#fff;outline-offset:-3px}
 @media(hover:hover) and (pointer:fine){#sessionWrap.campagneReliee .sessionBtn:not(.on):hover{background:#E3F4F2}}
 /* Téléphone : les cinq réseaux sur une seule ligne, pour que l'onglet tombe toujours sur le cadre des campagnes */
 @media(max-width:599px){
@@ -1426,7 +1439,8 @@ canvas#draw[data-outil="selection"]{cursor:crosshair}
   #networks .chip.avecPicReseau{min-height:76px;padding:8px 2px;border-radius:12px}
   #networks .picReseau{width:32px;height:32px}
   #networks .nomReseau{font-size:11px}
-  #new .reseauRelie #networks .chip.sel,#new .reseauRelie #networks .chip.sel:hover{box-shadow:0 7px 0 var(--oeg-bleu)}
-  #sessionWrap.campagneReliee{margin-top:6px;padding:10px 10px 12px;border-radius:12px}
+  #new .field.reseauRelie{--conge:8px}
+  .reseauRelie #networks>.ongletReseau.on{border-radius:12px 12px 0 0}
+  #sessionWrap.campagneReliee{margin-top:8px;padding:10px 10px 12px;border-radius:12px}
   #sessionWrap.campagneReliee .sessionsBoutons{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
