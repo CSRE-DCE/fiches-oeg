@@ -840,8 +840,25 @@
     });
   }
 
+  /* Campagne / session rattachée au réseau choisi : la tuile du réseau se prolonge en onglet jusqu'au cadre de ses
+     campagnes, placé juste dessous (écran seulement ; la fiche imprimée ne lit que les valeurs) */
+  function relierCampagnes(){
+    const net=$('networks'),sw=$('sessionWrap');if(!net||!sw)return;
+    const champ=net.closest('.field');if(!champ)return;
+    const tuiles=[...net.querySelectorAll('.chip')],i=tuiles.findIndex(c=>c.classList.contains('sel'));
+    const actif=i>=0&&!sw.classList.contains('hide');
+    champ.classList.toggle('reseauRelie',actif);sw.classList.toggle('campagneReliee',actif);
+    if(!actif)return;
+    if(champ.nextElementSibling!==sw)champ.after(sw);
+    sw.dataset.col=String(i);sw.dataset.dernier=i===tuiles.length-1?'1':'';
+    const lab=sw.querySelector(':scope>label');
+    if(lab){let r=lab.querySelector('.labReseau');if(!r){r=document.createElement('span');r.className='guide labReseau';lab.appendChild(r)}
+      const nom=' '+(tuiles[i].querySelector('.nomReseau')?.textContent||tuiles[i].textContent||'').trim().replace(/\s*—.*$/,'');if(r.textContent!==nom)r.textContent=nom}
+  }
+  if(typeof window.selectNetwork==='function'){const avant=window.selectNetwork;window.selectNetwork=function(){const r=avant.apply(this,arguments);try{illustrerReseaux();relierCampagnes()}catch(e){}return r}}
+
   /* ---------- Relais commun ---------- */
-  function cycle(){preparerChamps();appliquerEtapes();brancherEnregistrement();dessinerT();planPhotos();illustrerFiche();geoViseur();paysageStation();bandesParametres();filetsGroupes();illustrerReseaux()}
+  function cycle(){preparerChamps();appliquerEtapes();brancherEnregistrement();dessinerT();planPhotos();illustrerFiche();geoViseur();paysageStation();bandesParametres();filetsGroupes();illustrerReseaux();relierCampagnes()}
   setInterval(cycle,1500);
   document.addEventListener('DOMContentLoaded',cycle);
   document.addEventListener('change',()=>setTimeout(cycle,60),true);
