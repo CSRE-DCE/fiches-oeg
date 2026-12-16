@@ -426,7 +426,7 @@
     if(!h.classList.contains('planRiviere')){
       h.classList.add('planRiviere');
       const r=document.createElement('div');r.className='guide pgRiviere';r.setAttribute('aria-hidden','true');
-      r.innerHTML=riviereSvg()+'<span class="pgEtiquette"><span class="pgFleche">'+ic('suivant')+'</span><span class="pgSens">Sens du courant</span><span class="pgFleche">'+ic('suivant')+'</span></span>';
+      r.innerHTML=riviereSvg()+'<span class="pgEtiquette"><span class="pgFleche">'+ic('suivant')+'</span><span class="pgSens">Sens d’écoulement naturel<small>hors effet de marée (montante ou descendante)</small></span><span class="pgFleche">'+ic('suivant')+'</span></span>';
       h.prepend(r);
       const c=document.createElement('div');c.className='guide pgCompte';h.before(c);
     }

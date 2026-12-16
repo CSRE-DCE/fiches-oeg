@@ -198,8 +198,9 @@
     humain:S('M12 3a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4M12 7.5v7.5M7 10.5h10M12 15l-3.5 6M12 15l3.5 6',['#37474f']),
     industrie:S('M2.5 20.5v-9l5 3v-3l5 3V6h4v14.5zM2 20.5h20M17.5 3.5c1.2-1 2.6-1 4 0',['#4b5563','#e5e7eb'],'M2.5 20.5v-9l5 3v-3l5 3V6h4v14.5z'),
     pontBois:S('M2 9h20M2 15h20M5 9v6M9 9v6M13 9v6M17 9v6M21 9v6',['#8a5a2b','#ecd7b8'],'M2 9h20v6H2z'),
-    pontRoute:S('M2 8.5h20M2 12h20M4 12v8M20 12v8M4 20c1-4 4-6 8-6s7 2 8 6',['#4b5563','#eceff1'],'M2 8.5h20V12H2z'),
-    piste:S('M2.5 16 5.5 14M9 11.7 12 9.7M15.5 7.4l3-2M5.5 20.5l3-2M12 16.2l3-2M18.5 11.9l3-2',['#9a6a35']),
+    pontRoute:S('M5.5 9h13M5.5 15h13M5.5 9 2.5 6M5.5 15l-3 3M18.5 9l3-3M18.5 15l3 3',['#4b5563','#eceff1'],'M5.5 9h13v6h-13z'),
+    route:S('M2 8h20M2 16h20M2.5 12h3M10.5 12h3M18.5 12h3',['#4b5563','#eceff1'],'M2 8h20v8H2z'),
+    piste:S('M2 8.5h3.5M9 8.5h3.5M16 8.5h3.5M2 15.5h3.5M9 15.5h3.5M16 15.5h3.5',['#9a6a35','#f3e7d3'],'M2 8.5h20v7H2z'),
     dechets:S('M7 9.5c-3.5 2.5-4.5 6.5-3 9.5s9 3 10.5 0 .5-7-3-9.5zM7 9.5 8 6l1.5 1.5L11 6l.5 3.5M16 12.5h5v8h-5zM16 15h5',['#c0392b','#fdecea'],'M7 9.5c-3.5 2.5-4.5 6.5-3 9.5s9 3 10.5 0 .5-7-3-9.5zM16 12.5h5v8h-5z'),
     irisation:S('M4.5 13c-1.5-4 3-7.5 7-6.5 3-2 8 0 8 4 2 3-1 7-5 6.5-3 2-8 1.5-10-4zM8 11.5c1-1.5 3-2 4.5-1.5M11 15c2 .5 4 0 5-1.5',['#7b4fa0','#ece3f5'],'M4.5 13c-1.5-4 3-7.5 7-6.5 3-2 8 0 8 4 2 3-1 7-5 6.5-3 2-8 1.5-10-4z')
   };
@@ -210,8 +211,8 @@
     ['prelEau','Point de prélèvement eau'],['prelSed','Point de prélèvement sédiment'],['foret','Forêt (ou grosses végétations)'],
     ['herbes','Herbes'],['branche','Branche'],['arbre','Arbre'],['tronc','Tronc d’arbre'],['plantes','Plantes aquatiques'],
     ['voiture','Voiture'],['roches','Roches / cailloux'],['bateau','Bateau non motorisé'],['carbet','Carbet'],
-    ['sens','Sens du courant'],['bateauM','Bateau motorisé'],['boues','Boues'],['pontBois','Pont en bois'],
-    ['maison','Maison'],['village','Village'],['humain','Activité humaine'],['sables','Sables'],['pontRoute','Pont routier'],
+    ['sens','Sens d’écoulement naturel (hors marée)'],['bateauM','Bateau motorisé'],['boues','Boues'],['pontBois','Pont en bois'],
+    ['maison','Maison'],['village','Village'],['humain','Activité humaine'],['sables','Sables'],['pontRoute','Pont routier'],['route','Route'],
     ['piste','Piste'],['industrie','Activité industrielle'],['dechets','Déchets'],['irisation','Irisation (film d’hydrocarbures)']
   ].map(([k,t])=>({cle:k,texte:t,svg:symboleSvg(k)}));
 })();

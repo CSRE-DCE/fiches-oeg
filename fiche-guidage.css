@@ -648,7 +648,8 @@ body.finOuverte{overflow:hidden}
   .planRiviere .photoGroup:not(.photoAnnexe) .vueGalerie{width:44px}
   .planRiviere .pgRiviere{height:52px}
 }
-.pgSens{font-size:14px;font-weight:700;color:var(--oeg-bleu);white-space:nowrap}
+.pgSens{display:flex;flex-direction:column;align-items:center;font-size:14px;font-weight:700;line-height:1.2;color:var(--oeg-bleu);text-align:center}
+.pgSens small{max-width:15em;font-size:11px;font-weight:600;line-height:1.25;color:#4A6A85}
 
 /* ===================== Schéma : boîte à outils (js/schema-plus.js) ===================== */
 .drawToolbar.spPret{display:block}
@@ -764,7 +765,7 @@ canvas#draw.spCible{outline:3px solid var(--oeg-turquoise);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.pgVagues{animation:none}}
 .pgEtiquette{position:relative;display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.88);box-shadow:0 2px 8px rgba(8,71,126,.15)}
 .pgEtiquette .pgFleche{color:#1d6fb8}
-@media(max-width:699px){.planRiviere .pgRiviere{height:120px}.pgEtiquette{padding:4px 10px}.pgSens{font-size:12.5px}}
+@media(max-width:699px){.planRiviere .pgRiviere{height:120px}.pgEtiquette{padding:4px 10px}.pgSens{font-size:12.5px}.pgSens small{font-size:10.5px}}
 .planRiviere .pgRiviere{position:relative;display:flex;align-items:center;justify-content:center}
 /* Symbole sélectionné dans le schéma */
 .spSel{position:absolute;inset:0;pointer-events:none;z-index:4}
@@ -1058,4 +1059,19 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 .spChoixSym.sel{border-color:var(--oeg-bleu);background:#E8F1F8}
 .spZone .spSelCadre{border-style:dashed;cursor:move}
 canvas#draw[data-outil="selection"]{cursor:crosshair}
+/* Outils hors de la zone de dessin : marges à gauche (outils) et à droite (annuler / rétablir), ou bande(s) dessous */
+@media screen{
+  .schemaBlock.spGoutGauche canvas#draw{width:calc(100% - 108px);margin-left:54px}
+  .schemaBlock.spGoutBas canvas#draw{margin-bottom:54px}
+  .schemaBlock.spGoutEtroit canvas#draw{margin-bottom:104px}
+  body.schemaPlein .schemaBlock.spGoutGauche:has(#draw){padding-left:66px;padding-right:66px}
+  body.schemaPlein .schemaBlock.spGoutGauche #draw{width:min(100%,calc((100dvh - 230px)*1.5));margin:0 auto}
+  .spSurToile:not(.enLigne) .spPalette{left:-52px;top:0;max-height:100%}
+  .spSurToile:not(.enLigne) .spHisto{right:-52px;top:0;grid-auto-flow:row}
+  .spSurToile.enLigne .spPalette{left:0;bottom:-52px;max-width:100%}
+  .spSurToile.enLigne:not(.etroit) .spPalette{max-width:calc(100% - 190px)}
+  .spSurToile.enLigne .spHisto{top:auto;bottom:-52px;right:0}
+  .spSurToile.enLigne.etroit .spHisto{bottom:-102px}
+  .spSurToile.enLigne .spChoix{top:auto;bottom:6px;max-height:calc(100% - 12px)}
+}
 @media print{.spSurToile{display:none!important}}

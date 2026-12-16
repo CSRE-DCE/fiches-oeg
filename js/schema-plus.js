@@ -45,12 +45,12 @@
   /* ---------- Symboles du schéma (tracés dans pictos.js : SYMBOLES_DESSIN) ----------
      Dessinés dans un carré 24×24 centré sur le point posé, puis agrandis à la taille choisie. */
   const SYMBOLES=[
-    ['prelEau','Point de prélèvement eau'],['prelSed','Point de prélèvement sédiment'],['sens','Sens du courant'],
+    ['prelEau','Point de prélèvement eau'],['prelSed','Point de prélèvement sédiment'],['sens','Sens d’écoulement'],
     ['foret','Forêt (grosse végétation)'],['herbes','Herbes'],['branche','Branche'],['arbre','Arbre'],
     ['tronc','Tronc d’arbre'],['plantes','Plantes aquatiques'],['roches','Roches / cailloux'],['sables','Sables'],
     ['boues','Boues'],['bateau','Bateau non motorisé'],['bateauM','Bateau motorisé'],['voiture','Voiture'],
     ['maison','Maison'],['carbet','Carbet'],['village','Village'],['humain','Activité humaine'],
-    ['industrie','Activité industrielle'],['pontBois','Pont en bois'],['pontRoute','Pont routier'],['piste','Piste'],['dechets','Déchets'],['irisation','Irisation']
+    ['industrie','Activité industrielle'],['pontBois','Pont en bois'],['pontRoute','Pont routier'],['route','Route'],['piste','Piste'],['dechets','Déchets'],['irisation','Irisation']
   ];
   // Tracés partagés avec la légende à l'écran (pictos.js : SYMBOLES_DESSIN, carré 24×24)
   const P2D={};
@@ -265,6 +265,40 @@
     if(!zsel)return;const av=zsel.avant;rendreZone();zEl?.remove();zEl=null;zsel=null;zmanip=null;valider(av);
   }
 
+  /* ---------- Tracés « pinceau » (pont en bois, pont routier, route, piste) ----------
+     Comme les formes de pinceau d'Illustrator : on dessine le parcours au doigt, l'élément suit le tracé
+     (bords parallèles, planches, ligne médiane, culées évasées des ponts). L'épaisseur règle la largeur. */
+  const BROSSES=new Set(['pontBois','pontRoute','route','piste']);
+  const largeurTrace=()=>({fin:10,moyen:16,epais:24})[pref.ep]||16;
+  const longueur=P=>{let d=0;for(let i=1;i<(P||[]).length;i++)d+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);return d};
+  function lisserTrace(P){
+    const r=[P[0]];for(let i=1;i<P.length;i++){const a=r[r.length-1];if(Math.hypot(P[i][0]-a[0],P[i][1]-a[1])>=4)r.push(P[i])}
+    const z=P[P.length-1];if(r.length>1&&r[r.length-1]!==z)r.push(z);
+    return r.map((p,i)=>{if(!i||i===r.length-1)return p;let x=0,y=0,n=0;for(let j=Math.max(0,i-3);j<=Math.min(r.length-1,i+3);j++){x+=r[j][0];y+=r[j][1];n++}return [x/n,y/n]});
+  }
+  function tracerBrosse(g,nom,P,w){
+    const s=window.SYMBOLES_DESSIN?.[nom];if(!s||!P||P.length<2)return;
+    const L=lisserTrace(P);if(L.length<2)return;
+    const N=L.map((p,i)=>{const a=L[Math.max(0,i-1)],b=L[Math.min(L.length-1,i+1)],tx=b[0]-a[0],ty=b[1]-a[1],l=Math.hypot(tx,ty)||1;return [-ty/l,tx/l]});
+    const dec=d=>L.map((p,i)=>[p[0]+N[i][0]*d,p[1]+N[i][1]*d]),A=dec(w/2),B=dec(-w/2);
+    const ligne=(Q,neuf=true)=>{if(neuf)g.moveTo(Q[0][0],Q[0][1]);for(let i=neuf?1:0;i<Q.length;i++)g.lineTo(Q[i][0],Q[i][1])};
+    const coul=coulSym()||s.c[0],fond=coulSym()?null:s.c[1],lw=Math.max(1.6,w/9);
+    g.save();g.globalAlpha=1;g.globalCompositeOperation='source-over';g.lineCap='round';g.lineJoin='round';g.setLineDash([]);g.lineWidth=lw;g.strokeStyle=coul;
+    if(fond){g.beginPath();ligne(A);ligne([...B].reverse(),false);g.closePath();g.fillStyle=fond;g.fill()}
+    if(nom==='piste'){g.setLineDash([w*.55,w*.45]);g.lineCap='butt'}
+    g.beginPath();ligne(A);g.stroke();g.beginPath();ligne(B);g.stroke();g.setLineDash([]);g.lineCap='round';
+    if(nom==='route'){g.lineWidth=lw*.8;g.setLineDash([w*.5,w*.6]);g.lineCap='butt';g.beginPath();ligne(L);g.stroke();g.setLineDash([]);g.lineCap='round'}
+    if(nom==='pontBois'){g.lineWidth=lw*.8;const pas=Math.max(5,w*.55);let acc=0;
+      const barre=i=>{g.beginPath();g.moveTo(A[i][0],A[i][1]);g.lineTo(B[i][0],B[i][1]);g.stroke()};
+      barre(0);for(let i=1;i<L.length;i++){acc+=Math.hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]);if(acc>=pas){acc=0;barre(i)}}barre(L.length-1)}
+    if(nom==='pontRoute'){ // culées : traits évasés aux deux bouts (signe cartographique du pont)
+      g.lineWidth=lw;const k=w*.45;
+      [[0,-1],[L.length-1,1]].forEach(([i,sens])=>{const T=[N[i][1]*sens,-N[i][0]*sens];
+        g.beginPath();g.moveTo(A[i][0],A[i][1]);g.lineTo(A[i][0]+(T[0]+N[i][0])*k,A[i][1]+(T[1]+N[i][1])*k);
+        g.moveTo(B[i][0],B[i][1]);g.lineTo(B[i][0]+(T[0]-N[i][0])*k,B[i][1]+(T[1]-N[i][1])*k);g.stroke()})}
+    g.restore();
+  }
+
   const tailleSymbole=()=>({fin:28,moyen:42,epais:62})[pref.ep]||42;
   /* ---------- Encre : tracé fluide façon Word / S Pen ----------
      Le trait en cours est dessiné sur un calque à faible latence (canevas « desynchronized ») posé sur le
@@ -331,7 +365,8 @@
     if(e.button>0&&!gommePen)return;
     if(typeof fitCanvas==='function')fitCanvas(c);
     e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}
-    const g=c.getContext('2d'),p=pos(c,e),o=gommePen?'gomme':pref.outil;
+    const g=c.getContext('2d'),p=pos(c,e);let o=gommePen?'gomme':pref.outil;
+    if((o==='symbole'||o==='semer')&&BROSSES.has(pref.symbole))o='trace'; // pont, piste, route : on dessine leur parcours
     if(o==='texte'){geste={o,p,id:e.pointerId,type:e.pointerType};return}
     if(o==='numero'){const avant=state.draw;dessinerNumero(g,numero,p[0],p[1]);numero++;vibrer();valider(avant);return}
     let base=null;if(o!=='crayon'&&o!=='gomme'){try{base=g.getImageData(0,0,c.width,c.height)}catch(_){}}
@@ -369,6 +404,8 @@
       return;
     }
     if(o==='semer'){for(const ev of evts.length?evts:[e]){const q=pos(c,ev);semerLe(g,geste.pts[geste.pts.length-1],q);geste.pts.push(q)}return}
+    if(o==='trace'){for(const ev of evts.length?evts:[e])geste.pts.push(pos(c,ev));
+      if(geste.base)g.putImageData(geste.base,0,0);tracerBrosse(g,pref.symbole,geste.pts,largeurTrace());return}
     if(o==='selection'){if(geste.base)g.putImageData(geste.base,0,0);geste.fin=p;
       g.save();g.globalAlpha=1;g.globalCompositeOperation='source-over';g.lineWidth=1.5;g.setLineDash([6,5]);g.strokeStyle='#00AC9F';
       g.strokeRect(Math.min(geste.p[0],p[0]),Math.min(geste.p[1],p[1]),Math.abs(p[0]-geste.p[0]),Math.abs(p[1]-geste.p[1]));g.restore();return}
@@ -399,7 +436,8 @@
     if(gst.o==='selection'){if(gst.base)g.putImageData(gst.base,0,0);if(e.type==='pointerup'&&gst.fin)creerZone(gst.p,gst.fin);return}
     if(gst.o==='crayon'){const cw=toile();g.save();g.setLineDash([]);g.fillStyle=gst.coul;g.strokeStyle=gst.coul;contourEncre(g,gst.pts,gst.ep,gst.stylet);g.restore();
       effacerCalque()}
-    if(gst.o==='symbole'||gst.o==='semer'){utilises.add(pref.symbole);vibrer()}
+    if(gst.o==='trace'&&longueur(gst.pts)<8){if(gst.base)g.putImageData(gst.base,0,0);return} // simple appui : rien
+    if(gst.o==='symbole'||gst.o==='semer'||gst.o==='trace'){utilises.add(pref.symbole);vibrer()}
     valider(gst.avant);
     if(gst.o==='symbole'&&e.type==='pointerup')selectionner(pref.symbole,gst.p[0],gst.p[1],tailleSymbole(),gst.ang||0,coulSym(),gst.base);
   }
@@ -465,7 +503,8 @@
     if(pref.outil==='numero')h+='<p class="spAide">Touchez le schéma pour poser le repère n° '+numero+' (numérotation automatique). <button type="button" class="spLien" data-a="num1">Recommencer à 1</button></p>';
     if(pref.outil==='zone')h+='<p class="spAide">Entourez une zone (forêt, dépôt, zone polluée…) : elle est colorée en transparence.</p>';
     if(pref.outil==='selection')h+='<p class="spAide">Entourez d’un rectangle ce que vous voulez reprendre (forme, symbole, texte, trait…) : glissez le cadre pour le déplacer, la poignée d’angle pour l’agrandir ou le réduire, puis « OK ».</p>';
-    if(pref.outil==='semer')h+='<p class="spAide">Choisissez le symbole avec le bouton en haut à droite du dessin (ou dans la bande ci-dessous), puis glissez le doigt le long d’une berge : il est posé à intervalles réguliers. L’épaisseur règle sa taille.</p>';
+    if(/^(symbole|semer)$/.test(pref.outil)&&BROSSES.has(pref.symbole))h+='<p class="spAide">'+(SYMBOLES.find(x=>x[0]===pref.symbole)||['',''])[1]+' : tracez son parcours au doigt sur le schéma, il suit votre tracé. L’épaisseur règle sa largeur.</p>';
+    else if(pref.outil==='semer')h+='<p class="spAide">Choisissez le symbole avec le bouton en haut à droite du dessin (ou dans la bande ci-dessous), puis glissez le doigt le long d’une berge : il est posé à intervalles réguliers. L’épaisseur règle sa taille.</p>';
     if(pref.outil==='symbole'||pref.outil==='semer'||panneau==='symboles'){
       h+='<label class="spStylet"><input type="checkbox" data-a="symo"'+(pref.symOrigine?' checked':'')+'> Symboles dans leurs couleurs d’origine (sinon, couleur choisie)</label><div class="spPanneau spSymboles" aria-label="Symboles de la légende">'+SYMBOLES.map(([k,t])=>'<button type="button" class="spSym'+(pref.symbole===k?' sel':'')+'" data-a="s:'+k+'" data-glisse-sym="'+k+'" title="'+t+' — touchez pour choisir, glissez dans le schéma"><canvas width="44" height="44" data-sym="'+k+'"></canvas><span>'+t+'</span></button>').join('')+
         '</div><p class="spAide">Touchez le schéma pour poser le symbole, ou faites-le glisser depuis la bande ou la légende. Le symbole posé reste encadré : poignée d’angle pour la taille, poignée du haut pour pivoter, glisser pour déplacer.</p>';
@@ -491,14 +530,25 @@
     if(sur.parentElement!==c.parentElement)c.parentElement.appendChild(sur);
     sur.style.left=(c.offsetLeft+c.clientLeft)+'px';sur.style.top=(c.offsetTop+c.clientTop)+'px';
     sur.style.width=c.clientWidth+'px';sur.style.height=c.clientHeight+'px';
-    // cadre trop bas pour une colonne d'outils (téléphone) : une rangée en bas, qui défile
-    sur.classList.toggle('enLigne',c.clientHeight-12<OUTILS.length*40+8);
+  }
+  /* Les outils ne recouvrent pas le dessin. Cadre assez haut (plein écran) : outils en colonne dans une marge à
+     gauche, annuler / rétablir dans une marge à droite. Sinon : bande sous le cadre (outils à gauche, annuler /
+     rétablir à droite) ; sur téléphone, deux bandes. Décidé d'après la largeur du bloc (stable). */
+  function reserverPlace(){
+    const c=toile(),b=c?.parentElement;if(!b||!sur)return;
+    const cs=getComputedStyle(b),W=b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);if(W<=0)return; // bloc masqué : on attend qu'il s'affiche
+    const plein=document.body.classList.contains('schemaPlein'),hDispo=plein?innerHeight-230:Infinity;
+    const haut=Math.min((W-108)/1.5,hDispo),ligne=haut-4<OUTILS.length*40+8,etroit=ligne&&W<600;
+    b.classList.toggle('spGoutGauche',!ligne);b.classList.toggle('spGoutBas',ligne);b.classList.toggle('spGoutEtroit',etroit);
+    sur.classList.toggle('enLigne',ligne);sur.classList.toggle('etroit',etroit);
   }
   function dessinerSurToile(){
     const c=toile();if(!c)return;
     if(!sur){sur=document.createElement('div');sur.className='guide spSurToile';
       sur.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.classList.contains('inactif'))return;action(b.dataset.a,b)});
-      if(window.ResizeObserver)new ResizeObserver(placerSur).observe(c);addEventListener('resize',placerSur)}
+      if(window.ResizeObserver){new ResizeObserver(placerSur).observe(c);new ResizeObserver(()=>{reserverPlace();placerSur()}).observe(c.parentElement)}
+      addEventListener('resize',()=>{reserverPlace();placerSur()})}
+    reserverPlace();
     sur.innerHTML='<div class="spPalette" role="toolbar" aria-label="Outils de dessin">'+OUTILS.map(([k,t])=>btn('spMini','o:'+k,ic(k),t,pref.outil===k)).join('')+'</div>'+
       '<div class="spHisto">'+
       (/^(symbole|semer)$/.test(pref.outil)?'<button type="button" class="spB spMini spSymBtn'+(choixOuvert?' sel':'')+'" data-a="choix" title="Choisir le symbole" aria-label="Choisir le symbole" aria-expanded="'+choixOuvert+'"><canvas width="30" height="30" data-sym="'+pref.symbole+'"></canvas><i aria-hidden="true"></i></button>':'')+
@@ -523,7 +573,7 @@
     else if(k==='o'){pref.outil=v;if(v!=='symbole'&&v!=='semer'&&panneau==='symboles')panneau='';garder()}
     else if(k==='c'){pref.couleur=v;if(pref.outil==='gomme')pref.outil='crayon';if(pref.outil==='symbole')pref.symOrigine=false;garder()}
     else if(k==='e'){pref.ep=v;garder()}
-    else if(k==='s'){pref.symbole=v;if(pref.outil!=='semer')pref.outil='symbole';garder()}
+    else if(k==='s'){pref.symbole=v;if(pref.outil!=='semer'||BROSSES.has(v))pref.outil='symbole';garder()}
     else if(k==='annuler')return defaire();
     else if(k==='refaire')return redo();
     else if(k==='p'){panneau=panneau===v?'':v}
@@ -576,6 +626,7 @@
     if(gl.actif){
       const c=toile(),q=c.getBoundingClientRect();
       if(e.clientX>=q.left&&e.clientX<=q.right&&e.clientY>=q.top&&e.clientY<=q.bottom){
+        if(BROSSES.has(gl.sym)){pref.symbole=gl.sym;pref.outil='symbole';garder();vibrer();dessinerBarre();gl.el.addEventListener('click',ev=>{ev.stopPropagation();ev.preventDefault()},{capture:true,once:true});finGlisse();return}
         if(typeof fitCanvas==='function')fitCanvas(c);
         if(sel)finSel();const g0=c.getContext('2d');let base=null;try{base=g0.getImageData(0,0,c.width,c.height)}catch(_){}
         const avant=state.draw,x=e.clientX-q.left,y=e.clientY-q.top;dessinerSymbole(g0,gl.sym,x,y,tailleSymbole(),0,coulSym());
@@ -583,6 +634,10 @@
       }
       gl.el.addEventListener('click',ev=>{ev.stopPropagation();ev.preventDefault()},{capture:true,once:true});
     }
+    // simple appui sur pont / piste / route dans la légende sous le schéma : l'outil de tracé est prêt
+    else if(BROSSES.has(gl.sym)&&gl.el.closest('.legendeSymboles')&&Math.hypot(e.clientX-gl.x0,e.clientY-gl.y0)<10){
+      pref.symbole=gl.sym;pref.outil='symbole';garder();vibrer();dessinerBarre();
+      toile()?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})}
     finGlisse();
   },true);
   document.addEventListener('pointercancel',e=>{if(glisse&&e.pointerId===glisse.id)finGlisse()},true);

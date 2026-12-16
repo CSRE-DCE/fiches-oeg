@@ -1172,6 +1172,7 @@ function bindSedimentPanel(prefix){
   document.querySelectorAll(`input[name="${p}Sed"]`).forEach(x=>x.onchange=()=>{
     const on=radioValue(p+'Sed')==='Oui';
     $(`${p}SedDetails`)?.classList.toggle('hide',!on);
+    placeRiverFields(); // macrophytes / largeur / profondeur : dans le panneau seulement si « Oui »
   });
   document.querySelectorAll(`input[name="${p}SedTamis"]`).forEach(x=>x.onchange=()=>{
     const on=radioValue(p+'SedTamis')==='Oui';
@@ -1253,17 +1254,20 @@ function buildAll(){
   placeRiverFields();
 }
 // Recouvrement macrophytes, largeur et profondeur moyenne du cours d'eau : dans « Échantillonnage de
-// sédiments » quand la fiche en comporte un (RCO, Chimie S1), sinon dans les conditions du site (BIO,
-// Chimie S2-S4…). Mêmes identifiants : rien ne change dans les fiches enregistrées.
+// sédiments » quand la fiche en comporte un (RCO, Chimie S1) et que le prélèvement de sédiments est réalisé
+// (« Oui » : ils suivent la question, avec le reste du panneau), sinon dans les conditions du site (BIO,
+// Chimie S2-S4, sédiments non prélevés…). Mêmes identifiants : rien ne change dans les fiches enregistrées.
 const RIVER_FIELDS=['macro','largeur','profMoy'],riverHome={};
 function homeRiverFields(){
   RIVER_FIELDS.forEach(id=>{const f=$(id)?.closest('.field');const ph=riverHome[id];if(f&&ph&&ph.parentNode&&f.previousSibling!==ph)ph.after(f)});
   document.querySelectorAll('.riverFields').forEach(b=>{if(!b.querySelector('input'))b.remove()});
 }
 function placeRiverFields(){
-  const panel=document.querySelector('#specific .sedimentPanel,#sample .sedimentPanel');if(!panel)return;
+  const panel=document.querySelector('#specific .sedimentPanel,#sample .sedimentPanel');if(!panel){homeRiverFields();return}
+  const det=panel.querySelector('[id$="SedDetails"]'),nom=det?det.id.replace(/Details$/,''):'';
+  if(!det||radioValue(nom)!=='Oui'){homeRiverFields();return}
   let box=panel.querySelector('.riverFields');
-  if(!box){box=document.createElement('div');box.className='riverFields grid2';(panel.querySelector('.sedimentTitle')||panel.firstChild).after(box)}
+  if(!box){box=document.createElement('div');box.className='riverFields grid2';det.prepend(box)}
   RIVER_FIELDS.forEach(id=>{const f=$(id)?.closest('.field');if(!f)return;if(!riverHome[id]){riverHome[id]=document.createComment('emplacement '+id);f.before(riverHome[id])}box.appendChild(f)});
 }
 
