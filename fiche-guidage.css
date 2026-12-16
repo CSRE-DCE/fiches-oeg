@@ -1089,260 +1089,265 @@ canvas#draw[data-outil="selection"]{cursor:crosshair}
 /* ===================== Choix sélectionnés : chaque icône joue sa propre petite scène, en boucle =====================
    Le soleil rayonne en jaune, la croix du « Non » se trace puis rougit, la coche du « Oui » se trace en vert, le seau
    plonge et remonte plein, la pluie tombe, le globe tourne… Les parties animées portent une classe a… (pictos.js,
-   saisie-plus.js) ; l'icône porte data-ic (liste-valeur ou nom). Boucles raccordées sans à-coup : va-et-vient ralenti
-   aux extrémités, ou tracé → pause → effacement en fondu → nouveau tracé. Écran seulement, coupé si l'appareil demande
+   saisie-plus.js) ; l'icône porte data-ic (liste-valeur ou nom). Rythme vif (1 à 2 s), mouvements amples, arrivées
+   en ressort ; boucles raccordées sans à-coup : va-et-vient ralenti aux extrémités, ou tracé → pause → fondu →
+   nouveau tracé. À la sélection, l'icône jaillit d'un petit rebond. Écran seulement, coupé si l'appareil demande
    moins d'animations. Les éléments en opacity="0" n'apparaissent que dans l'animation. */
 @media screen and (prefers-reduced-motion:no-preference){
   :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic *{transform-box:fill-box;transform-origin:50% 50%}
+  /* À la sélection : l'icône jaillit (rebond en ressort) */
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic{overflow:visible;animation:icJaillit .55s cubic-bezier(.34,1.56,.64,1) both}
+  .choixRapides .choix.on .pastille{animation:icJaillit .55s cubic-bezier(.34,1.56,.64,1) both,icHalo 1.4s ease-out .3s infinite}
+  @keyframes icJaillit{0%{scale:.55;rotate:-14deg}60%{scale:1.18;rotate:6deg}100%{scale:1;rotate:0deg}}
   /* Inconnu : le point d'interrogation hésite */
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aQ{transform-origin:50% 90%;animation:icHesite 2.6s ease-in-out infinite}
-  @keyframes icHesite{0%,100%{rotate:-12deg}50%{rotate:12deg}}
-  /* Réponse « Non » barrée : le phénomène pâlit, la barre se trace puis rougit */
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aQ{transform-origin:50% 90%;animation:icHesite 1.5s ease-in-out infinite}
+  @keyframes icHesite{0%,100%{rotate:-18deg;translate:0 0}25%{translate:0 -1px}50%{rotate:18deg;translate:0 0}75%{translate:0 -1px}}
+  /* Réponse « Non » barrée : le phénomène pâlit, la barre se trace d'un trait puis rougit */
   :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic:has(.aBarre) :not(.aBarre){animation:none!important}
   :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic:has(.aBarre)>g>:not(.aBarre):not([opacity="0"]){opacity:.5}
   :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic:has(.aBarre) :not(.aBarre):not([stroke="none"]){stroke:currentColor!important}
   :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic:has(.aBarre) :is(path,ellipse,circle)[fill-opacity]{fill:currentColor!important;fill-opacity:.18!important}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBarre{stroke-dasharray:1 2;animation:icBarre 3.2s ease-in-out infinite}
-  @keyframes icBarre{0%{stroke-dashoffset:1;opacity:0;stroke:currentColor}5%{opacity:1}34%{stroke-dashoffset:0;stroke:currentColor}48%{stroke:#FF6B6B}86%{stroke-dashoffset:0;opacity:1;stroke:#FF6B6B}100%{stroke-dashoffset:0;opacity:0;stroke:#FF6B6B}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBarre{stroke-dasharray:1 2;animation:icBarre 2.2s ease-out infinite}
+  @keyframes icBarre{0%{stroke-dashoffset:1;opacity:0;stroke:currentColor;stroke-width:2}4%{opacity:1}22%{stroke-dashoffset:0;stroke:currentColor}32%{stroke:#FF6B6B;stroke-width:3}42%{stroke-width:2}86%{stroke-dashoffset:0;opacity:1;stroke:#FF6B6B}100%{stroke-dashoffset:0;opacity:0;stroke:#FF6B6B}}
   /* Oui / Non */
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCoche{stroke-dasharray:1 2;animation:icCoche 3s ease-in-out infinite}
-  @keyframes icCoche{0%{stroke-dashoffset:1;opacity:0;stroke:currentColor}5%{opacity:1}34%{stroke-dashoffset:0;stroke:#5BE3A0}86%{stroke-dashoffset:0;opacity:1;stroke:#5BE3A0}100%{stroke-dashoffset:0;opacity:0;stroke:#5BE3A0}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic[data-ic="oui"] .aRond{animation:icRondVert 3s ease-in-out infinite}
-  @keyframes icRondVert{0%,22%{stroke:currentColor;scale:1}36%{stroke:#5BE3A0;scale:1.07}48%,86%{stroke:#5BE3A0;scale:1}100%{stroke:currentColor;scale:1}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCroix{stroke-dasharray:1 2;animation:icCroix 3.2s ease-in-out infinite}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCoche{stroke-dasharray:1 2;animation:icCoche 2s ease-out infinite}
+  @keyframes icCoche{0%{stroke-dashoffset:1;opacity:0;stroke:currentColor}4%{opacity:1}24%{stroke-dashoffset:0;stroke:#5BE3A0}86%{stroke-dashoffset:0;opacity:1;stroke:#5BE3A0}100%{stroke-dashoffset:0;opacity:0;stroke:#5BE3A0}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic[data-ic="oui"] .aRond{animation:icRondVert 2s ease-out infinite}
+  @keyframes icRondVert{0%,18%{stroke:currentColor;scale:1}28%{stroke:#5BE3A0;scale:1.16}38%{scale:.96}46%,86%{stroke:#5BE3A0;scale:1}100%{stroke:currentColor;scale:1}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCroix{stroke-dasharray:1 2;animation:icCroix 2.2s ease-out infinite}
   :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCroix.c1{animation-name:icCroix2}
-  @keyframes icCroix{0%{stroke-dashoffset:1;opacity:0;stroke:currentColor}4%{opacity:1}22%{stroke-dashoffset:0;stroke:currentColor}46%{stroke:#FF6B6B}86%{stroke-dashoffset:0;opacity:1;stroke:#FF6B6B}100%{stroke-dashoffset:0;opacity:0;stroke:#FF6B6B}}
-  @keyframes icCroix2{0%,20%{stroke-dashoffset:1;opacity:0;stroke:currentColor}24%{opacity:1}40%{stroke-dashoffset:0;stroke:currentColor}50%{stroke:#FF6B6B}86%{stroke-dashoffset:0;opacity:1;stroke:#FF6B6B}100%{stroke-dashoffset:0;opacity:0;stroke:#FF6B6B}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic[data-ic="non"] .aRond{animation:icRondRouge 3.2s ease-in-out infinite}
-  @keyframes icRondRouge{0%,38%{stroke:currentColor;scale:1}48%{stroke:#FF6B6B;scale:1.07}58%,86%{stroke:#FF6B6B;scale:1}100%{stroke:currentColor;scale:1}}
-  /* Soleil : astre jaune qui respire, rayons qui tournent et rayonnent */
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aAstre{stroke:#FFD54F;fill:#FFD54F;animation:icAstre 2.4s ease-in-out infinite alternate}
-  @keyframes icAstre{from{fill-opacity:.45;scale:.94}to{fill-opacity:.9;scale:1.06}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aRayons{stroke:#FFD54F;animation:icTourne 14s linear infinite,icRayonne 1.8s ease-in-out infinite alternate}
+  @keyframes icCroix{0%{stroke-dashoffset:1;opacity:0;stroke:currentColor}3%{opacity:1}15%{stroke-dashoffset:0;stroke:currentColor}34%{stroke:#FF6B6B}86%{stroke-dashoffset:0;opacity:1;stroke:#FF6B6B}100%{stroke-dashoffset:0;opacity:0;stroke:#FF6B6B}}
+  @keyframes icCroix2{0%,14%{stroke-dashoffset:1;opacity:0;stroke:currentColor}17%{opacity:1}29%{stroke-dashoffset:0;stroke:currentColor}36%{stroke:#FF6B6B}86%{stroke-dashoffset:0;opacity:1;stroke:#FF6B6B}100%{stroke-dashoffset:0;opacity:0;stroke:#FF6B6B}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic[data-ic="non"] .aRond{animation:icRondRouge 2.2s ease-out infinite}
+  @keyframes icRondRouge{0%,28%{stroke:currentColor;scale:1;rotate:0deg}34%{stroke:#FF6B6B;scale:1.16;rotate:-8deg}40%{rotate:7deg}46%{scale:.97;rotate:-4deg}52%,86%{stroke:#FF6B6B;scale:1;rotate:0deg}100%{stroke:currentColor;scale:1}}
+  /* Soleil : astre jaune qui pulse, rayons qui tournent et jaillissent */
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aAstre{stroke:#FFD54F;fill:#FFD54F;animation:icAstre 1.3s ease-in-out infinite alternate}
+  @keyframes icAstre{from{fill-opacity:.4;scale:.88}to{fill-opacity:.95;scale:1.12}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aRayons{stroke:#FFD54F;animation:icTourne 6s linear infinite,icRayonne .9s ease-in-out infinite alternate}
   @keyframes icTourne{to{rotate:360deg}}
-  @keyframes icRayonne{from{scale:.82;opacity:.6}to{scale:1.12;opacity:1}}
+  @keyframes icRayonne{from{scale:.72;opacity:.55}to{scale:1.22;opacity:1}}
   /* Nuages, brume, pluie, orage, neige, gel, crépuscule, sécheresse */
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aNuage{animation:icDerive 3.6s ease-in-out infinite alternate}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aNuageHaut{animation:icDerive 4.2s ease-in-out infinite alternate-reverse}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aNuageBas{animation:icDerive 3.4s ease-in-out infinite alternate}
-  @keyframes icDerive{from{translate:-1.2px 0}to{translate:1.2px 0}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBrume{animation:icBrume 3.2s ease-in-out infinite alternate}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aNuage{animation:icDerive 2s ease-in-out infinite alternate}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aNuageHaut{animation:icDerive 2.4s ease-in-out infinite alternate-reverse}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aNuageBas{animation:icDerive 1.9s ease-in-out infinite alternate}
+  @keyframes icDerive{from{translate:-2.2px 0}to{translate:2.2px 0}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBrume{animation:icBrume 1.8s ease-in-out infinite alternate}
   :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBrume.b1{animation-direction:alternate-reverse}
-  @keyframes icBrume{from{translate:-1.6px 0;opacity:.4}to{translate:1.6px 0;opacity:1}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPluie{stroke:#8FD3FF;animation:icPluie 1.1s linear infinite}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPluie.p1{animation-delay:-.37s}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPluie.p2{animation-delay:-.73s}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic[data-ic="meteo-5"] .aPluie{animation-duration:.7s}
-  @keyframes icPluie{0%{translate:.5px -2px;opacity:0}25%{opacity:1}75%{opacity:1}100%{translate:-.5px 2.5px;opacity:0}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aEclair{animation:icEclair 2.8s linear infinite}
-  @keyframes icEclair{0%,56%{stroke:currentColor;opacity:.45}58%{stroke:#FFD54F;opacity:1}62%{opacity:.35}65%{stroke:#FFD54F;opacity:1}82%{stroke:#FFD54F;opacity:1}100%{stroke:currentColor;opacity:.45}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFlocon{stroke:#BDE6FF;animation:icTourne 8s linear infinite}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic[data-ic="meteo-6"] .aFlocon{animation:icTourne 9s linear infinite,icFlotte 2.6s ease-in-out infinite alternate}
-  @keyframes icFlotte{from{translate:0 -.8px}to{translate:0 .8px}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic[data-ic="meteo-7"] .aMercure{stroke:#8FD3FF;transform-origin:50% 100%;animation:icGel 3s ease-in-out infinite alternate}
-  @keyframes icGel{from{scale:1 1}to{scale:1 .3}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCouchant{stroke:#FFB74D;fill:#FFB74D;transform-origin:50% 100%;animation:icCouchant 3.6s ease-in-out infinite alternate}
-  @keyframes icCouchant{from{scale:1;fill-opacity:.15}to{scale:.8;fill-opacity:.5}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aLueur{stroke:#FFB74D;animation:icLueur 3.6s ease-in-out infinite alternate}
-  @keyframes icLueur{from{opacity:1}to{opacity:.15}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFissure{stroke:#D9A066;stroke-dasharray:1 2;animation:icDessine 3.4s ease-in-out infinite}
-  @keyframes icDessine{0%{stroke-dashoffset:1;opacity:0}5%{opacity:1}40%{stroke-dashoffset:0}85%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+  @keyframes icBrume{from{translate:-2.6px 0;opacity:.35}to{translate:2.6px 0;opacity:1}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPluie{stroke:#8FD3FF;animation:icPluie .7s linear infinite}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPluie.p1{animation-delay:-.23s}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPluie.p2{animation-delay:-.47s}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic[data-ic="meteo-5"] .aPluie{animation-duration:.45s}
+  @keyframes icPluie{0%{translate:.8px -3px;opacity:0}20%{opacity:1}75%{opacity:1}100%{translate:-.8px 4px;opacity:0}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aEclair{animation:icEclair 1.6s linear infinite}
+  @keyframes icEclair{0%,50%{stroke:currentColor;opacity:.4;scale:1}53%{stroke:#FFD54F;opacity:1;scale:1.25}58%{opacity:.3;scale:1}62%{stroke:#FFD54F;opacity:1;scale:1.2}80%{stroke:#FFD54F;opacity:1;scale:1}100%{stroke:currentColor;opacity:.4}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFlocon{stroke:#BDE6FF;animation:icTourne 3.5s linear infinite}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic[data-ic="meteo-6"] .aFlocon{animation:icTourne 4s linear infinite,icFlotte 1.2s ease-in-out infinite alternate}
+  @keyframes icFlotte{from{translate:0 -1.5px}to{translate:0 1.5px}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic[data-ic="meteo-7"] .aMercure{stroke:#8FD3FF;transform-origin:50% 100%;animation:icGel 1.6s ease-in-out infinite alternate}
+  @keyframes icGel{from{scale:1 1.05}to{scale:1 .2}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCouchant{stroke:#FFB74D;fill:#FFB74D;transform-origin:50% 100%;animation:icCouchant 2s ease-in-out infinite alternate}
+  @keyframes icCouchant{from{scale:1.05;fill-opacity:.15}to{scale:.7;fill-opacity:.6}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aLueur{stroke:#FFB74D;animation:icLueur 1s ease-in-out infinite alternate}
+  @keyframes icLueur{from{opacity:1;scale:1.15}to{opacity:.15;scale:.8}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFissure{stroke:#D9A066;stroke-dasharray:1 2;animation:icDessine 2.2s ease-out infinite}
+  @keyframes icDessine{0%{stroke-dashoffset:1;opacity:0}4%{opacity:1}28%{stroke-dashoffset:0}86%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
   /* Seuils : le courant file, le point de prélèvement palpite, la zone défile */
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCourant{animation:icCourant 1.8s ease-in infinite}
-  @keyframes icCourant{0%{translate:-2px 0;opacity:0}30%{opacity:1}70%{opacity:1}100%{translate:1.5px 0;opacity:0}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPoint{fill:#4FE0D3;animation:icPoint 1.6s ease-in-out infinite alternate}
-  @keyframes icPoint{from{scale:.85}to{scale:1.45}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aSeuil{animation:icSeuil 2.4s ease-in-out infinite alternate}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCourant{animation:icCourant 1s ease-in infinite}
+  @keyframes icCourant{0%{translate:-3px 0;opacity:0}25%{opacity:1}70%{opacity:1}100%{translate:2.5px 0;opacity:0}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPoint{fill:#4FE0D3;animation:icPoint .8s ease-in-out infinite alternate}
+  @keyframes icPoint{from{scale:.8}to{scale:1.65}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aSeuil{animation:icSeuil 1.2s ease-in-out infinite alternate}
   @keyframes icSeuil{from{stroke:currentColor}to{stroke:#8FD3FF}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aZone{stroke:#4FE0D3;animation:icFourmis 1.2s linear infinite}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aZone{stroke:#4FE0D3;animation:icFourmis .6s linear infinite}
   @keyframes icFourmis{to{stroke-dashoffset:-4}}
   /* Type de prélèvement : perche qui plonge, marcheur dans le lit, seau descendu du pont, bateau qui tangue */
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aVague{animation:icVague 2.6s ease-in-out infinite alternate}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aVague{animation:icVague 1.4s ease-in-out infinite alternate}
   :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aVague.v1{animation-direction:alternate-reverse}
-  @keyframes icVague{from{translate:-1px 0}to{translate:1px 0}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPerche{transform-origin:0 0;animation:icPerche 2.8s ease-in-out infinite alternate}
-  @keyframes icPerche{from{rotate:-6deg}to{rotate:9deg}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aMarcheur{transform-origin:50% 100%;animation:icBalance 2.2s ease-in-out infinite alternate}
-  @keyframes icBalance{from{rotate:-4deg}to{rotate:4deg}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCorde{transform-origin:50% 0;animation:icCorde 3s ease-in-out infinite}
-  @keyframes icCorde{0%,100%{scale:1 1}45%,60%{scale:1 1.3}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aSeauPont{stroke:#8FD3FF;animation:icSeauPont 3s ease-in-out infinite}
-  @keyframes icSeauPont{0%,100%{translate:0 0;fill:transparent}45%{translate:0 1.95px;fill:transparent}60%{translate:0 1.95px;fill:#8FD3FF}92%{fill:#8FD3FF}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBateau{transform-origin:50% 100%;animation:icTangue 2.6s ease-in-out infinite alternate}
-  @keyframes icTangue{from{rotate:-6deg;translate:0 -.3px}to{rotate:6deg;translate:0 .4px}}
+  @keyframes icVague{from{translate:-1.8px 0}to{translate:1.8px 0}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPerche{transform-origin:0 0;animation:icPerche 1.5s ease-in-out infinite alternate}
+  @keyframes icPerche{from{rotate:-12deg}to{rotate:15deg}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aMarcheur{transform-origin:50% 100%;animation:icBalance 1.2s ease-in-out infinite alternate}
+  @keyframes icBalance{from{rotate:-8deg}to{rotate:8deg}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCorde{transform-origin:50% 0;animation:icCorde 2s ease-in-out infinite}
+  @keyframes icCorde{0%,100%{scale:1 1}40%,55%{scale:1 1.3}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aSeauPont{stroke:#8FD3FF;animation:icSeauPont 2s ease-in-out infinite}
+  @keyframes icSeauPont{0%,100%{translate:0 0;fill:transparent}40%{translate:0 1.95px;fill:transparent}55%{translate:0 1.95px;fill:#8FD3FF}92%{fill:#8FD3FF}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBateau{transform-origin:50% 100%;animation:icTangue 1.4s ease-in-out infinite alternate}
+  @keyframes icTangue{from{rotate:-11deg;translate:0 -.6px}to{rotate:11deg;translate:0 .7px}}
   /* Situation hydrologique */
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFlaque{fill:#8FD3FF;animation:icFlaque 2.4s ease-in-out infinite alternate}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFlaque.f1,:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aRide.f1{animation-delay:-1.2s}
-  @keyframes icFlaque{from{scale:.85 1;fill-opacity:.25}to{scale:1.12 1;fill-opacity:.6}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aRide{stroke:#8FD3FF;animation:icRide 2.4s ease-in-out infinite alternate}
-  @keyframes icRide{from{opacity:.4;scale:.8 1}to{opacity:1;scale:1.1 1}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aEau{fill:#8FD3FF;animation:icEau 2.8s ease-in-out infinite alternate}
-  @keyframes icEau{from{fill-opacity:.2}to{fill-opacity:.55}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aSurface{stroke:#8FD3FF;animation:icFlotte 2.8s ease-in-out infinite alternate}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aDeborde{stroke:#8FD3FF;animation:icVague 1.6s ease-in-out infinite alternate}
-  /* Aspect des abords : propre qui scintille, poubelle dont le couvercle se soulève et sa mouche */
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aEtoile{stroke:#FFE082;animation:icEtoile 2.4s ease-in-out infinite}
-  @keyframes icEtoile{0%,100%{scale:.88;rotate:0deg}50%{scale:1.1;rotate:15deg}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aEtincelle{stroke:#FFE082;animation:icEtincelle 2.4s ease-in-out -1.2s infinite}
-  @keyframes icEtincelle{0%,100%{scale:.3;opacity:0}50%{scale:1.1;opacity:1}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCouvercle{transform-origin:0 100%;animation:icCouvercle 2.6s ease-in-out infinite}
-  @keyframes icCouvercle{0%,40%,100%{rotate:0deg}50%{rotate:-16deg}60%{rotate:-4deg}70%{rotate:-12deg}82%{rotate:0deg}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFlaque{fill:#8FD3FF;animation:icFlaque 1.3s ease-in-out infinite alternate}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFlaque.f1,:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aRide.f1{animation-delay:-.65s}
+  @keyframes icFlaque{from{scale:.72 1;fill-opacity:.2}to{scale:1.25 1;fill-opacity:.7}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aRide{stroke:#8FD3FF;animation:icRide 1.3s ease-in-out infinite alternate}
+  @keyframes icRide{from{opacity:.3;scale:.7 1}to{opacity:1;scale:1.2 1}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aEau{fill:#8FD3FF;animation:icEau 1.5s ease-in-out infinite alternate}
+  @keyframes icEau{from{fill-opacity:.15}to{fill-opacity:.65}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aSurface{stroke:#8FD3FF;animation:icFlotte 1.2s ease-in-out infinite alternate}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aDeborde{stroke:#8FD3FF;animation:icVague .9s ease-in-out infinite alternate}
+  /* Aspect des abords : propre qui scintille, poubelle dont le couvercle claque et sa mouche */
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aEtoile{stroke:#FFE082;animation:icEtoile 1.3s ease-in-out infinite}
+  @keyframes icEtoile{0%,100%{scale:.8;rotate:0deg}50%{scale:1.25;rotate:30deg}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aEtincelle{stroke:#FFE082;animation:icEtincelle 1.3s ease-in-out -.65s infinite}
+  @keyframes icEtincelle{0%,100%{scale:.2;opacity:0;rotate:0deg}50%{scale:1.3;opacity:1;rotate:45deg}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCouvercle{transform-origin:0 100%;animation:icCouvercle 1.5s ease-in-out infinite}
+  @keyframes icCouvercle{0%,30%,100%{rotate:0deg}42%{rotate:-26deg}54%{rotate:-4deg}64%{rotate:-18deg}78%{rotate:0deg}}
   :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aTache{stroke:#D9A066}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aMouche{animation:icMouche 2.2s linear infinite}
-  @keyframes icMouche{0%{translate:0 0;opacity:1}25%{translate:-2px 1.2px;opacity:1}50%{translate:-4px 0;opacity:1}75%{translate:-2px -1.2px;opacity:1}100%{translate:0 0;opacity:1}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aMouche{animation:icMouche 1.1s linear infinite}
+  @keyframes icMouche{0%{translate:0 0;opacity:1}25%{translate:-2.5px 1.8px;opacity:1}50%{translate:-5px 0;opacity:1}75%{translate:-2.5px -1.8px;opacity:1}100%{translate:0 0;opacity:1}}
   /* Phénomènes observés */
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aIris{animation:icIris 4s linear infinite}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aIris.i1{animation-delay:-2s}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aIris{animation:icIris 2s linear infinite}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aIris.i1{animation-delay:-1s}
   @keyframes icIris{0%,100%{stroke:#FF8A80}20%{stroke:#FFD54F}40%{stroke:#5BE3A0}60%{stroke:#8FD3FF}80%{stroke:#C792EA}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBulle{animation:icBulle 2.2s ease-in-out infinite alternate}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBulle.b1{animation-delay:-.55s}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBulle.b2{animation-delay:-1.1s}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBulle.b3{animation-delay:-1.65s}
-  @keyframes icBulle{from{scale:.78}to{scale:1.12}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFeuille{stroke:#7EE08A;transform-origin:0 100%;animation:icFeuille 2.8s ease-in-out infinite alternate}
-  @keyframes icFeuille{from{rotate:-6deg;translate:0 .4px}to{rotate:6deg;translate:0 -.4px}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBoue{transform-origin:50% 100%;animation:icBoue 2.6s ease-in-out infinite alternate}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBulle{animation:icBulle 1.1s ease-in-out infinite alternate}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBulle.b1{animation-delay:-.28s}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBulle.b2{animation-delay:-.55s}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBulle.b3{animation-delay:-.83s}
+  @keyframes icBulle{from{scale:.65}to{scale:1.2}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFeuille{stroke:#7EE08A;transform-origin:0 100%;animation:icFeuille 1.5s ease-in-out infinite alternate}
+  @keyframes icFeuille{from{rotate:-12deg;translate:0 .8px}to{rotate:12deg;translate:0 -.8px}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBoue{transform-origin:50% 100%;animation:icBoue 1.3s ease-in-out infinite alternate}
   :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBoue path{stroke:#D9A066}
   :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBoue path[fill-opacity]{fill:#D9A066;fill-opacity:.5}
-  @keyframes icBoue{from{scale:1 .88}to{scale:1.03 1.08}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFlotte{transform-origin:50% 100%;animation:icFlotteObj 2.6s ease-in-out infinite alternate}
-  @keyframes icFlotteObj{from{rotate:-8deg;translate:0 -.5px}to{rotate:7deg;translate:0 .5px}}
+  @keyframes icBoue{from{scale:1.05 .78}to{scale:.95 1.18}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFlotte{transform-origin:50% 100%;animation:icFlotteObj 1.4s ease-in-out infinite alternate}
+  @keyframes icFlotteObj{from{rotate:-14deg;translate:0 -1px}to{rotate:12deg;translate:0 1px}}
   /* Coloration : une goutte tombe dans le verre et le teinte ; limpidité : reflet clair, grains en suspension */
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic:is([data-ic="coloration-2"],[data-ic="elIntensite-2"]){--icTeinte:#FFD54F;--icO1:.25;--icO2:.55}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic:is([data-ic="coloration-3"],[data-ic="elIntensite-3"]){--icTeinte:#D9A066;--icO1:.6;--icO2:.95}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGoutteVerre{fill:var(--icTeinte,#BDE6FF);animation:icGoutteVerre 3s ease-in infinite}
-  @keyframes icGoutteVerre{0%{translate:0 0;opacity:0}10%{opacity:1}44%{translate:0 9.5px;opacity:1}50%{translate:0 10.5px;opacity:0}100%{translate:0 10.5px;opacity:0}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aLiquide{fill:var(--icTeinte,#8FD3FF);animation:icTeinte 3s ease-in-out infinite}
-  @keyframes icTeinte{0%,46%{fill-opacity:var(--icO1,.25)}60%,85%{fill-opacity:var(--icO2,.55)}100%{fill-opacity:var(--icO1,.25)}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aReflet{animation:icReflet 2.6s ease-in-out infinite alternate}
-  @keyframes icReflet{from{stroke-opacity:.15}to{stroke-opacity:1;stroke:#BDE6FF}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrain{fill:#E3C98F;animation:icTourbillon 3.2s ease-in-out infinite}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrain.g1{animation-delay:-0.4s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrain.g2{animation-delay:-0.8s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrain.g3{animation-delay:-1.2s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrain.g4{animation-delay:-1.6s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrain.g5{animation-delay:-2.0s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrain.g6{animation-delay:-2.4s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrain.g7{animation-delay:-2.8s}
-  @keyframes icTourbillon{0%,100%{translate:0 0}25%{translate:1px -.8px}50%{translate:0 -1.4px}75%{translate:-1px -.6px}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic:is([data-ic="coloration-2"],[data-ic="elIntensite-2"]){--icTeinte:#FFD54F;--icO1:.2;--icO2:.65}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic:is([data-ic="coloration-3"],[data-ic="elIntensite-3"]){--icTeinte:#D9A066;--icO1:.55;--icO2:1}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGoutteVerre{fill:var(--icTeinte,#BDE6FF);animation:icGoutteVerre 1.9s ease-in infinite}
+  @keyframes icGoutteVerre{0%{translate:0 0;opacity:0}8%{opacity:1}38%{translate:0 9.5px;opacity:1}44%{translate:0 10.5px;opacity:0;scale:1.6 .5}100%{translate:0 10.5px;opacity:0}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aLiquide{fill:var(--icTeinte,#8FD3FF);animation:icTeinte 1.9s ease-out infinite}
+  @keyframes icTeinte{0%,38%{fill-opacity:var(--icO1,.2)}52%,84%{fill-opacity:var(--icO2,.65)}100%{fill-opacity:var(--icO1,.2)}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aReflet{animation:icReflet 1.2s ease-in-out infinite alternate}
+  @keyframes icReflet{from{stroke-opacity:.1;scale:.8}to{stroke-opacity:1;stroke:#BDE6FF;scale:1.1}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrain{fill:#E3C98F;animation:icTourbillon 1.6s ease-in-out infinite}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrain.g1{animation-delay:-0.2s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrain.g2{animation-delay:-0.4s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrain.g3{animation-delay:-0.6s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrain.g4{animation-delay:-0.8s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrain.g5{animation-delay:-1.0s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrain.g6{animation-delay:-1.2s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrain.g7{animation-delay:-1.4s}
+  @keyframes icTourbillon{0%,100%{translate:0 0}25%{translate:1.8px -1.2px}50%{translate:0 -2.2px}75%{translate:-1.8px -1px}}
   /* Odeur : les effluves montent */
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFumet{animation:icFumet 2.4s ease-in-out infinite}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFumet.f1{animation-delay:-.8s}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFumet.f2{animation-delay:-1.6s}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFumet{animation:icFumet 1.4s ease-out infinite}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFumet.f1{animation-delay:-.47s}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFumet.f2{animation-delay:-.93s}
   :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic[data-ic="odeur-3"] .aFumet{stroke:#C5E1A5}
-  @keyframes icFumet{0%{translate:0 1.5px;opacity:0}30%{opacity:1}70%{opacity:1}100%{translate:0 -2.5px;opacity:0}}
+  @keyframes icFumet{0%{translate:0 2px;opacity:0;scale:.8 1}25%{opacity:1}70%{opacity:1}100%{translate:0 -4px;opacity:0;scale:1.2 1}}
   /* Ombrage : arbres qui se balancent, ombre qui ondule */
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aArbre{transform-origin:50% 100%;animation:icBalance 2.6s ease-in-out infinite alternate}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aArbre{transform-origin:50% 100%;animation:icBalance 1.4s ease-in-out infinite alternate}
   :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aArbre+.aArbre{animation-direction:alternate-reverse}
   :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aArbre circle{stroke:#7EE08A;fill:#7EE08A;fill-opacity:.3}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aOmbre{animation:icOmbre 1.6s linear infinite}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aOmbre{animation:icOmbre .9s linear infinite}
   @keyframes icOmbre{to{stroke-dashoffset:-3.3}}
-  /* Tendance du débit */
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFleche{animation:icFleche 1.8s ease-in-out infinite alternate}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFleche.fStable{--dx:1.2px;--dy:0px;stroke:#8FD3FF}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFleche.fHausse{--dx:1px;--dy:-1px;stroke:#5BE3A0}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFleche.fBaisse{--dx:1px;--dy:1px;stroke:#FFB74D}
-  @keyframes icFleche{from{translate:calc(var(--dx) * -1) calc(var(--dy) * -1)}to{translate:var(--dx) var(--dy)}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aZigzag{stroke:#FFB74D;stroke-dasharray:1 2;animation:icDessine 3s ease-in-out infinite}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPointe{animation:icPointe 1.5s ease-in-out infinite alternate}
-  @keyframes icPointe{from{translate:-.6px 0}to{translate:.6px 0}}
+  /* Tendance du débit : la flèche file dans son sens */
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFleche{animation:icFleche .9s ease-in infinite}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFleche.fStable{--dx:2.2px;--dy:0px;stroke:#8FD3FF}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFleche.fHausse{--dx:1.8px;--dy:-1.8px;stroke:#5BE3A0}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFleche.fBaisse{--dx:1.8px;--dy:1.8px;stroke:#FFB74D}
+  @keyframes icFleche{0%{translate:calc(var(--dx) * -1) calc(var(--dy) * -1);opacity:0}25%{opacity:1}75%{opacity:1}100%{translate:var(--dx) var(--dy);opacity:0}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aZigzag{stroke:#FFB74D;stroke-dasharray:1 2;animation:icDessine 1.8s ease-out infinite}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPointe{animation:icPointe .8s ease-in-out infinite alternate}
+  @keyframes icPointe{from{translate:-1.2px 0}to{translate:1.2px 0}}
   /* EL : marée qui monte, descend ou reste étale ; usine qui fume */
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aMonte{stroke:#8FD3FF;animation:icMonte 1.8s ease-in-out infinite alternate}
-  @keyframes icMonte{from{translate:0 1px}to{translate:0 -1.2px}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aDescend{stroke:#8FD3FF;animation:icDescend 1.8s ease-in-out infinite alternate}
-  @keyframes icDescend{from{translate:0 -1px}to{translate:0 1.2px}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aMonte{stroke:#8FD3FF;animation:icMonte 1s ease-in-out infinite alternate}
+  @keyframes icMonte{from{translate:0 1.8px}to{translate:0 -2px}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aDescend{stroke:#8FD3FF;animation:icDescend 1s ease-in-out infinite alternate}
+  @keyframes icDescend{from{translate:0 -1.8px}to{translate:0 2px}}
   :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic[data-ic="pastilles"] .aMonte{stroke:#FF8A80}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aEtal{animation:icEtal 2.2s ease-in-out infinite alternate}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aEtal{animation:icEtal 1.1s ease-in-out infinite alternate}
   :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aEtal.e1{animation-direction:alternate-reverse}
-  @keyframes icEtal{from{translate:-.8px 0}to{translate:.8px 0}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFumee{fill:currentColor;fill-opacity:.8;stroke:none;animation:icFumee 2.8s ease-out infinite}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFumee.s1{animation-delay:-1.4s}
-  @keyframes icFumee{0%{translate:0 1.5px;scale:.5;opacity:0}25%{opacity:.9}100%{translate:1.8px -3px;scale:1.4;opacity:0}}
+  @keyframes icEtal{from{translate:-1.5px 0}to{translate:1.5px 0}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFumee{fill:currentColor;fill-opacity:.8;stroke:none;animation:icFumee 1.6s ease-out infinite}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFumee.s1{animation-delay:-.8s}
+  @keyframes icFumee{0%{translate:0 1.5px;scale:.4;opacity:0}20%{opacity:.95}100%{translate:2.5px -4px;scale:1.7;opacity:0}}
   /* Échantillonnage : goutte qui rebondit (ponctuel), gouttes en cascade (composite), points qui sautent (autre) */
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aTombe{stroke:#8FD3FF;transform-origin:50% 100%;animation:icRebond 1.6s infinite}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aTombe.t1{animation-delay:-.53s}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aTombe.t2{animation-delay:-1.07s}
-  @keyframes icRebond{0%{translate:0 -2.5px;scale:1 1;animation-timing-function:ease-in}42%{translate:0 0;scale:1 1;animation-timing-function:ease-out}50%{translate:0 0;scale:1.12 .86}60%{translate:0 0;scale:.96 1.05;animation-timing-function:ease-out}100%{translate:0 -2.5px;scale:1 1}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPoint3{fill:currentColor;animation:icSaute 1.2s ease-in-out infinite}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPoint3.d1{animation-delay:-1.05s}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPoint3.d2{animation-delay:-.9s}
-  @keyframes icSaute{0%,60%,100%{translate:0 0}30%{translate:0 -2.2px}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aTombe{stroke:#8FD3FF;transform-origin:50% 100%;animation:icRebond 1s infinite}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aTombe.t1{animation-delay:-.33s}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aTombe.t2{animation-delay:-.67s}
+  @keyframes icRebond{0%{translate:0 -3.2px;scale:.95 1.05;animation-timing-function:ease-in}40%{translate:0 0;scale:1 1.04;animation-timing-function:ease-out}48%{translate:0 0;scale:1.2 .78}58%{translate:0 0;scale:.92 1.1;animation-timing-function:ease-out}100%{translate:0 -3.2px;scale:.95 1.05}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPoint3{fill:currentColor;animation:icSaute .75s ease-in-out infinite}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPoint3.d1{animation-delay:-.65s}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPoint3.d2{animation-delay:-.55s}
+  @keyframes icSaute{0%,60%,100%{translate:0 0;scale:1}30%{translate:0 -3.4px;scale:1.25}}
   /* Mode de prélèvement : flacon plongé directement, seau qui puise et remonte plein en s'égouttant */
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPlonge{animation:icPlonge 2.6s ease-in-out infinite}
-  @keyframes icPlonge{0%,100%{translate:0 0}40%,60%{translate:0 2.5px}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPlonge rect{animation:icRemplit 2.6s ease-in-out infinite}
-  @keyframes icRemplit{0%,42%{fill:rgba(143,211,255,0)}62%,88%{fill:rgba(143,211,255,.6)}100%{fill:rgba(143,211,255,0)}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aSeau{transform-origin:50% 100%;animation:icPuise 3.4s ease-in-out infinite}
-  @keyframes icPuise{0%{rotate:0deg;translate:0 0}20%{rotate:-20deg;translate:-.4px 1.2px}40%{rotate:0deg;translate:0 0}100%{rotate:0deg;translate:0 0}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aEauSeau{fill:#8FD3FF;stroke:none;transform-origin:50% 100%;animation:icSeauPlein 3.4s ease-in-out infinite}
-  @keyframes icSeauPlein{0%,16%{scale:1 0;opacity:0}22%{opacity:.85}44%,84%{scale:1 1;opacity:.85}100%{scale:1 1;opacity:0}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aRemplit{animation:icSeauLigne 3.4s ease-in-out infinite}
-  @keyframes icSeauLigne{0%,26%{opacity:0}44%,84%{opacity:1;stroke:#BDE6FF}100%{opacity:0}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGoutteSeau{fill:#8FD3FF;stroke:none;animation:icEgoutte 3.4s ease-in infinite}
-  @keyframes icEgoutte{0%,46%{translate:0 0;opacity:0}50%{opacity:1}66%{translate:0 1.6px;opacity:0}100%{opacity:0}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aVagueSeau{stroke:#8FD3FF;animation:icVagueSeau 3.4s ease-in-out infinite}
-  @keyframes icVagueSeau{0%,100%{opacity:.75;translate:-.8px 0}50%{opacity:.75;translate:.8px 0}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPlonge{animation:icPlonge 1.6s ease-in-out infinite}
+  @keyframes icPlonge{0%,100%{translate:0 -.5px}35%,55%{translate:0 3px}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPlonge rect{animation:icRemplit 1.6s ease-in-out infinite}
+  @keyframes icRemplit{0%,38%{fill:rgba(143,211,255,0)}58%,88%{fill:rgba(143,211,255,.65)}100%{fill:rgba(143,211,255,0)}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aSeau{transform-origin:50% 100%;animation:icPuise 2.2s ease-in-out infinite}
+  @keyframes icPuise{0%{rotate:0deg;translate:0 0}18%{rotate:-30deg;translate:-.6px 1.6px}34%{rotate:5deg;translate:0 -.6px}44%{rotate:-2deg;translate:0 0}52%,100%{rotate:0deg;translate:0 0}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aEauSeau{fill:#8FD3FF;stroke:none;transform-origin:50% 100%;animation:icSeauPlein 2.2s ease-out infinite}
+  @keyframes icSeauPlein{0%,14%{scale:1 0;opacity:0}20%{opacity:.9}38%{scale:1 1.08}46%,84%{scale:1 1;opacity:.9}100%{scale:1 1;opacity:0}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aRemplit{animation:icSeauLigne 2.2s ease-in-out infinite}
+  @keyframes icSeauLigne{0%,24%{opacity:0}40%,84%{opacity:1;stroke:#BDE6FF}100%{opacity:0}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGoutteSeau{fill:#8FD3FF;stroke:none;animation:icEgoutte 2.2s ease-in infinite}
+  @keyframes icEgoutte{0%,44%{translate:0 0;opacity:0}48%{opacity:1}62%{translate:0 1.8px;opacity:0}100%{opacity:0}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aVagueSeau{stroke:#8FD3FF;animation:icVagueSeau 1.1s ease-in-out infinite alternate}
+  @keyframes icVagueSeau{from{opacity:.8;translate:-1.4px 0}to{opacity:.8;translate:1.4px 0}}
   /* Filtration : pompe dont le levier actionne et l'eau circule ; seringue dont le piston pousse une goutte */
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aTuyau{stroke:#8FD3FF;stroke-dasharray:2 1.4;animation:icFlux .9s linear infinite}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aTuyau{stroke:#8FD3FF;stroke-dasharray:2 1.4;animation:icFlux .5s linear infinite}
   @keyframes icFlux{to{stroke-dashoffset:3.4}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aLevier{transform-origin:0 50%;animation:icLevier 1.4s ease-in-out infinite alternate}
-  @keyframes icLevier{from{rotate:-24deg}to{rotate:10deg}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPiston{animation:icPiston 2.4s ease-in-out infinite}
-  @keyframes icPiston{0%,100%{translate:0 0}45%,60%{translate:-1.6px 1.6px}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGoutteAig{fill:#8FD3FF;stroke:none;animation:icGoutteAig 2.4s ease-in infinite}
-  @keyframes icGoutteAig{0%,42%{translate:0 0;opacity:0;scale:.3}52%{opacity:1;scale:1}76%{translate:-.3px 1.8px;opacity:0}100%{opacity:0}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aLevier{transform-origin:0 50%;animation:icLevier .75s ease-in-out infinite alternate}
+  @keyframes icLevier{from{rotate:-32deg}to{rotate:14deg}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPiston{animation:icPiston 1.4s ease-in-out infinite}
+  @keyframes icPiston{0%,100%{translate:0 0}35%,55%{translate:-2.2px 2.2px}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGoutteAig{fill:#8FD3FF;stroke:none;animation:icGoutteAig 1.4s ease-in infinite}
+  @keyframes icGoutteAig{0%,34%{translate:0 0;opacity:0;scale:.3}46%{opacity:1;scale:1.2}72%{translate:-.4px 2px;opacity:0;scale:1}100%{opacity:0}}
   /* Transport au froid : flocon qui tourne, froid qui s'échappe, camion qui roule */
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFroid{stroke:#BDE6FF;animation:icFumet 2.6s ease-in-out infinite}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFroid.f1{animation-delay:-1.3s}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCamion{animation:icCahot .6s ease-in-out infinite alternate}
-  @keyframes icCahot{from{translate:0 0}to{translate:0 -.5px}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aVitesse{animation:icVitesse 1s linear infinite}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aVitesse.v1{animation-delay:-.5s}
-  @keyframes icVitesse{0%{translate:1.5px 0;opacity:0}30%{opacity:1}100%{translate:-1.5px 0;opacity:0}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFroid{stroke:#BDE6FF;animation:icFumet 1.4s ease-out infinite}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aFroid.f1{animation-delay:-.7s}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCamion{animation:icCahot .4s ease-in-out infinite alternate}
+  @keyframes icCahot{from{translate:0 0;rotate:0deg}to{translate:0 -.9px;rotate:-1.5deg}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aVitesse{animation:icVitesse .55s linear infinite}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aVitesse.v1{animation-delay:-.27s}
+  @keyframes icVitesse{0%{translate:1.8px 0;opacity:0}25%{opacity:1}100%{translate:-2px 0;opacity:0}}
   /* Suivi de température : mercure, enregistreur qui trace sa courbe, pastilles min/max */
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aMercure{stroke:#FF8A80;transform-origin:50% 100%;animation:icMercure 2.8s ease-in-out infinite alternate}
-  @keyframes icMercure{from{scale:1 .5}to{scale:1 1.05}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCourbe{stroke:#4FE0D3;stroke-dasharray:1 2;animation:icDessine 3s ease-in-out infinite}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aRec{fill:#FF6B6B;stroke:none;animation:icRec 1s ease-in-out infinite alternate}
-  @keyframes icRec{from{opacity:1}to{opacity:.15}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aMercure{stroke:#FF8A80;transform-origin:50% 100%;animation:icMercure 1.5s ease-in-out infinite alternate}
+  @keyframes icMercure{from{scale:1 .35}to{scale:1 1.1}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCourbe{stroke:#4FE0D3;stroke-dasharray:1 2;animation:icDessine 1.8s ease-out infinite}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aRec{fill:#FF6B6B;stroke:none;animation:icRec .55s ease-in-out infinite alternate}
+  @keyframes icRec{from{opacity:1;scale:1.2}to{opacity:.1;scale:.8}}
   /* Pré-traitement et flacons */
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aLingot{stroke:#FFD54F;fill:#FFD54F;animation:icLingot 2.6s ease-in-out infinite alternate}
-  @keyframes icLingot{from{fill-opacity:.08}to{fill-opacity:.45}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBrille{stroke:#FFF3C4;animation:icEtincelle 2.6s ease-in-out infinite}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aNiveauFlacon{stroke:#8FD3FF;animation:icRemous 2.2s ease-in-out infinite alternate}
-  @keyframes icRemous{from{rotate:-7deg}to{rotate:7deg}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBulle2{fill:#BDE6FF;stroke:none;animation:icBulleMonte 2.4s ease-in infinite}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBulle2.b1{animation-delay:-1.2s}
-  @keyframes icBulleMonte{0%{translate:0 0;opacity:0}20%{opacity:1}100%{translate:0 -4px;opacity:0}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aLingot{stroke:#FFD54F;fill:#FFD54F;animation:icLingot 1.3s ease-in-out infinite alternate}
+  @keyframes icLingot{from{fill-opacity:.05}to{fill-opacity:.55}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBrille{stroke:#FFF3C4;animation:icEtincelle 1.3s ease-in-out infinite}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aNiveauFlacon{stroke:#8FD3FF;animation:icRemous 1.1s ease-in-out infinite alternate}
+  @keyframes icRemous{from{rotate:-13deg}to{rotate:13deg}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBulle2{fill:#BDE6FF;stroke:none;animation:icBulleMonte 1.3s ease-in infinite}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBulle2.b1{animation-delay:-.65s}
+  @keyframes icBulleMonte{0%{translate:0 0;opacity:0;scale:.6}20%{opacity:1}100%{translate:0 -4.5px;opacity:0;scale:1.3}}
   /* Sédiments : pelle qui creuse, benne qui descend et remonte pleine, carottier qui s'enfonce, grains tamisés */
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPelle{transform-origin:100% 0;animation:icCreuse 2.6s ease-in-out infinite}
-  @keyframes icCreuse{0%,100%{rotate:0deg}35%{rotate:-14deg}55%{rotate:6deg}75%{rotate:0deg}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aTerre{fill:#D9A066;stroke:none;animation:icTerre 2.6s ease-in infinite}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aTerre.t1{animation-delay:-.2s}
-  @keyframes icTerre{0%,50%{translate:0 -1px;opacity:0}58%{opacity:1}85%{translate:0 1.6px;opacity:0}100%{opacity:0}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCable{transform-origin:50% 0;animation:icCable 3s ease-in-out infinite}
-  @keyframes icCable{0%,100%{scale:1 1}40%,62%{scale:1 1.45}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBenne{animation:icBenne 3s ease-in-out infinite}
-  @keyframes icBenne{0%,100%{translate:0 0}40%,62%{translate:0 2.5px}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBenne path{fill:#D9A066;animation:icBennePleine 3s ease-in-out infinite}
-  @keyframes icBennePleine{0%,52%{fill-opacity:0}66%,90%{fill-opacity:.55}100%{fill-opacity:0}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCarotte{animation:icCarotte 3s ease-in-out infinite}
-  @keyframes icCarotte{0%,100%{translate:0 0}35%,55%{translate:0 1.5px}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCouche{animation:icCouche 3s ease-in-out infinite}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCouche.c1{animation-delay:-2.75s}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCouche.c2{animation-delay:-3s}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCouche:not(.c1):not(.c2){animation-delay:-2.5s}
-  @keyframes icCouche{0%,30%{stroke:currentColor;opacity:.5}45%,85%{stroke:#D9A066;opacity:1}100%{stroke:currentColor;opacity:.5}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrainG{fill:#D9A066;fill-opacity:.35;animation:icSecoue .7s ease-in-out infinite alternate}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aPelle{transform-origin:100% 0;animation:icCreuse 1.5s ease-in-out infinite}
+  @keyframes icCreuse{0%,100%{rotate:0deg}30%{rotate:-22deg}50%{rotate:10deg}68%{rotate:-3deg}80%{rotate:0deg}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aTerre{fill:#D9A066;stroke:none;animation:icTerre 1.5s ease-in infinite}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aTerre.t1{animation-delay:-.12s}
+  @keyframes icTerre{0%,48%{translate:0 -1px;opacity:0}55%{opacity:1}82%{translate:0 2px;opacity:0}100%{opacity:0}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCable{transform-origin:50% 0;animation:icCable 1.8s ease-in-out infinite}
+  @keyframes icCable{0%,100%{scale:1 1}36%,56%{scale:1 1.45}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBenne{animation:icBenne 1.8s ease-in-out infinite}
+  @keyframes icBenne{0%,100%{translate:0 0}36%,56%{translate:0 2.5px}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aBenne path{fill:#D9A066;animation:icBennePleine 1.8s ease-in-out infinite}
+  @keyframes icBennePleine{0%,46%{fill-opacity:0}60%,90%{fill-opacity:.65}100%{fill-opacity:0}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCarotte{animation:icCarotte 1.8s ease-in-out infinite}
+  @keyframes icCarotte{0%,100%{translate:0 0}30%,50%{translate:0 2.2px}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCouche{animation:icCouche 1.8s ease-in-out infinite}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCouche.c1{animation-delay:-1.62s}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCouche.c2{animation-delay:-1.8s}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aCouche:not(.c1):not(.c2){animation-delay:-1.44s}
+  @keyframes icCouche{0%,28%{stroke:currentColor;opacity:.4}40%,85%{stroke:#D9A066;opacity:1}100%{stroke:currentColor;opacity:.4}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrainG{fill:#D9A066;fill-opacity:.4;animation:icSecoue .32s ease-in-out infinite alternate}
   :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic :is(.aGrainG.g1,.aGrainG.g3){animation-direction:alternate-reverse}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrainG.g2{animation-delay:-.35s}
-  @keyframes icSecoue{from{translate:-.45px .2px}to{translate:.45px -.2px}}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrainF{animation:icTamise 2.4s ease-in infinite}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrainF.g1{animation-delay:-0.27s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrainF.g2{animation-delay:-0.54s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrainF.g3{animation-delay:-0.81s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrainF.g4{animation-delay:-1.08s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrainF.g5{animation-delay:-1.35s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrainF.g6{animation-delay:-1.62s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrainF.g7{animation-delay:-1.89s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrainF.g8{animation-delay:-2.16s}
-  @keyframes icTamise{0%{translate:0 -1.5px;opacity:0}25%{opacity:1}75%{opacity:1}100%{translate:0 1.5px;opacity:0}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrainG.g2{animation-delay:-.16s}
+  @keyframes icSecoue{from{translate:-.8px .35px}to{translate:.8px -.35px}}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrainF{animation:icTamise 1.2s ease-in infinite}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrainF.g1{animation-delay:-0.13s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrainF.g2{animation-delay:-0.26s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrainF.g3{animation-delay:-0.39s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrainF.g4{animation-delay:-0.52s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrainF.g5{animation-delay:-0.65s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrainF.g6{animation-delay:-0.78s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrainF.g7{animation-delay:-0.91s}:is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aGrainF.g8{animation-delay:-1.04s}
+  @keyframes icTamise{0%{translate:0 -2.2px;opacity:0}20%{opacity:1}75%{opacity:1}100%{translate:0 2.2px;opacity:0}}
   /* Projection : le globe tourne (méridiens qui défilent d'un bord à l'autre) */
   :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aLentille{opacity:0}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aMeridien{stroke:#4FE0D3;transform-origin:0 50%;animation:icMeridien 3.6s cubic-bezier(.37,0,.63,1) infinite}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aMeridien.m1{animation-delay:-1.2s}
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aMeridien.m2{animation-delay:-2.4s}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aMeridien{stroke:#4FE0D3;transform-origin:0 50%;animation:icMeridien 2s cubic-bezier(.37,0,.63,1) infinite}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aMeridien.m1{animation-delay:-.67s}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aMeridien.m2{animation-delay:-1.33s}
   @keyframes icMeridien{0%{scale:-1 1;opacity:0}12%{opacity:1}88%{opacity:1}100%{scale:1 1;opacity:0}}
   /* Préleveur coché : petit signe de tête */
-  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aTete{animation:icFlotte 1.6s ease-in-out infinite alternate}
+  :is(label.radio:has(input:checked),label.check:has(input:checked),.choix.on) .pic .aTete{animation:icTete .9s ease-in-out infinite alternate}
+  @keyframes icTete{from{translate:0 .6px;rotate:-8deg}to{translate:0 -1.4px;rotate:8deg}}
   /* Teinte de l'eau : la pastille diffuse un halo */
-  .choixRapides .choix.on .pastille{animation:icHalo 2.2s ease-out infinite}
-  @keyframes icHalo{0%{box-shadow:0 0 0 2px #fff,0 0 0 2px rgba(255,255,255,.7)}100%{box-shadow:0 0 0 2px #fff,0 0 0 9px rgba(255,255,255,0)}}
+  @keyframes icHalo{0%{box-shadow:0 0 0 2px #fff,0 0 0 2px rgba(255,255,255,.8)}100%{box-shadow:0 0 0 2px #fff,0 0 0 11px rgba(255,255,255,0)}}
 }
