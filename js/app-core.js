@@ -1679,7 +1679,11 @@ function loadRecord(id){
       (f.sample[cap+'SedOutils']||[]).forEach(v=>{const q=document.querySelector(`input[name="${cap}SedOutil"][value="${v}"]`);if(q)q.checked=true});
       ['SedHauteur','SedTypeAutre','SedOutilAutre','SedMat','SedGranAutre','SedRecepteur','SedRemise'].forEach(suffix=>{const id=cap+suffix;if($(id)&&f.sample[id]!=null)$(id).value=f.sample[id]||''});
       document.querySelectorAll(`input[name="${cap}Sed"],input[name="${cap}SedTamis"]`).forEach(q=>q.dispatchEvent(new Event('change')));
+      // Le panneau est relié un instant plus tard (setTimeout) : on applique tout de suite l'affichage qui découle des réponses
+      $(`${cap}SedDetails`)?.classList.toggle('hide',radioValue(cap+'Sed')!=='Oui');
+      $(`${cap}SedTamisDetails`)?.classList.toggle('hide',radioValue(cap+'SedTamis')!=='Oui');
     });
+    placeRiverFields();
   }
   // Restore dynamically generated specific fields
   Object.entries(f.specific||{}).forEach(([k,v])=>{const e=$(k);if(e){if(e.type==='checkbox')e.checked=!!v;else if(e.type!=='radio')e.value=v||''}else if(v){const q=document.querySelector(`#specific input[type=radio][name="${CSS.escape(k)}"][value="${CSS.escape(String(v))}"]`);if(q){q.checked=true;q.dispatchEvent(new Event('change',{bubbles:true}))}}});
