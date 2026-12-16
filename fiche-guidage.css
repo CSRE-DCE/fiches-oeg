@@ -765,7 +765,10 @@ canvas#draw.spCible{outline:3px solid var(--oeg-turquoise);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.pgVagues{animation:none}}
 .pgEtiquette{position:relative;display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.88);box-shadow:0 2px 8px rgba(8,71,126,.15)}
 .pgEtiquette .pgFleche{color:#1d6fb8}
-@media(max-width:699px){.planRiviere .pgRiviere{height:120px}.pgEtiquette{padding:4px 10px}.pgSens{font-size:12.5px}.pgSens small{font-size:10.5px}}
+@media(max-width:699px){.planRiviere .pgRiviere{height:120px}.pgEtiquette{padding:4px 10px}.pgSens{font-size:12.5px}.pgSens small{font-size:10.5px}
+  /* téléphone : l'étiquette tient entre les vues Amont et Aval (flèches masquées, texte sur plusieurs lignes) */
+  .planRiviere .pgEtiquette{max-width:28vw;padding:5px 7px;border-radius:12px}.planRiviere .pgEtiquette .pgFleche{display:none}
+  .planRiviere .pgSens{font-size:11.5px}.planRiviere .pgSens small{font-size:10px}}
 .planRiviere .pgRiviere{position:relative;display:flex;align-items:center;justify-content:center}
 /* Symbole sélectionné dans le schéma */
 .spSel{position:absolute;inset:0;pointer-events:none;z-index:4}
@@ -951,11 +954,11 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 .planRiviere .pgRiviere{background:#F3F7FA}
 .planRiviere .photoGroup:not(.photoAnnexe){background:#fff}
 .planRiviere .photoGroup:not(.photoAnnexe):not(.fait){border-color:#C9D8E3}
-.pgFilet{stroke-width:3;stroke-opacity:.85;stroke-dasharray:46 74;animation:pgCourant 3.2s linear infinite}
-.pgFb{stroke-width:2;stroke-opacity:.6;stroke-dasharray:26 94;animation-duration:2.4s;animation-delay:-1s}
-.pgFc{stroke-width:2.5;stroke-opacity:.7;stroke-dasharray:60 60;animation-duration:4s;animation-delay:-2s}
-@keyframes pgCourant{from{stroke-dashoffset:240}to{stroke-dashoffset:0}}
-@media(prefers-reduced-motion:reduce){.pgFilet{animation:none}}
+.pgChevrons{position:absolute;top:16px;bottom:16px;left:-160px;width:calc(100% + 160px);pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120'%3E%3Cpath d='M34 18l12 12-12 12M114 78l12 12-12 12' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' stroke-opacity='.85'/%3E%3C/svg%3E") 0 0/160px 120px repeat;
+  animation:pgChevrons 7s linear infinite}
+@keyframes pgChevrons{from{transform:translateX(0)}to{transform:translateX(160px)}}
+@media(prefers-reduced-motion:reduce){.pgChevrons{animation:none}}
 .pgEtiquette{background:#fff;box-shadow:0 1px 4px rgba(8,71,126,.15)}
 .pgEtiquette .pgFleche{color:var(--oeg-bleu)}
 
@@ -1029,8 +1032,7 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 .spSelTaille::before,.spSelRot::before{content:"";position:absolute;inset:-11px;border-radius:50%}
 @media(pointer:coarse){.spSelTaille,.spSelRot{width:30px;height:30px}.spSelTaille{right:-16px;bottom:-16px}.spSelRot{margin-left:-15px;top:-44px}.spSelRot::after{top:28px;height:14px}}
 .spSelOutils button{min-width:44px;min-height:44px}
-/* Photos : le cours d'eau remplit tout le cadre (image étirée, traits du courant gardés à épaisseur constante) */
-.pgFilet{vector-effect:non-scaling-stroke}
+/* Photos : le cours d'eau remplit tout le cadre (image étirée ; chevrons du courant à taille constante) */
 .planRiviere .pgRiviere{background:#A9D5EE}
 /* Filet discret entre chaque groupe de la fiche (intitulé + sa saisie) */
 .field.avecFilet:not(.premierRang){border-top:1px solid #E6ECF1;padding-top:14px;margin-top:2px}

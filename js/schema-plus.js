@@ -45,7 +45,7 @@
   /* ---------- Symboles du schéma (tracés dans pictos.js : SYMBOLES_DESSIN) ----------
      Dessinés dans un carré 24×24 centré sur le point posé, puis agrandis à la taille choisie. */
   const SYMBOLES=[
-    ['prelEau','Point de prélèvement eau'],['prelSed','Point de prélèvement sédiment'],['sens','Sens d’écoulement'],
+    ['prelEau','Point de prélèvement eau'],['prelSed','Point de prélèvement sédiment'],['sens','Écoulement naturel'],
     ['foret','Forêt (grosse végétation)'],['herbes','Herbes'],['branche','Branche'],['arbre','Arbre'],
     ['tronc','Tronc d’arbre'],['plantes','Plantes aquatiques'],['roches','Roches / cailloux'],['sables','Sables'],
     ['boues','Boues'],['bateau','Bateau non motorisé'],['bateauM','Bateau motorisé'],['voiture','Voiture'],

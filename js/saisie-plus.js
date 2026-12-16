@@ -406,27 +406,25 @@
      classement des photos restent ceux de js/people-stations-core.js.
      ===================================================================== */
   const VUES=['Amont','Aval','Rive gauche','Rive droite'];
-  // Petit paysage de rivière vu du dessus : berges en herbe avec arbres, grève de sable, eau qui s'écoule
-  // de gauche à droite (vaguelettes animées, immobiles si l'appareil demande moins d'animations).
-  // Plan sobre : un ruban d'eau bleu entre deux berges, des filets de courant qui défilent d'amont (gauche) vers l'aval (droite)
-  // Le cours d'eau occupe toute la hauteur du cadre : les deux berges ne sont plus qu'un liseré en haut et en bas
+  // Plan sobre vu du dessus : un ruban d'eau bleu, le courant va d'amont (gauche) vers l'aval (droite).
+  // Le cours d'eau occupe toute la hauteur du cadre : les deux berges ne sont plus qu'un liseré en haut et en bas.
+  // Courant : rangées de chevrons › qui glissent d'amont vers l'aval (calque .pgChevrons, motif CSS à taille fixe :
+  // jamais déformé quel que soit le format du cadre ; immobile si l'appareil demande moins d'animations).
   function riviereSvg(){
-    const W=1200,H=700,v=['a','b','c'];
-    const filets=Array.from({length:12},(_,k)=>[70+k*51,v[k%3]]);
-    const lignes=filets.map(([y,c])=>'<path class="pgFilet pgF'+c+'" d="M-40 '+y+'C200 '+(y-10)+' 400 '+(y+10)+' 600 '+y+'S1000 '+(y-10)+' 1240 '+y+'"/>').join('');
+    const W=1200,H=700;
     return '<svg class="pgPaysage" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+
       '<defs><linearGradient id="pgEau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C4E2F4"/><stop offset=".5" stop-color="#A9D5EE"/><stop offset="1" stop-color="#C4E2F4"/></linearGradient></defs>'+
       '<rect width="'+W+'" height="'+H+'" fill="url(#pgEau)"/>'+
       '<path d="M0 0H1200V14C1000 24 800 6 600 16S200 24 0 12Z" fill="#E4EEF4"/><path d="M0 700H1200V686C1000 676 800 694 600 684S200 676 0 688Z" fill="#E4EEF4"/>'+
       '<path d="M0 12C200 24 400 6 600 16S1000 24 1200 14M0 688C200 676 400 694 600 684S1000 676 1200 686" fill="none" stroke="#8FC3E2" stroke-width="3" vector-effect="non-scaling-stroke"/>'+
-      '<g fill="none" stroke="#fff" stroke-linecap="round">'+lignes+'</g></svg>';
+      '</svg><div class="pgChevrons"></div>';
   }
   function planPhotos(){
     const h=document.querySelector('.photoGroups');if(!h)return;
     if(!h.classList.contains('planRiviere')){
       h.classList.add('planRiviere');
       const r=document.createElement('div');r.className='guide pgRiviere';r.setAttribute('aria-hidden','true');
-      r.innerHTML=riviereSvg()+'<span class="pgEtiquette"><span class="pgFleche">'+ic('suivant')+'</span><span class="pgSens">Sens d’écoulement naturel<small>hors effet de marée (montante ou descendante)</small></span><span class="pgFleche">'+ic('suivant')+'</span></span>';
+      r.innerHTML=riviereSvg()+'<span class="pgEtiquette"><span class="pgFleche">'+ic('suivant')+'</span><span class="pgSens">Écoulement naturel<small>sans influence de la marée</small></span><span class="pgFleche">'+ic('suivant')+'</span></span>';
       h.prepend(r);
       const c=document.createElement('div');c.className='guide pgCompte';h.before(c);
     }

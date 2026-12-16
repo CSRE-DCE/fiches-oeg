@@ -211,7 +211,7 @@
     ['prelEau','Point de prélèvement eau'],['prelSed','Point de prélèvement sédiment'],['foret','Forêt (ou grosses végétations)'],
     ['herbes','Herbes'],['branche','Branche'],['arbre','Arbre'],['tronc','Tronc d’arbre'],['plantes','Plantes aquatiques'],
     ['voiture','Voiture'],['roches','Roches / cailloux'],['bateau','Bateau non motorisé'],['carbet','Carbet'],
-    ['sens','Sens d’écoulement naturel (hors marée)'],['bateauM','Bateau motorisé'],['boues','Boues'],['pontBois','Pont en bois'],
+    ['sens','Écoulement naturel (sans influence de la marée)'],['bateauM','Bateau motorisé'],['boues','Boues'],['pontBois','Pont en bois'],
     ['maison','Maison'],['village','Village'],['humain','Activité humaine'],['sables','Sables'],['pontRoute','Pont routier'],['route','Route'],
     ['piste','Piste'],['industrie','Activité industrielle'],['dechets','Déchets'],['irisation','Irisation (film d’hydrocarbures)']
   ].map(([k,t])=>({cle:k,texte:t,svg:symboleSvg(k)}));
