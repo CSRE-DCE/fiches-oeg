@@ -848,14 +848,74 @@
     const tuiles=[...net.querySelectorAll('.chip')],i=tuiles.findIndex(c=>c.classList.contains('sel'));
     const actif=i>=0&&!sw.classList.contains('hide');
     champ.classList.toggle('reseauRelie',actif);sw.classList.toggle('campagneReliee',actif);
-    if(!actif)return;
+    if(!actif){placerOnglet(-1,0,false);return}
     if(champ.nextElementSibling!==sw)champ.after(sw);
     sw.dataset.col=String(i);sw.dataset.dernier=i===tuiles.length-1?'1':'';
     const lab=sw.querySelector(':scope>label');
     if(lab){let r=lab.querySelector('.labReseau');if(!r){r=document.createElement('span');r.className='guide labReseau';lab.appendChild(r)}
       const nom=' '+(tuiles[i].querySelector('.nomReseau')?.textContent||tuiles[i].textContent||'').trim().replace(/\s*—.*$/,'');if(r.textContent!==nom)r.textContent=nom}
   }
-  if(typeof window.selectNetwork==='function'){const avant=window.selectNetwork;window.selectNetwork=function(){const r=avant.apply(this,arguments);try{illustrerReseaux();relierCampagnes()}catch(e){}return r}}
+  /* Onglet du réseau choisi : une seule pièce bleue aux coins arrondis, qui glisse de gauche à droite d'une tuile à
+     l'autre et se raccorde au cadre des campagnes par deux congés ; le contenu du cadre glisse dans le même sens.
+     Interruptible : un nouveau choix repart de la position affichée. */
+  const EASE_ONGLET='cubic-bezier(.32,.72,0,1)';
+  function ongletReseau(){
+    const net=$('networks');if(!net)return null;
+    let o=net.querySelector(':scope>.ongletReseau');
+    if(!o){o=document.createElement('span');o.className='guide ongletReseau';o.setAttribute('aria-hidden','true');net.prepend(o);
+      if(window.ResizeObserver){const ro=new ResizeObserver(()=>placerOnglet(-1,0,false));ro.observe(net)}}
+    return o;
+  }
+  function placerOnglet(avantIdx,avantX,anime){
+    const net=$('networks'),sw=$('sessionWrap'),o=ongletReseau();if(!o||!sw)return;
+    const tuiles=[...net.querySelectorAll('.chip')],i=tuiles.findIndex(c=>c.classList.contains('sel'));
+    const actif=i>=0&&sw.classList.contains('campagneReliee');
+    o.classList.toggle('on',actif);if(!actif)return;
+    const t=tuiles[i],gap=sw.getBoundingClientRect().top-t.getBoundingClientRect().bottom;
+    o.style.left=t.offsetLeft+'px';o.style.top=t.offsetTop+'px';o.style.width=t.offsetWidth+'px';o.style.height=(t.offsetHeight+Math.max(0,gap)+1)+'px';
+    o.dataset.bord=i===0?'g':i===tuiles.length-1?'d':'';
+    if(!anime)return;
+    const doux=matchMedia('(prefers-reduced-motion:reduce)').matches||document.body.classList.contains('sans-animations');
+    o._anim?.cancel();
+    if(doux)return;
+    if(avantIdx<0){o._anim=o.animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease-out'});return}
+    const dx=avantX-t.offsetLeft;if(Math.abs(dx)<1)return;
+    o._anim=o.animate([{transform:`translateX(${dx}px)`},{transform:'none'}],{duration:460,easing:EASE_ONGLET});
+  }
+  function positionOnglet(){
+    const o=$('networks')?.querySelector(':scope>.ongletReseau');if(!o||!o.classList.contains('on'))return null;
+    const n=$('networks').getBoundingClientRect(),r=o.getBoundingClientRect();return r.left-n.left;
+  }
+  function animerPassage(avantIdx,avantX,avantH){
+    const sw=$('sessionWrap'),net=$('networks');if(!sw||!net||!sw.animate)return;
+    placerOnglet(avantX==null?-1:avantIdx,avantX,true);
+    if(!sw.classList.contains('campagneReliee'))return;
+    const tuiles=[...net.querySelectorAll('.chip')],i=tuiles.findIndex(c=>c.classList.contains('sel'));
+    if(i<0||avantIdx===i)return;
+    const doux=matchMedia('(prefers-reduced-motion:reduce)').matches||document.body.classList.contains('sans-animations');
+    (sw._anims||[]).forEach(a=>a.cancel());const anims=[];sw._anims=anims;
+    clearTimeout(sw._tAnim);sw._obsAnim?.disconnect();
+    let fait=false;
+    const contenu=()=>{
+      if(fait)return;fait=true;sw._obsAnim?.disconnect();clearTimeout(sw._tAnim);
+      if(avantIdx<0||avantX==null){
+        anims.push(sw.animate(doux?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:doux?160:320,easing:EASE_ONGLET}));
+        return;
+      }
+      const sens=i>avantIdx?1:-1;
+      [...sw.children].forEach(el=>anims.push(el.animate(doux?[{opacity:0},{opacity:1}]:[{opacity:0,transform:`translateX(${-sens*48}px)`},{opacity:1,transform:'none'}],{duration:doux?160:460,easing:EASE_ONGLET})));
+      const h=sw.offsetHeight;
+      if(!doux&&avantH&&Math.abs(avantH-h)>2)anims.push(sw.animate([{height:avantH+'px'},{height:h+'px'}],{duration:460,easing:EASE_ONGLET}));
+    };
+    const box=$('session')?._sess;
+    if(box&&box.isConnected&&box._sig===[...$('session').options].filter(o=>o.value).map(o=>o.value).join('\u0002'))contenu();
+    else{sw._obsAnim=new MutationObserver(()=>{if(sw.querySelector('.sessionsBoutons'))contenu()});sw._obsAnim.observe(sw,{childList:true});sw._tAnim=setTimeout(contenu,150)}
+  }
+  if(typeof window.selectNetwork==='function'){const avant=window.selectNetwork;window.selectNetwork=function(){
+    const sw=$('sessionWrap'),net=$('networks'),relie=!!sw?.classList.contains('campagneReliee')&&!sw.classList.contains('hide');
+    const avantIdx=relie?[...(net?.querySelectorAll('.chip')||[])].findIndex(c=>c.classList.contains('sel')):-1;
+    const avantX=relie?positionOnglet():null,avantH=relie?sw.offsetHeight:0;
+    const r=avant.apply(this,arguments);try{illustrerReseaux();relierCampagnes();animerPassage(avantIdx,avantX,avantH)}catch(e){}return r}}
 
   /* ---------- Relais commun ---------- */
   function cycle(){preparerChamps();appliquerEtapes();brancherEnregistrement();dessinerT();planPhotos();illustrerFiche();geoViseur();paysageStation();bandesParametres();filetsGroupes();illustrerReseaux();relierCampagnes()}
