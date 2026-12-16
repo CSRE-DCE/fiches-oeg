@@ -689,13 +689,13 @@
     // Oxygène dissous : molécules d'O₂ et bulles dans l'eau
     o2:a=>{let h=eau(30)+'<g class="insBulles">';
       [[420,58],[540,46],[660,64],[780,50],[260,62],[940,60]].forEach(([x,y],k)=>h+='<g'+cl(a,'fl d'+k)+' opacity="'+(k<4?1:.6)+'"><circle cx="'+(x-8)+'" cy="'+y+'" r="11" '+SB+' stroke-width="2.5"/><circle cx="'+(x+8)+'" cy="'+y+'" r="11" '+SB+' stroke-width="2.5"/><text x="'+(x-8)+'" y="'+(y+5)+'" text-anchor="middle" font-size="12" font-weight="800" '+T+'>O</text><text x="'+(x+8)+'" y="'+(y+5)+'" text-anchor="middle" font-size="12" font-weight="800" '+T+'>O</text></g>');
-      for(let i=0;i<16;i++){const x=40+i*75+rnd(i)*30,y=40+rnd(i+11)*44,r=2.5+rnd(i+6)*4;h+='<circle'+cl(a,'mo d'+(i%6))+' cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="#fff" stroke-width="2"/>'}
+      for(let i=0;i<16;i++){const x=40+i*75+rnd(i)*30,y=40+rnd(i+11)*44,r=2.5+rnd(i+6)*4;h+='<circle'+cl(a,(i%3?'':'mo d'+(i%6)))+' cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="#fff" stroke-width="2"/>'}
       return h+'</g>'},
     // Saturation en oxygène : jauge 0 → 100 % au-dessus de l'eau oxygénée
     o2b:a=>{let h=eau(52)+'<rect x="360" y="14" width="480" height="18" rx="9" fill="#fff"/><rect'+cl(a,'ja')+' x="360" y="14" width="370" height="18" rx="9" '+T+' opacity=".75"/><rect x="360" y="14" width="480" height="18" rx="9" '+S+' stroke-width="2"/>'+
         '<text x="360" y="46" font-size="12" font-weight="700" '+T+'>0 %</text><text x="600" y="46" text-anchor="middle" font-size="12" font-weight="700" '+T+'>50 %</text><text x="840" y="46" text-anchor="end" font-size="12" font-weight="700" '+T+'>100 %</text>'+
         '<text x="740" y="28" font-size="13" font-weight="800" fill="#fff">O₂</text><g class="insBulles">';
-      for(let i=0;i<24;i++){const x=20+i*50+rnd(i+3)*24,y=62+rnd(i+20)*26,r=2.5+rnd(i+9)*5;h+='<circle'+cl(a,'mo d'+(i%6))+' cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="#fff" stroke-width="2"/>'}
+      for(let i=0;i<24;i++){const x=20+i*50+rnd(i+3)*24,y=62+rnd(i+20)*26,r=2.5+rnd(i+9)*5;h+='<circle'+cl(a,(i%3?'':'mo d'+(i%6)))+' cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="#fff" stroke-width="2"/>'}
       return h+'</g>'},
     // Turbidité : faisceau lumineux diffusé par les particules en suspension, eau de plus en plus trouble
     turb:a=>{let h='<defs><linearGradient id="insTurb" x1="0" x2="1"><stop offset="0" stop-color="#CFE3EE"/><stop offset="1" stop-color="#9C8463"/></linearGradient></defs><rect y="20" width="1200" height="80" fill="url(#insTurb)" opacity=".55"/>'+
@@ -714,30 +714,30 @@
      boucle sans à-coup (va-et-vient ralenti aux extrémités, ou apparition → trajet → effacement). */
   const CL_ANIM='.fl,.dr,.mt,.tr,.mo,.to,.bl,.lu,.ja,.ba,.se,.eb,.ei,.ek,.ex,.ep,.ed,.eh,.en,.ew,.eo,.eg';
   const ANIM_BASE=CL_ANIM+'{transform-box:fill-box;transform-origin:50% 50%}'+
-    '.fl{animation:fl 2s ease-in-out infinite alternate}@keyframes fl{from{transform:translateY(3px)}to{transform:translateY(-4px)}}'+
-    '.dr{animation:dr 3.6s ease-in-out infinite alternate}@keyframes dr{from{transform:translateX(-13px)}to{transform:translateX(13px)}}'+
-    '.mt{transform-origin:50% 100%;animation:mt 2.2s ease-in-out infinite alternate}@keyframes mt{from{transform:scaleY(.65)}to{transform:scaleY(1.08)}}'+
-    '.tr{animation:tr 14s linear infinite}@keyframes tr{to{transform:rotate(360deg)}}'+
-    '.mo{animation:mo 2.6s ease-in infinite}@keyframes mo{0%{transform:translateY(8px) scale(.6);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateY(-28px) scale(1.1);opacity:0}}'+
-    '.to{animation:to 1.5s ease-in infinite}@keyframes to{0%{transform:translateY(-10px);opacity:0}20%{opacity:1}100%{transform:translateY(26px);opacity:0}}'+
-    '.bl{animation:bl 1.2s ease-in-out infinite alternate}@keyframes bl{from{opacity:1;transform:scale(1.08)}to{opacity:.45;transform:scale(.95)}}'+
-    '.lu{animation:lu 1.8s ease-in-out infinite alternate}@keyframes lu{from{opacity:1}to{opacity:.4}}'+
-    '.ja{transform-origin:0 50%;animation:ja 2.6s ease-in-out infinite alternate}@keyframes ja{from{transform:scaleX(.84)}to{transform:scaleX(1.04)}}'+
-    '.ba{animation:ba 2.8s ease-in-out infinite alternate}@keyframes ba{from{transform:translateX(-100px)}to{transform:translateX(100px)}}'+
-    '.se{transform-origin:50% 0;animation:se 1.3s ease-in-out infinite alternate}@keyframes se{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}'+
+    '.fl{animation:fl 3s ease-in-out infinite alternate}@keyframes fl{from{transform:translateY(2px)}to{transform:translateY(-2px)}}'+
+    '.dr{animation:dr 5s ease-in-out infinite alternate}@keyframes dr{from{transform:translateX(-8px)}to{transform:translateX(8px)}}'+
+    '.mt{transform-origin:50% 100%;animation:mt 3.2s ease-in-out infinite alternate}@keyframes mt{from{transform:scaleY(.8)}to{transform:scaleY(1.04)}}'+
+    '.tr{animation:tr 24s linear infinite}@keyframes tr{to{transform:rotate(360deg)}}'+
+    '.mo{animation:mo 3.4s ease-in infinite}@keyframes mo{0%{transform:translateY(8px) scale(.6);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateY(-20px) scale(1.05);opacity:0}}'+
+    '.to{animation:to 2.2s ease-in infinite}@keyframes to{0%{transform:translateY(-10px);opacity:0}20%{opacity:1}100%{transform:translateY(26px);opacity:0}}'+
+    '.bl{animation:bl 1.8s ease-in-out infinite alternate}@keyframes bl{from{opacity:1;transform:scale(1.03)}to{opacity:.6;transform:scale(.98)}}'+
+    '.lu{animation:lu 2.6s ease-in-out infinite alternate}@keyframes lu{from{opacity:1}to{opacity:.4}}'+
+    '.ja{transform-origin:0 50%;animation:ja 3.6s ease-in-out infinite alternate}@keyframes ja{from{transform:scaleX(.92)}to{transform:scaleX(1.02)}}'+
+    '.ba{animation:ba 4s ease-in-out infinite alternate}@keyframes ba{from{transform:translateX(-50px)}to{transform:translateX(50px)}}'+
+    '.se{transform-origin:50% 0;animation:se 2s ease-in-out infinite alternate}@keyframes se{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}'+
     '.d1{animation-delay:-.3s}.d2{animation-delay:-.6s}.d3{animation-delay:-.9s}.d4{animation-delay:-1.2s}.d5{animation-delay:-1.5s}'+
     // décor du reste de la carte (durée et départ propres à chaque élément, posés en style)
-    '.eb{animation:eb 2s ease-in infinite}@keyframes eb{0%{transform:translateY(24px) scale(.5);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateY(-110px) scale(1.1);opacity:0}}'+
-    '.ei{animation:ei 1.4s ease-in-out infinite alternate}@keyframes ei{from{transform:translate(-10px,4px) rotate(-7deg)}to{transform:translate(10px,-4px) rotate(7deg)}}'+
-    '.ek{animation:ek 1.3s ease-out infinite}@keyframes ek{0%,100%{opacity:0;transform:scale(.3)}12%{opacity:1;transform:scale(1.15)}35%{opacity:0;transform:scale(.9)}}'+
-    '.ex{animation:ex 1.8s ease-in infinite}@keyframes ex{0%{transform:translateY(-34px) rotate(0deg);opacity:0}20%{opacity:1}75%{opacity:.8}100%{transform:translateY(56px) rotate(140deg) scale(.4);opacity:0}}'+
-    '.ep{animation:ep 1.8s ease-in-out infinite}@keyframes ep{0%,100%{transform:translate(0,0)}25%{transform:translate(8px,-6px)}50%{transform:translate(0,-10px)}75%{transform:translate(-8px,-5px)}}'+
-    '.ed{animation:ed 1.4s ease-in infinite}@keyframes ed{0%{transform:translateY(-46px) scale(.7);opacity:0}20%{opacity:1}82%{opacity:1;transform:translateY(54px) scale(1)}90%{transform:translateY(58px) scale(1.5,.5)}100%{transform:translateY(58px) scale(1.8,.2);opacity:0}}'+
+    '.eb{animation:eb 2s ease-in infinite}@keyframes eb{0%{transform:translateY(24px) scale(.5);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateY(-60px) scale(1.05);opacity:0}}'+
+    '.ei{animation:ei 1.4s ease-in-out infinite alternate}@keyframes ei{from{transform:translate(-5px,2px) rotate(-4deg)}to{transform:translate(5px,-2px) rotate(4deg)}}'+
+    '.ek{animation:ek 1.3s ease-out infinite}@keyframes ek{0%,100%{opacity:0;transform:scale(.3)}12%{opacity:.9;transform:scale(1.05)}35%{opacity:0;transform:scale(.9)}}'+
+    '.ex{animation:ex 1.8s ease-in infinite}@keyframes ex{0%{transform:translateY(-16px) rotate(0deg);opacity:0}20%{opacity:1}75%{opacity:.8}100%{transform:translateY(28px) rotate(90deg) scale(.4);opacity:0}}'+
+    '.ep{animation:ep 1.8s ease-in-out infinite}@keyframes ep{0%,100%{transform:translate(0,0)}25%{transform:translate(4px,-3px)}50%{transform:translate(0,-5px)}75%{transform:translate(-4px,-2px)}}'+
+    '.ed{animation:ed 1.4s ease-in infinite}@keyframes ed{0%{transform:translateY(-22px) scale(.8);opacity:0}20%{opacity:1}82%{opacity:1;transform:translateY(24px) scale(1)}90%{transform:translateY(26px) scale(1.3,.6)}100%{transform:translateY(26px) scale(1.5,.3);opacity:0}}'+
     '.eh{animation:eh 1.7s ease-out infinite}@keyframes eh{0%{transform:translateY(24px) scaleX(.5);opacity:0}30%{opacity:1}100%{transform:translateY(-60px) scaleX(1.4);opacity:0}}'+
-    '.en{animation:en 3.8s ease-in-out infinite alternate}@keyframes en{from{transform:translateX(-24px)}to{transform:translateX(24px)}}'+
+    '.en{animation:en 3.8s ease-in-out infinite alternate}@keyframes en{from{transform:translateX(-14px)}to{transform:translateX(14px)}}'+
     '.ew{animation:ew 1.2s ease-in-out infinite}@keyframes ew{0%{transform:translateX(-90px) scaleX(.3);opacity:0}30%{opacity:1}100%{transform:translateX(130px) scaleX(1.2);opacity:0}}'+
     '.eo{animation:eo 1.6s linear infinite}@keyframes eo{0%{transform:translate(-60px,10px) scaleY(1);opacity:0}15%{opacity:1}25%{transform:translate(-30px,0) scaleY(.4)}50%{transform:translate(0,6px) scaleY(1)}75%{transform:translate(30px,-4px) scaleY(.4)}85%{opacity:1}100%{transform:translate(60px,4px) scaleY(1);opacity:0}}'+
-    '.eg{animation:eg 1.4s ease-in-out infinite alternate}@keyframes eg{from{opacity:.65}to{opacity:1}}'+
+    '.eg{animation:eg 1.4s ease-in-out infinite alternate}@keyframes eg{from{opacity:.8}to{opacity:1}}'+
     '.ev{animation:ev 1.4s ease-in-out infinite alternate}@keyframes ev{from{opacity:.7}to{opacity:1}}';
   // Éclat lumineux qui balaie la carte à l'instant de la sélection (une seule fois)
   const eclat=(W,H,larg)=>'<rect class="sw" x="'+(-larg)+'" y="0" width="'+larg+'" height="'+H+'" fill="url(#scEclat)"/>';
@@ -752,8 +752,8 @@
   // points répartis sur une zone (grille irrégulière : couvre tout, sans paquets)
   const grille=(W,y0,y1,n,g)=>{const h=Math.max(1,y1-y0),c=Math.max(2,Math.round(Math.sqrt(n*W/h))),l=Math.max(1,Math.ceil(n/c)),out=[];
     for(let j=0;j<l;j++)for(let i=0;i<c;i++){const k=g+j*31+i*7;out.push([(i+.12+.76*rnd(k))*W/c,y0+(j+.12+.76*rnd(k+5))*h/l,k])}return out};
-  // classe d'animation + départ et durée propres à l'élément (sinon tout bougerait en même temps)
-  const ea=(a,c,k,d)=>a?' class="'+c+'" style="animation-delay:-'+(rnd(k+3)*d).toFixed(2)+'s;animation-duration:'+(d*(.8+.45*rnd(k+9))).toFixed(2)+'s"':'';
+  // classe d'animation + départ et durée propres à l'élément ; seul un élément du décor sur six environ s'anime (effet discret)
+  const ea=(a,c,k,d)=>a&&rnd(k+17)<.16?' class="'+c+'" style="animation-delay:-'+(rnd(k+3)*d).toFixed(2)+'s;animation-duration:'+(d*(.8+.45*rnd(k+9))).toFixed(2)+'s"':'';
   const n2=v=>Math.round(v*10)/10;
   const goutteP=(x,y,r)=>'M'+n2(x)+' '+n2(y-2.2*r)+'C'+n2(x-.2*r)+' '+n2(y-1.6*r)+' '+n2(x-r)+' '+n2(y-.9*r)+' '+n2(x-r)+' '+n2(y)+'A'+n2(r)+' '+n2(r)+' 0 0 0 '+n2(x+r)+' '+n2(y)+'C'+n2(x+r)+' '+n2(y-.9*r)+' '+n2(x+.2*r)+' '+n2(y-1.6*r)+' '+n2(x)+' '+n2(y-2.2*r)+'Z';
   const eauBas=(W,H,bh)=>'<rect class="ev" x="0" y="'+bh+'" width="'+W+'" height="'+(H-bh)+'" fill="url(#scEau)"/>';
@@ -786,7 +786,7 @@
       '<linearGradient id="scEau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FA3D9" stop-opacity=".3"/><stop offset="1" stop-color="#4FA3D9" stop-opacity=".14"/></linearGradient>'+
       '<linearGradient id="scBoue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A5A36" stop-opacity="0"/><stop offset="1" stop-color="#7A5A36" stop-opacity=".3"/></linearGradient>'+DEFS_ECLAT+'</defs>'+
       '<rect width="'+W+'" height="'+H+'" fill="url(#scFond)"/>'+
-      '<g opacity="'+(anim?1:.7)+'">'+DECOR[motif](W,H,bh,!!anim,n,ic)+'</g>'+
+      '<g opacity="'+(anim?.85:.7)+'">'+DECOR[motif](W,H,bh,!!anim,n,ic)+'</g>'+
       '<svg x="0" y="0" width="'+W+'" height="'+bh+'" viewBox="0 0 1200 100" preserveAspectRatio="xMidYMid slice">'+MOTIFS[motif](!!anim)+'</svg>'+
       (anim?eclat(W,H,Math.round(W*.45)):'')+'</svg>';
   };
