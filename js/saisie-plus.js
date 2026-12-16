@@ -689,13 +689,13 @@
     // Oxygène dissous : molécules d'O₂ et bulles dans l'eau
     o2:a=>{let h=eau(30)+'<g class="insBulles">';
       [[420,58],[540,46],[660,64],[780,50],[260,62],[940,60]].forEach(([x,y],k)=>h+='<g'+cl(a,'fl d'+k)+' opacity="'+(k<4?1:.6)+'"><circle cx="'+(x-8)+'" cy="'+y+'" r="11" '+SB+' stroke-width="2.5"/><circle cx="'+(x+8)+'" cy="'+y+'" r="11" '+SB+' stroke-width="2.5"/><text x="'+(x-8)+'" y="'+(y+5)+'" text-anchor="middle" font-size="12" font-weight="800" '+T+'>O</text><text x="'+(x+8)+'" y="'+(y+5)+'" text-anchor="middle" font-size="12" font-weight="800" '+T+'>O</text></g>');
-      for(let i=0;i<16;i++){const x=40+i*75+rnd(i)*30,y=40+rnd(i+11)*44,r=2.5+rnd(i+6)*4;h+='<circle'+cl(a,(i%3?'':'mo d'+(i%6)))+' cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="#fff" stroke-width="2"/>'}
+      for(let i=0;i<16;i++){const x=40+i*75+rnd(i)*30,y=40+rnd(i+11)*44,r=2.5+rnd(i+6)*4;h+='<circle'+cl(a,'mo d'+(i%6))+' cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="#fff" stroke-width="2"/>'}
       return h+'</g>'},
     // Saturation en oxygène : jauge 0 → 100 % au-dessus de l'eau oxygénée
     o2b:a=>{let h=eau(52)+'<rect x="360" y="14" width="480" height="18" rx="9" fill="#fff"/><rect'+cl(a,'ja')+' x="360" y="14" width="370" height="18" rx="9" '+T+' opacity=".75"/><rect x="360" y="14" width="480" height="18" rx="9" '+S+' stroke-width="2"/>'+
         '<text x="360" y="46" font-size="12" font-weight="700" '+T+'>0 %</text><text x="600" y="46" text-anchor="middle" font-size="12" font-weight="700" '+T+'>50 %</text><text x="840" y="46" text-anchor="end" font-size="12" font-weight="700" '+T+'>100 %</text>'+
         '<text x="740" y="28" font-size="13" font-weight="800" fill="#fff">O₂</text><g class="insBulles">';
-      for(let i=0;i<24;i++){const x=20+i*50+rnd(i+3)*24,y=62+rnd(i+20)*26,r=2.5+rnd(i+9)*5;h+='<circle'+cl(a,(i%3?'':'mo d'+(i%6)))+' cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="#fff" stroke-width="2"/>'}
+      for(let i=0;i<24;i++){const x=20+i*50+rnd(i+3)*24,y=62+rnd(i+20)*26,r=2.5+rnd(i+9)*5;h+='<circle'+cl(a,'mo d'+(i%6))+' cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="#fff" stroke-width="2"/>'}
       return h+'</g>'},
     // Turbidité : faisceau lumineux diffusé par les particules en suspension, eau de plus en plus trouble
     turb:a=>{let h='<defs><linearGradient id="insTurb" x1="0" x2="1"><stop offset="0" stop-color="#CFE3EE"/><stop offset="1" stop-color="#9C8463"/></linearGradient></defs><rect y="20" width="1200" height="80" fill="url(#insTurb)" opacity=".55"/>'+
@@ -710,126 +710,48 @@
   const PARAM_MOTIF={iv_ph:'ph',iv_temp:'temp',iv_air:'air',iv_cond:'cond',iv_sal:'sal',iv_o2mg:'o2',iv_o2pc:'o2b',iv_turb_1:'turb'};
   // Le bandeau est posé en image de fond de la carte du paramètre : il défile avec elle, suit ses coins arrondis
   // et ne peut chevaucher aucun autre élément (un calque superposé se décalait pendant l'animation d'apparition).
-  /* Version animée (paramètre sélectionné) : rythme soutenu sans être nerveux ; chaque élément
-     boucle sans à-coup (va-et-vient ralenti aux extrémités, ou apparition → trajet → effacement). */
-  const CL_ANIM='.fl,.dr,.mt,.tr,.mo,.to,.bl,.lu,.ja,.ba,.se,.eb,.ei,.ek,.ex,.ep,.ed,.eh,.en,.ew,.eo,.eg';
-  const ANIM_BASE=CL_ANIM+'{transform-box:fill-box;transform-origin:50% 50%}'+
-    '.fl{animation:fl 3s ease-in-out infinite alternate}@keyframes fl{from{transform:translateY(2px)}to{transform:translateY(-2px)}}'+
-    '.dr{animation:dr 5s ease-in-out infinite alternate}@keyframes dr{from{transform:translateX(-8px)}to{transform:translateX(8px)}}'+
-    '.mt{transform-origin:50% 100%;animation:mt 3.2s ease-in-out infinite alternate}@keyframes mt{from{transform:scaleY(.8)}to{transform:scaleY(1.04)}}'+
-    '.tr{animation:tr 24s linear infinite}@keyframes tr{to{transform:rotate(360deg)}}'+
-    '.mo{animation:mo 3.4s ease-in infinite}@keyframes mo{0%{transform:translateY(8px) scale(.6);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateY(-20px) scale(1.05);opacity:0}}'+
-    '.to{animation:to 2.2s ease-in infinite}@keyframes to{0%{transform:translateY(-10px);opacity:0}20%{opacity:1}100%{transform:translateY(26px);opacity:0}}'+
-    '.bl{animation:bl 1.8s ease-in-out infinite alternate}@keyframes bl{from{opacity:1;transform:scale(1.03)}to{opacity:.6;transform:scale(.98)}}'+
-    '.lu{animation:lu 2.6s ease-in-out infinite alternate}@keyframes lu{from{opacity:1}to{opacity:.4}}'+
-    '.ja{transform-origin:0 50%;animation:ja 3.6s ease-in-out infinite alternate}@keyframes ja{from{transform:scaleX(.92)}to{transform:scaleX(1.02)}}'+
-    '.ba{animation:ba 4s ease-in-out infinite alternate}@keyframes ba{from{transform:translateX(-50px)}to{transform:translateX(50px)}}'+
-    '.se{transform-origin:50% 0;animation:se 2s ease-in-out infinite alternate}@keyframes se{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}'+
-    '.d1{animation-delay:-.3s}.d2{animation-delay:-.6s}.d3{animation-delay:-.9s}.d4{animation-delay:-1.2s}.d5{animation-delay:-1.5s}'+
-    // décor du reste de la carte (durée et départ propres à chaque élément, posés en style)
-    '.eb{animation:eb 2s ease-in infinite}@keyframes eb{0%{transform:translateY(24px) scale(.5);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateY(-60px) scale(1.05);opacity:0}}'+
-    '.ei{animation:ei 1.4s ease-in-out infinite alternate}@keyframes ei{from{transform:translate(-5px,2px) rotate(-4deg)}to{transform:translate(5px,-2px) rotate(4deg)}}'+
-    '.ek{animation:ek 1.3s ease-out infinite}@keyframes ek{0%,100%{opacity:0;transform:scale(.3)}12%{opacity:.9;transform:scale(1.05)}35%{opacity:0;transform:scale(.9)}}'+
-    '.ex{animation:ex 1.8s ease-in infinite}@keyframes ex{0%{transform:translateY(-16px) rotate(0deg);opacity:0}20%{opacity:1}75%{opacity:.8}100%{transform:translateY(28px) rotate(90deg) scale(.4);opacity:0}}'+
-    '.ep{animation:ep 1.8s ease-in-out infinite}@keyframes ep{0%,100%{transform:translate(0,0)}25%{transform:translate(4px,-3px)}50%{transform:translate(0,-5px)}75%{transform:translate(-4px,-2px)}}'+
-    '.ed{animation:ed 1.4s ease-in infinite}@keyframes ed{0%{transform:translateY(-22px) scale(.8);opacity:0}20%{opacity:1}82%{opacity:1;transform:translateY(24px) scale(1)}90%{transform:translateY(26px) scale(1.3,.6)}100%{transform:translateY(26px) scale(1.5,.3);opacity:0}}'+
-    '.eh{animation:eh 1.7s ease-out infinite}@keyframes eh{0%{transform:translateY(24px) scaleX(.5);opacity:0}30%{opacity:1}100%{transform:translateY(-60px) scaleX(1.4);opacity:0}}'+
-    '.en{animation:en 3.8s ease-in-out infinite alternate}@keyframes en{from{transform:translateX(-14px)}to{transform:translateX(14px)}}'+
-    '.ew{animation:ew 1.2s ease-in-out infinite}@keyframes ew{0%{transform:translateX(-90px) scaleX(.3);opacity:0}30%{opacity:1}100%{transform:translateX(130px) scaleX(1.2);opacity:0}}'+
-    '.eo{animation:eo 1.6s linear infinite}@keyframes eo{0%{transform:translate(-60px,10px) scaleY(1);opacity:0}15%{opacity:1}25%{transform:translate(-30px,0) scaleY(.4)}50%{transform:translate(0,6px) scaleY(1)}75%{transform:translate(30px,-4px) scaleY(.4)}85%{opacity:1}100%{transform:translate(60px,4px) scaleY(1);opacity:0}}'+
-    '.eg{animation:eg 1.4s ease-in-out infinite alternate}@keyframes eg{from{opacity:.8}to{opacity:1}}'+
-    '.ev{animation:ev 1.4s ease-in-out infinite alternate}@keyframes ev{from{opacity:.7}to{opacity:1}}';
-  // Éclat lumineux qui balaie la carte à l'instant de la sélection (une seule fois)
-  const eclat=(W,H,larg)=>'<rect class="sw" x="'+(-larg)+'" y="0" width="'+larg+'" height="'+H+'" fill="url(#scEclat)"/>';
-  const styleAnim=dist=>'<style>'+ANIM_BASE+'.sw{animation:sw .95s cubic-bezier(.2,.7,.2,1) both}@keyframes sw{from{transform:translateX(0)}to{transform:translateX('+dist+'px)}}</style>';
-  const DEFS_ECLAT='<linearGradient id="scEclat" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>';
+  /* Version animée (paramètre sélectionné) : boucles douces qui se raccordent sans à-coup — va-et-vient
+     ralenti aux extrémités, bulles et grains qui apparaissent et s'effacent, soleil qui tourne lentement. */
+  const ANIM_BANDE='<style>*{transform-box:fill-box}'+
+    '.fl{animation:fl 2.6s ease-in-out infinite alternate}@keyframes fl{from{transform:translateY(2px)}to{transform:translateY(-3px)}}'+
+    '.dr{animation:dr 5s ease-in-out infinite alternate}@keyframes dr{from{transform:translateX(-9px)}to{transform:translateX(9px)}}'+
+    '.mt{transform-origin:50% 100%;animation:mt 3.2s ease-in-out infinite alternate}@keyframes mt{from{transform:scaleY(.78)}to{transform:scaleY(1.06)}}'+
+    '.tr{transform-origin:50% 50%;animation:tr 26s linear infinite}@keyframes tr{to{transform:rotate(360deg)}}'+
+    '.mo{animation:mo 3.4s ease-in infinite}@keyframes mo{0%{transform:translateY(6px);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateY(-22px);opacity:0}}'+
+    '.to{animation:to 1.9s ease-in infinite}@keyframes to{0%{transform:translateY(-8px);opacity:0}25%{opacity:1}100%{transform:translateY(18px);opacity:0}}'+
+    '.bl{animation:bl 1.8s ease-in-out infinite alternate}@keyframes bl{from{opacity:1}to{opacity:.35}}'+
+    '.lu{animation:lu 2.6s ease-in-out infinite alternate}@keyframes lu{from{opacity:.95}to{opacity:.55}}'+
+    '.ja{transform-origin:0 50%;animation:ja 3.6s ease-in-out infinite alternate}@keyframes ja{from{transform:scaleX(.9)}to{transform:scaleX(1.04)}}'+
+    '.ba{animation:ba 3.4s ease-in-out infinite alternate}@keyframes ba{from{transform:translateX(-60px)}to{transform:translateX(60px)}}'+
+    '.se{transform-origin:50% 0;animation:se 1.9s ease-in-out infinite alternate}@keyframes se{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}'+
+    '.d1{animation-delay:-.6s}.d2{animation-delay:-1.2s}.d3{animation-delay:-1.8s}.d4{animation-delay:-2.4s}.d5{animation-delay:-3s}</style>';
+  const svgBande=(motif,ic,trait,fond,anim)=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 100" preserveAspectRatio="xMidYMid slice" font-family="Barlow,Arial,sans-serif" color="'+ic+'">'+
+    (anim?ANIM_BANDE:'')+'<rect width="1200" height="100" fill="'+(trait||ic)+'" opacity=".28"/>'+MOTIFS[motif](!!anim)+
+    (fond?'<path d="M0 100V88C200 76 400 98 600 88S1000 76 1200 88V100Z" fill="'+fond+'"/>':'')+'</svg>';
   const urlSvg=svg=>'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")';
-
-  /* Mesures in situ (hors EL) : le dessin couvre toute la carte du paramètre. Le bandeau garde son motif en haut ;
-     dessous, le décor continue jusqu'en bas (l'eau, ses bulles, ses ions, ses grains…), à la taille exacte de la
-     carte, redessiné quand elle change de taille. Décor discret derrière les champs, plus franc quand il s'anime. */
-  const PH_COUL=['#D32F2F','#E64A19','#F57C00','#FFA000','#FBC02D','#C0CA33','#7CB342','#43A047','#00897B','#00ACC1','#039BE5','#1E88E5','#3949AB','#5E35B1','#8E24AA'];
-  // points répartis sur une zone (grille irrégulière : couvre tout, sans paquets)
-  const grille=(W,y0,y1,n,g)=>{const h=Math.max(1,y1-y0),c=Math.max(2,Math.round(Math.sqrt(n*W/h))),l=Math.max(1,Math.ceil(n/c)),out=[];
-    for(let j=0;j<l;j++)for(let i=0;i<c;i++){const k=g+j*31+i*7;out.push([(i+.12+.76*rnd(k))*W/c,y0+(j+.12+.76*rnd(k+5))*h/l,k])}return out};
-  // classe d'animation + départ et durée propres à l'élément ; seul un élément du décor sur six environ s'anime (effet discret)
-  const ea=(a,c,k,d)=>a&&rnd(k+17)<.16?' class="'+c+'" style="animation-delay:-'+(rnd(k+3)*d).toFixed(2)+'s;animation-duration:'+(d*(.8+.45*rnd(k+9))).toFixed(2)+'s"':'';
-  const n2=v=>Math.round(v*10)/10;
-  const goutteP=(x,y,r)=>'M'+n2(x)+' '+n2(y-2.2*r)+'C'+n2(x-.2*r)+' '+n2(y-1.6*r)+' '+n2(x-r)+' '+n2(y-.9*r)+' '+n2(x-r)+' '+n2(y)+'A'+n2(r)+' '+n2(r)+' 0 0 0 '+n2(x+r)+' '+n2(y)+'C'+n2(x+r)+' '+n2(y-.9*r)+' '+n2(x+.2*r)+' '+n2(y-1.6*r)+' '+n2(x)+' '+n2(y-2.2*r)+'Z';
-  const eauBas=(W,H,bh)=>'<rect class="ev" x="0" y="'+bh+'" width="'+W+'" height="'+(H-bh)+'" fill="url(#scEau)"/>';
-  const bulles=(W,H,bh,a,n,g)=>grille(W,bh+10,H-6,n,g).map(([x,y,k])=>{const r=3+rnd(k+2)*7;return '<circle'+ea(a,'eb',k,3.2)+' cx="'+n2(x)+'" cy="'+n2(y)+'" r="'+n2(r)+'" fill="#fff" fill-opacity=".3" stroke="#fff" stroke-width="2"/>'}).join('');
-  const DECOR={
-    ph:(W,H,bh,a,n,ic)=>grille(W,bh+16,H-14,n,1).map(([x,y,k])=>'<path'+ea(a,'ed',k,2.2)+' d="'+goutteP(x,y,4+rnd(k+1)*4)+'" fill="'+PH_COUL[Math.floor(rnd(k)*15)]+'" opacity=".5"/>').join('')+
-      '<g'+(a?' class="eg"':'')+'>'+PH_COUL.map((c,i)=>'<rect x="'+n2(i*W/15)+'" y="'+(H-8)+'" width="'+n2(W/15+.6)+'" height="8" fill="'+c+'"/>').join('')+'</g>',
-    temp:(W,H,bh,a,n,ic)=>eauBas(W,H,bh)+grille(W,bh+14,H-8,n,2).map(([x,y,k])=>'<path'+ea(a,'eh',k,2.5)+' d="M'+n2(x-14)+' '+n2(y)+'q7-6 14 0t14 0" fill="none" stroke="'+(rnd(k)<.5?'#E57373':ic)+'" stroke-width="2.5" stroke-linecap="round" opacity=".5"/>').join(''),
-    air:(W,H,bh,a,n,ic)=>{let h=grille(W,bh+8,H-40,Math.max(3,Math.round(n/6)),3).map(([x,y,k])=>nuage(n2(x-30),n2(y),.7+rnd(k)*.6,.75,ea(a,'en',k,3.8))).join('');
-      h+=grille(W,bh+10,H-40,Math.round(n/2),4).map(([x,y,k])=>'<path'+ea(a,'ew',k,2)+' d="M'+n2(x-24)+' '+n2(y)+'h30c8 0 8-10 0-10" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".85"/>').join('');
-      h+=grille(W,bh+16,H*.6,Math.max(2,Math.round(n/8)),5).map(([x,y,k])=>'<path'+ea(a,'eo',k,2.6)+' d="M'+n2(x-9)+' '+n2(y)+'q4.5-6 9 0q4.5-6 9 0" fill="none" stroke="'+ic+'" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>').join('');
-      return h+'<path d="M0 '+H+'V'+(H-22)+'C'+n2(W*.2)+' '+(H-40)+' '+n2(W*.35)+' '+(H-10)+' '+n2(W*.55)+' '+(H-26)+'S'+n2(W*.85)+' '+(H-38)+' '+W+' '+(H-20)+'V'+H+'Z" fill="#7CB342" opacity=".28"/>'},
-    cond:(W,H,bh,a,n,ic)=>eauBas(W,H,bh)+grille(W,bh+16,H-14,n,6).map(([x,y,k])=>rnd(k)<.22?
-        '<path'+ea(a,'ek',k,2)+' d="M'+n2(x+3)+' '+n2(y-10)+'l-7 10h6l-5 10 12-13h-6l5-7z" fill="#FFD54F" stroke="'+ic+'" stroke-width="1" opacity=".9"/>':
-        '<g'+ea(a,'ei',k,2.3)+'><circle cx="'+n2(x)+'" cy="'+n2(y)+'" r="10" fill="#fff" opacity=".8"/><text x="'+n2(x)+'" y="'+n2(y+5.5)+'" text-anchor="middle" font-size="16" font-weight="800" fill="'+ic+'">'+(rnd(k+4)<.5?'+':'−')+'</text></g>').join(''),
-    sal:(W,H,bh,a,n,ic)=>eauBas(W,H,bh)+grille(W,bh+16,H-12,n,7).map(([x,y,k])=>rnd(k)<.4?
-        '<path'+ea(a,'ex',k,2.8)+' d="M'+n2(x)+' '+n2(y-6)+'l6 6-6 6-6-6z" fill="#fff" stroke="'+ic+'" stroke-width="1.5" opacity=".85"/>':
-        '<text'+ea(a,'ei',k,2.3)+' x="'+n2(x)+'" y="'+n2(y)+'" text-anchor="middle" font-size="15" font-weight="800" fill="'+ic+'" opacity=".6">'+(rnd(k+4)<.5?'Na⁺':'Cl⁻')+'</text>').join(''),
-    o2:(W,H,bh,a,n,ic)=>eauBas(W,H,bh)+bulles(W,H,bh,a,n,8)+grille(W,bh+24,H-20,Math.max(2,Math.round(n/7)),9).map(([x,y,k])=>
-        '<g'+ea(a,'ei',k,2.4)+' opacity=".75"><circle cx="'+n2(x-7)+'" cy="'+n2(y)+'" r="9" fill="#fff" stroke="'+ic+'" stroke-width="2"/><circle cx="'+n2(x+7)+'" cy="'+n2(y)+'" r="9" fill="#fff" stroke="'+ic+'" stroke-width="2"/><text x="'+n2(x-7)+'" y="'+n2(y+4)+'" text-anchor="middle" font-size="10" font-weight="800" fill="'+ic+'">O</text><text x="'+n2(x+7)+'" y="'+n2(y+4)+'" text-anchor="middle" font-size="10" font-weight="800" fill="'+ic+'">O</text></g>').join(''),
-    o2b:(W,H,bh,a,n,ic)=>eauBas(W,H,bh)+bulles(W,H,bh,a,Math.round(n*1.5),10),
-    turb:(W,H,bh,a,n,ic)=>'<rect x="0" y="'+bh+'" width="'+W+'" height="'+(H-bh)+'" fill="url(#insTurb)" opacity=".55"/><rect class="ev" x="0" y="'+bh+'" width="'+W+'" height="'+(H-bh)+'" fill="url(#scBoue)"/>'+
-      grille(W,bh+8,H-6,Math.round(n*2.2),11).map(([x,y,k])=>{const f=(y-bh)/(H-bh);return '<circle'+ea(a,'ep',k,2.8)+' cx="'+n2(x)+'" cy="'+n2(y)+'" r="'+n2(1.6+rnd(k+1)*2.6+f*1.5)+'" fill="'+ic+'" opacity="'+n2(.2+.45*f)+'"/>'}).join('')
-  };
-  const svgScene=(motif,ic,trait,W,H,bh,anim)=>{
-    const n=Math.max(10,Math.min(70,Math.round(W*(H-bh)/6000)));
-    return '<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" font-family="Barlow,Arial,sans-serif" color="'+ic+'">'+
-      (anim?styleAnim(Math.round(W*1.6)):'')+
-      '<defs><linearGradient id="scFond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+(trait||ic)+'" stop-opacity=".28"/><stop offset="1" stop-color="'+(trait||ic)+'" stop-opacity=".12"/></linearGradient>'+
-      '<linearGradient id="scEau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FA3D9" stop-opacity=".3"/><stop offset="1" stop-color="#4FA3D9" stop-opacity=".14"/></linearGradient>'+
-      '<linearGradient id="scBoue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A5A36" stop-opacity="0"/><stop offset="1" stop-color="#7A5A36" stop-opacity=".3"/></linearGradient>'+DEFS_ECLAT+'</defs>'+
-      '<rect width="'+W+'" height="'+H+'" fill="url(#scFond)"/>'+
-      '<g opacity="'+(anim?.85:.7)+'">'+DECOR[motif](W,H,bh,!!anim,n,ic)+'</g>'+
-      '<svg x="0" y="0" width="'+W+'" height="'+bh+'" viewBox="0 0 1200 100" preserveAspectRatio="xMidYMid slice">'+MOTIFS[motif](!!anim)+'</svg>'+
-      (anim?eclat(W,H,Math.round(W*.45)):'')+'</svg>';
-  };
   const EL_MOTIF={el_temp_surf:'temp',el_ph_surf:'ph',el_sal_surf:'sal',el_condus_surf:'cond',el_o2mg_surf:'o2',el_o2pc_surf:'o2b',el_turb_surf_1:'turb'};
-  const roBandes=typeof ResizeObserver==='function'?new ResizeObserver(()=>{clearTimeout(roBandes._t);roBandes._t=setTimeout(bandesParametres,120)}):null;
   function bandesParametres(){
-    const bh=matchMedia('(max-width:599px)').matches?64:80; // hauteur du bandeau (fiche-guidage.css)
     document.querySelectorAll('#insituCard .insituTable tr[data-famille]').forEach(tr=>{
       const id=Object.keys(PARAM_MOTIF).find(k=>tr.querySelector('#'+k));if(!id)return;
       const cs=getComputedStyle(tr),v=n=>cs.getPropertyValue(n).trim();
       const ic=v('--fam-ic'),trait=v('--fam-trait'),fond=v('--fam-fond');if(!ic||!fond)return;
-      if(roBandes&&!tr._ro){roBandes.observe(tr);tr._ro=1}
-      const W=Math.round(tr.offsetWidth),H=Math.round(tr.offsetHeight);if(W<40||H<bh+20)return; // carte masquée : dessinée quand elle apparaît
-      const t=tr._taille;if(tr.dataset.bande===id+ic+fond+bh&&tr._bandes&&t&&Math.abs(t[0]-W)<4&&Math.abs(t[1]-H)<4)return;
-      tr._taille=[W,H];
-      tr._bandes=[urlSvg(svgScene(PARAM_MOTIF[id],ic,trait,W,H,bh)),urlSvg(svgScene(PARAM_MOTIF[id],ic,trait,W,H,bh,true))];
-      tr.style.setProperty('background-image',tr._bandes[tr.dataset.anime==='1'?1:0],'important');
-      tr.dataset.bande=id+ic+fond+bh;if(tr.dataset.anime===undefined)tr.dataset.anime='';tr.classList.add('avecBande');
+      const cle=id+ic+fond;if(tr.dataset.bande===cle&&tr._bandes)return;
+      tr._bandes=[urlSvg(svgBande(PARAM_MOTIF[id],ic,trait,fond)),urlSvg(svgBande(PARAM_MOTIF[id],ic,trait,fond,true))];
+      tr.style.setProperty('background-image',tr._bandes[0],'important');
+      tr.dataset.bande=cle;tr.dataset.anime='';tr.classList.add('avecBande');
     });
     // EL - Suivi littoral : tableau à colonnes (surface / intermédiaire / fond) → une ligne-bandeau sur toute la largeur
     // au-dessus de chaque paramètre. Masquée par défaut (style en ligne) et affichée seulement par fiche-guidage.css,
     // pour que la fiche imprimée, qui ne lit que les lignes visibles, ne la voie jamais.
     document.querySelectorAll('#insituCard .elTable tbody tr[data-famille]').forEach(tr=>{
       const id=Object.keys(EL_MOTIF).find(k=>tr.querySelector('#'+k));if(!id)return;
-      let b=tr.previousElementSibling;
-      if(!b||!b.classList.contains('elBande')){
-        b=document.createElement('tr');b.className='guide elBande';b.style.display='none';b.setAttribute('aria-hidden','true');
-        const td=document.createElement('td');td.colSpan=tr.cells.length||5;b.appendChild(td);tr.before(b);b._ligne=tr;b.dataset.anime='';
-      }
+      const prec=tr.previousElementSibling;if(prec&&prec.classList.contains('elBande'))return;
       const cs=getComputedStyle(tr),v=n=>cs.getPropertyValue(n).trim();
-      const ic=v('--fam-ic'),trait=v('--fam-trait');if(!ic||!b.firstElementChild)return;
-      if(roBandes&&!tr._ro){roBandes.observe(tr);tr._ro=1}
-      // Un seul dessin pour le bandeau et toute la ligne du paramètre : chaque case en montre sa part
-      const td=b.firstElementChild,r0=td.getBoundingClientRect(),W=Math.round(r0.width),eh=Math.round(r0.height),H=Math.round(tr.getBoundingClientRect().bottom-r0.top);
-      if(W<40||eh<20||H<eh+20)return;
-      const t=b._taille;if(b._bandes&&b.dataset.bande===id+ic&&t&&Math.abs(t[0]-W)<4&&Math.abs(t[1]-H)<4&&Math.abs(t[2]-eh)<2)return;
-      b._taille=[W,H,eh];b.dataset.bande=id+ic;b._ligne=tr;
-      b._bandes=[urlSvg(svgScene(EL_MOTIF[id],ic,trait,W,H,eh)),urlSvg(svgScene(EL_MOTIF[id],ic,trait,W,H,eh,true))];
-      b._cibles=[td,...tr.cells];
-      b._cibles.forEach(c=>{const r=c.getBoundingClientRect();
-        c.style.setProperty('background-size',W+'px '+H+'px','important');c.style.setProperty('background-repeat','no-repeat','important');
-        c.style.setProperty('background-position',Math.round(r0.left-r.left)+'px '+Math.round(r0.top-r.top)+'px','important');
-        c.style.setProperty('background-image',b._bandes[b.dataset.anime==='1'?1:0],'important')});
+      const ic=v('--fam-ic'),trait=v('--fam-trait');if(!ic)return;
+      const b=document.createElement('tr');b.className='guide elBande';b.style.display='none';b.setAttribute('aria-hidden','true');
+      const td=document.createElement('td');td.colSpan=tr.cells.length||5;
+      b._bandes=[urlSvg(svgBande(EL_MOTIF[id],ic,trait,'')),urlSvg(svgBande(EL_MOTIF[id],ic,trait,'',true))];b._ligne=tr;b.dataset.anime='';
+      td.style.backgroundImage=b._bandes[0];b.appendChild(td);tr.before(b);
     });
     majBandes();
   }
@@ -840,9 +762,9 @@
     const dedans=tr=>!!ae&&ae!==document.body&&tr.contains(ae);
     const rempli=tr=>[...tr.querySelectorAll('input:is([type=number],[type=text],:not([type]))')].some(e=>String(e.value||'').trim()!=='');
     const choisi=tr=>{const m=tr.querySelector('select[id^="imode_"]');return m?(!!m.value&&m.value!=='non mesuré'):rempli(tr)};
-    const poser=(el,cibles,actif)=>{if(!el._bandes)return;const v=actif?'1':'';if(el.dataset.anime===v)return;el.dataset.anime=v;cibles.forEach(c=>c.style.setProperty('background-image',el._bandes[actif?1:0],'important'))};
-    document.querySelectorAll('#insituCard .insituTable tr.avecBande').forEach(tr=>poser(tr,[tr],ok&&(dedans(tr)||choisi(tr))));
-    document.querySelectorAll('#insituCard .elBande').forEach(b=>{const tr=b._ligne;if(tr&&b._cibles)poser(b,b._cibles,ok&&(dedans(tr)||rempli(tr)))});
+    const poser=(el,cible,actif)=>{if(!el._bandes)return;const v=actif?'1':'';if(el.dataset.anime===v)return;el.dataset.anime=v;cible.style.setProperty('background-image',el._bandes[actif?1:0],'important')};
+    document.querySelectorAll('#insituCard .insituTable tr.avecBande').forEach(tr=>poser(tr,tr,ok&&(dedans(tr)||choisi(tr))));
+    document.querySelectorAll('#insituCard .elBande').forEach(b=>{const tr=b._ligne;if(tr&&b.firstElementChild)poser(b,b.firstElementChild,ok&&(dedans(tr)||rempli(tr)))});
   }
   ['focusin','focusout','change','input','click'].forEach(t=>document.addEventListener(t,e=>{if(e.target?.closest?.('#insituCard'))requestAnimationFrame(majBandes)},true));
 

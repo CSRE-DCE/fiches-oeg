@@ -1003,16 +1003,10 @@ label.radio:has(input:checked),.choixRapides .choix.on,
 /* Mesures in situ : pictogramme du paramètre sans case blanche derrière */
 #insituCard .insituTable tbody tr[data-famille]>td:first-child>.picParamBox,#insituCard tr[data-famille] .picParamBox{background:none!important;box-shadow:none!important;border-radius:0}
 #insituCard .insituTable tbody tr[data-famille]>td:first-child>.picParamBox .pic{width:38px;height:38px}
-/* Mesures in situ : dessin du paramètre sur toute sa carte (image de fond à la taille exacte de la carte, posée par
-   saisie-plus.js) : motif du bandeau en haut, décor qui continue jusqu'en bas derrière les champs */
-#insituCard .insituTable tbody tr.avecBande{padding-top:92px;background-repeat:no-repeat!important;background-position:0 0!important;background-size:100% 100%!important}
-@media(max-width:599px){#insituCard .insituTable tbody tr.avecBande{padding-top:76px}}
-/* Paramètre qui devient sélectionné : la carte lance un halo à sa couleur */
-@media screen and (prefers-reduced-motion:no-preference){
-  #insituCard .insituTable tbody tr.avecBande[data-anime="1"]{animation:bandeHalo .8s cubic-bezier(.2,.7,.2,1)}
-  @keyframes bandeHalo{0%{outline:3px solid var(--fam-trait);outline-offset:0}100%{outline:3px solid transparent;outline-offset:14px}}
-}
-/* EL - Suivi littoral : bandeau illustré au-dessus de chaque paramètre ; son dessin continue sous toute la ligne du paramètre (saisie-plus.js) */
+/* Mesures in situ : bandeau illustré en haut de la carte de chaque paramètre (image de fond posée par saisie-plus.js) */
+#insituCard .insituTable tbody tr.avecBande{padding-top:92px;background-repeat:no-repeat!important;background-position:top center!important;background-size:100% 80px!important}
+@media(max-width:599px){#insituCard .insituTable tbody tr.avecBande{padding-top:76px;background-size:100% 64px!important}}
+/* EL - Suivi littoral : bandeau illustré sur toute la largeur au-dessus de chaque paramètre */
 #insituCard .elTable tr.elBande{display:table-row!important}
 #insituCard .elTable tr.elBande>td{height:64px;padding:0!important;border:0!important;background-repeat:no-repeat;background-position:center;background-size:cover}
 #insituCard .elTable tbody tr.elBande+tr>td{border-top:0}
