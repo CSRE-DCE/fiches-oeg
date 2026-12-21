@@ -1580,6 +1580,26 @@ const rec=(id,upd,extra={})=>({id,network:'RCO',station:'ST'+id,date:'2026-10-01
     ok(ex.length===0,'aucune erreur JavaScript (aperçu du CRT consolidé) '+JSON.stringify(ex));
     await cx.close();
   }
+  // --- AM : une application par organisme (habillage organismes/<code>/, appli commune) ---
+  {
+    const cx=await browser.newContext({serviceWorkers:'block'});await cx.route('https://unpkg.com/**',r=>r.abort());
+    // Charte d'essai du prestataire : bleu remplacé par du rouge
+    await cx.route('**/organismes/hydreco/theme.css',r=>r.fulfill({contentType:'text/css',body:'@media screen{:root{--oeg-bleu:#C00000}}'}));
+    const p=await cx.newPage();const ex=[];p.on('pageerror',e=>ex.push(e.message));p.on('dialog',d=>d.accept());
+    await p.goto('http://localhost:8765/');await p.evaluate(()=>window.OEGRecordsReady);
+    ok(await p.evaluate(()=>!document.documentElement.dataset.organisme&&!document.querySelector('link[href*="organismes/"]')&&/Office de l'Eau/.test(document.querySelector('.top .h1Suite').textContent)),'sans organisme : application OEG inchangée');
+    await p.goto('http://localhost:8765/organismes/hydreco/');await p.waitForURL(/org=hydreco/);await p.evaluate(()=>window.OEGRecordsReady);await p.waitForTimeout(600);
+    const h=await p.evaluate(()=>({org:document.documentElement.dataset.organisme,suite:document.querySelector('.top .h1Suite').textContent,title:document.title,man:document.querySelector('link[rel="manifest"]').getAttribute('href'),brand:getComputedStyle(document.documentElement).getPropertyValue('--brand').trim(),tab:getComputedStyle(document.querySelector('.tabs button.active')).backgroundColor}));
+    ok(h.org==='hydreco'&&/HYDRECO/.test(h.suite)&&/HYDRECO/.test(h.title)&&h.man==='organismes/hydreco/manifest.json'&&h.tab==='rgb(192, 0, 0)','adresse organismes/hydreco/ : appli commune aux couleurs du prestataire (nom, titre, appli installée, couleurs) '+JSON.stringify(h));
+    await p.evaluate(()=>{selectNetwork('RCO');for(const id of ['session','activity','station']){const s=$(id);if(!s||s.closest('.hide'))continue;const o=[...s.options].find(o=>o.value);if(o){s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}))}}});await p.waitForTimeout(400);
+    ok(await p.evaluate(()=>$('org').value)==='HYDRECO','nouvelle fiche : organisme préleveur HYDRECO proposé');
+    await p.goto('http://localhost:8765/');await p.evaluate(()=>window.OEGRecordsReady);
+    ok(await p.evaluate(()=>document.documentElement.dataset.organisme==='hydreco'),'organisme retenu par la tablette à la réouverture');
+    await p.goto('http://localhost:8765/?org=oeg');await p.evaluate(()=>window.OEGRecordsReady);
+    ok(await p.evaluate(()=>!document.documentElement.dataset.organisme&&!localStorage.getItem('oeg_organisme')),'?org=oeg : retour à l’application OEG');
+    ok(ex.length===0,'aucune erreur JavaScript (application par organisme) '+JSON.stringify(ex));
+    await cx.close();
+  }
   // --- E : service worker réel (version.js, cache hors-ligne) ---
   const ctx2=await browser.newContext();
   await ctx2.route('https://unpkg.com/**',r=>r.abort());

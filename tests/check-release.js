@@ -16,7 +16,7 @@ const errors = [];
 const fail = m => errors.push(m);
 
 // 1) Syntaxe des fichiers JavaScript
-const jsFiles = ['sw.js', 'version.js', ...fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js')).map(f => 'js/' + f)];
+const jsFiles = ['sw.js', 'version.js', 'organismes/organisme.js', ...fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js')).map(f => 'js/' + f)];
 for (const f of jsFiles) {
   try { execFileSync(process.execPath, ['--check', path.join(ROOT, f)], { stdio: 'pipe' }); }
   catch (e) { fail(`Erreur de syntaxe dans ${f} :\n${String(e.stderr || e.message).trim()}`); }

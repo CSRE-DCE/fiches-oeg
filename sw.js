@@ -13,6 +13,7 @@
 importScripts('./version.js');
 const CACHE_VERSION = 'oeg-build-' + self.OEG_BUILD;
 const APP_SHELL = [
+  './organismes/organisme.js',
   './',
   './index.html',
   './styles.css',

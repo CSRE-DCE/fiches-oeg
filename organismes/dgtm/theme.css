@@ -1,0 +1,21 @@
+/* Charte graphique — DGTM
+ * À remplir par le prestataire : remplacez les couleurs ci-dessous par celles de votre charte (codes hexadécimaux).
+ * Écran seulement : la fiche imprimée et le CRT restent à la charte OEG. Ne modifiez que ce dossier.
+ * Valeurs de départ = charte OEG.
+ */
+@media screen{
+:root{
+  --oeg-bleu:#003D7A;       /* couleur principale : titres, boutons, onglet actif */
+  --oeg-turquoise:#00AC9F;  /* couleur d'accent : illustrations, contours, intertitres */
+  --oeg-ciel:#AFDDF0;       /* fonds légers */
+  --oeg-vert-eau:#60BDB2;
+  --oeg-cyan:#00B0EA;
+  --oeg-lime:#A1BF1A;
+  --degrade:linear-gradient(135deg,var(--oeg-bleu),var(--oeg-turquoise));
+  /* Teintes de fond (facultatif) */
+  --fond-page:#E6ECF2;
+  --filet:#C7D4E2;
+  /* Police (facultatif) : ajoutez son fichier dans ce dossier et un @font-face, puis mettez-la en tête */
+  --police:Barlow,"Segoe UI",Roboto,Arial,sans-serif;
+}
+}
