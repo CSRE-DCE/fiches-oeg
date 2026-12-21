@@ -13,6 +13,7 @@
 importScripts('./version.js');
 const CACHE_VERSION = 'oeg-build-' + self.OEG_BUILD;
 const APP_SHELL = [
+  './organismes/organisme.js',
   './',
   './index.html',
   './styles.css',
@@ -45,6 +46,7 @@ const APP_SHELL = [
   './js/crt-access.js',
   './js/stations-map.js',
   './js/sync.js',
+  './js/compartiments-bio.js',
   './js/terrain.js'
 ];
 // Chargée si disponible au moment de l'installation ; son absence ne doit jamais

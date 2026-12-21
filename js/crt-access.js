@@ -213,6 +213,7 @@
         elMoyenEchSample:'Moyen d’échantillonnage',elConservationSample:'Conservation échantillon',elFiltreChloro:'Filtre chlorophylle',elVfChloro:'Volume filtré chlorophylle (mL)',
         specRef:'Référence / informations spécifiques'
       };
+      if(window.compBio)Object.assign(FIELD_LABELS,window.compBio.labels()); // compartiments Diat / IA / Ichtyofaune
       window.FIELD_LABELS_FR=FIELD_LABELS; // libellés repris par l’export Excel des fiches (quality.js)
       function getR(){return records.find(r=>String(r.id)===String(val('crtRecord')))}
       // Saisies du CRT (référence, date, rédacteur, préleveur, objet, conclusion, saison) mémorisées
@@ -229,7 +230,8 @@
       let metaTimer=null;
       function saveMetaFromForm(){
         const r=getR();if(!r)return;
-        const m={};Object.entries(META_FIELDS).forEach(([k,id])=>{const v=val(id).trim();if(v)m[k]=v});
+        // Blocs ajoutés au CRT (photos, paragraphes, tableaux) et textes modifiés : gardés
+        const old=custom.crtMeta[r.id]||{},m={};['blocs','textes'].forEach(k=>{if(old[k]&&Object.keys(old[k]).length)m[k]=old[k]});Object.entries(META_FIELDS).forEach(([k,id])=>{const v=val(id).trim();if(v)m[k]=v});
         if(Object.keys(m).length)custom.crtMeta[r.id]=m;else delete custom.crtMeta[r.id];
         if(metaTimer)clearTimeout(metaTimer);metaTimer=setTimeout(()=>saveLS(LSC,custom),400);
       }
@@ -251,7 +253,7 @@
       // Date ISO (aaaa-mm-jj ou aaaa-mm-jjThh:mm, saisie des champs date / datetime-local) → jj/mm/aaaa hh:mm
       function fmtDT(v){const s=String(v??'');const m=s.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}:\d{2}))?$/);return m?m[3]+'/'+m[2]+'/'+m[1]+(m[4]?' '+m[4]:''):s}
       // Clés affichées ailleurs dans le CRT (sédiments, individus de pêche) ou jamais imprimées
-      const skipKey=k=>k==='signature'||k==='signature2'||/^(rco|chimie)Sed/.test(k)||/^f_.+_\d+_[tp]$/.test(k);
+      const skipKey=k=>k==='signature'||k==='signature2'||/^(rco|chimie)Sed/.test(k)||/^f_.+_\d+_[tp]$/.test(k)||!!(window.compBio&&window.compBio.isKey(k));
       const blank=x=>x==null||x===''||x===false||(typeof x==='string'&&!x.trim());
       function fmt(v){if(blank(v))return '—';if(v===true)return 'Oui';if(Array.isArray(v)){const a=v.filter(x=>!blank(x));return a.length?a.map(fmt).join(' ; '):'—'}if(typeof v==='object')return Object.entries(v).filter(([k,x])=>!blank(x)&&!skipKey(k)).map(([k,x])=>'<div><b>'+esc(FIELD_LABELS[k]||k)+'</b> : '+fmt(x)+'</div>').join('')||'—';return esc(fmtDT(String(v).trim()))}
       function num(v){if(v===''||v==null)return null;const n=Number(String(v).replace(',','.'));return Number.isFinite(n)?n:null} // vide = absent (et non 0)
@@ -292,7 +294,8 @@
         }
         v.push('Eau');
         if(r.network==='Chimie'&&s.chimieSed==='Oui')v.push('Sédiments');
-        if(r.network==='BIO'&&Object.entries(sp).some(([k,x])=>/^(fish|f_)/.test(k)&&!blank(x)))v.push('Biote (poissons)');
+        if(r.network==='BIO'&&window.compBio)v.push(...window.compBio.realises(r));
+        else if(r.network==='BIO'&&Object.entries(sp).some(([k,x])=>/^(fish|f_)/.test(k)&&!blank(x)))v.push('Biote (poissons)');
         return v.join(' · ');
       }
       function header(code,r,label){return '<div class="crtPageHead"><div class="crtPageHeadLeft"><img src="'+esc((window.oegLogoDocs&&window.oegLogoDocs())||'img/logo-oeg.png')+'" class="crtPageLogo" alt="OEG"><span>'+esc(label||'RAPPORT DE TERRAIN')+'</span></div><div class="crtPageHeadRight"><b>'+esc(code)+' — '+esc(r.station)+'</b><br><span class="crtSmall">'+esc(r.network||'—')+' · '+esc(frDate(r.date))+' · '+esc(r.session||'—')+'</span></div></div>'}
@@ -505,6 +508,7 @@
         const items=[
           ['📍','Station & localisation','Identification, accès, carte, photographies'+(r.network==='EL'?'':', schéma du lieu')],
           ['🧪','Mesures & échantillonnage','Conditions de terrain, mesures in situ, matériel de mesure, '+(r.network==='ESO'?'ouvrage et purge, ':'')+'échantillonnage, transport'+(hasChloro?', chlorophylle':'')+', traçabilité'],
+          ...(window.compBio&&window.compBio.realises(r).length?[['🔬','Compartiments biologiques',window.compBio.realises(r).join(', ')+' : prélèvements, substrats, passages']]:[]),
           ['📋','Observations & validation','Contrôle qualité, observations, données complémentaires'+(hasSed?', sédiments':'')+', non-conformités, conclusion et validation'],
         ];
         return '<div class="crtSommaireList">'+items.map((it,i)=>'<div class="crtSommaireItem"><span class="crtSommaireIcon">'+it[0]+'</span><div><b>'+(i+2)+'. '+esc(it[1])+'</b><br><span class="crtSmall">'+esc(it[2])+'</span></div></div>').join('')+'</div>';
@@ -703,7 +707,8 @@
         const open=list.filter(n=>n.status!=='Clôturée').length;
         return '<h2>⚠️ Non-conformités</h2>'+(open?'<p class="crtSmall"><b>'+open+' non-conformité(s) non clôturée(s) à la date du rapport.</b></p>':'')+'<table class="crtTable"><thead><tr><th>Gravité</th><th>Statut</th><th>Catégorie / description</th><th>Action immédiate</th><th>Action corrective</th><th>Échéance</th></tr></thead><tbody>'+list.map(n=>'<tr><td>'+cell(n.severity)+'</td><td>'+cell(n.status)+'</td><td>'+(blank(n.category)?'':'<b>'+esc(n.category)+'</b><br>')+cell(n.description)+'</td><td>'+cell(n.immediate)+'</td><td>'+cell(n.corrective)+'</td><td>'+cell(n.dueDate)+'</td></tr>').join('')+'</tbody></table>';
       }
-      function buildFicheHtml(r){
+      function buildFicheHtml(r){return buildFicheHtmlCore(r).split('<section class="crtPage').join('<section data-rid="'+esc(r.id)+'" class="crtPage')}
+      function buildFicheHtmlCore(r){
         const nonRealise=r.prelevementRealise==='Non';
         // Station : celle de même code que la station enregistrée dans la fiche (deux réseaux peuvent
         // avoir une station du même nom). Les ESO n'ont pas de code SANDRE mais un code BSS, et une
@@ -727,7 +732,8 @@
           '<section class="crtPage" data-report="'+esc(code)+' — '+esc(r.station)+'">'+header(code,r,'SOMMAIRE')+'<h2>📖 Sommaire du rapport</h2>'+sommaire(r)+'</section>'+
           '<section class="crtPage" data-report="'+esc(code)+' — '+esc(r.station)+'">'+header(code,r,'STATION · LOCALISATION')+'<h2>🆔 Identification de la station</h2>'+kvTable([[codeLabel,code],['Réseau',netLabel(r.network)||r.network],[bassinLabel,bassin],['Marché',m.m],['Date',frDate(r.date)],r.prelevementRealise==='Non'?['Heure de passage',r.heurePassage||r.heureDebut||'—']:['Horaires',(r.heureDebut||'—')+' – '+(r.heureFin||'—')],eso?['Type de point',station.type_point||si.type_point]:null,eso?['Aquifère',station.aquifere||si.aquifere]:null])+'<h2>🚗 Description / accès</h2><p class="crtSmall">'+esc(desc||'Description à compléter dans les données station.')+'</p><div class="accessGrid"><div><b>Accessibilité</b><br>'+starRating(access.difficulte||station.difficulte)+'</div><div><b>Moyens</b><br>'+(modes.length?modes.map(x=>transportIcon(x)+' '+esc(x)).join(' · '):'—')+'</div><div><b>Départ / base</b><br>'+esc(access.pointDepart||'—')+'</div><div><b>Consignes</b><br>'+esc(access.etapes||'—')+'</div></div><h2>🗺️ Localisation</h2><div class="crtMapPlaceholder">'+(navigator.onLine?locationMap(mapPoints):'')+'<div class="crtMapFallback"'+(navigator.onLine?' hidden':'')+'>'+locationSvg(ll||llTerrain)+'</div></div><p class="crtSmall">'+(mapLink||'Coordonnées non disponibles')+(mapPoints.length?' · © contributeurs OpenStreetMap':'')+'</p>'+(mapPoints.length>1?'<p class="crtSmall"><span style="color:#003D7A;font-weight:800">● Théorique</span> = position de référence de la station · <span style="color:#00AC97;font-weight:800">● Terrain</span> = position GPS relevée sur place'+(r.ecartM?' (écart mesuré : '+esc(r.ecartM)+')':'')+'</p>':'')+'<h2>📷 Photographies</h2>'+photoHtml(r)+(r.network==='EL'||nonRealise?'':'<h2>✏️ Schéma de station</h2><div class="crtSchema">'+(r.dessin?'<img src="'+esc(r.dessin)+'" alt="Schéma du lieu d’échantillonnage">':'<span class="crtSmall">Aucun schéma enregistré.</span>')+'</div>')+'</section>'+
           (nonRealise?'<section class="crtPage" data-report="'+esc(code)+' — '+esc(r.station)+'">'+header(code,r,'PRÉLÈVEMENT NON RÉALISÉ')+'<h2>⛔ Prélèvement non réalisé</h2><div class="crtDraftBand" style="margin-top:2mm">PRÉLÈVEMENT NON RÉALISÉ</div><h3>Motif</h3><div class="crtComment">'+esc(String(r.obs||'').trim()||'Motif non renseigné')+'</div>'+kvTable([['Date de la visite',frDate(r.date)],['Heure de passage',r.heurePassage||r.heureDebut||'—'],['Préleveur(s)',(r.preleveurs||[]).join(', ')],['Coordonnées terrain (X / Y)',(r.xTerrain||'—')+' / '+(r.yTerrain||'—')+(r.projection?' ('+r.projection+')':'')],['Écart au point théorique',r.ecartM],['Photographies',String((r.photos||[]).length)]])+'</section>':'<section class="crtPage" data-report="'+esc(code)+' — '+esc(r.station)+'">'+header(code,r,'MESURES · ÉCHANTILLONNAGE')+'<h2>🌦️ Conditions de terrain</h2><div class="crtTwoCol"><div>'+fmtConditions(r.conditions,r.network)+'</div><div><b>Saison</b><br>'+esc(season)+'<br><br><b>Matrice(s)</b><br>'+esc(matrix(r))+elMaritime+'</div></div><h2>📊 Visualisation des données in situ</h2>'+graphBlock+historyBlock(r,ins)+equipmentSection(r)+(eso?esoSection(sample):'')+sampleSection(r,sample)+chloroBlock+traceSection(r)+'</section>')+
-          '<section class="crtPage" data-report="'+esc(code)+' — '+esc(r.station)+'">'+header(code,r,'OBSERVATIONS · VALIDATION')+(nonRealise?(String(r.comment||'').trim()?'<h2>📝 Commentaires</h2><div class="crtComment">'+esc(String(r.comment).trim())+'</div>':''):qualitySection(r)+obsSection(r)+'<h2>➕ Données complémentaires</h2><div>'+fmt(r.specific||{})+'</div>'+fishTable(r.specific)+(r.network==='Chimie'?sedimentSection(sample,'chimie'):r.network==='RCO'?sedimentSection(sample,'rco'):''))+ncSection(r)+'<h2>✅ Conclusion / synthèse</h2><div class="crtComment">'+(cm.conclusion?esc(cm.conclusion):synthesis(r,ins,sample))+'</div><h2>🖊️ Validation</h2><table class="crtTable"><tr><th>Rédacteur</th><td>'+esc(cm.author||'—')+'</td><th>Statut</th><td>'+esc(r.lifecycle?.status||'—')+'</td></tr><tr class="crtSignRow"><th>Signataire de la fiche terrain</th><td>'+esc(r.signName||'—')+'</td><th>Signature</th><td>'+(r.signature?'<img class="crtSignature" src="'+esc(r.signature)+'" alt="Signature">':'<span class="crtSmall">Non signée</span>')+'</td></tr>'+((r.signName2||r.signature2)?'<tr class="crtSignRow"><th>Second signataire</th><td>'+esc(r.signName2||'—')+'</td><th>Signature</th><td>'+(r.signature2?'<img class="crtSignature" src="'+esc(r.signature2)+'" alt="Signature">':'<span class="crtSmall">Non signée</span>')+'</td></tr>':'')+((r.lifecycle?.validatedBy||r.lifecycle?.validatedAt)?'<tr><th>'+(r.lifecycle?.status==='Rejetée'?'Rejetée par':r.lifecycle?.status==='Validée'?'Validée par':'Validation antérieure (fiche modifiée depuis) par')+'</th><td>'+esc(r.lifecycle?.validatedBy||'—')+'</td><th>Le</th><td>'+esc(frDate(r.lifecycle?.validatedAt))+'</td></tr>'+(r.lifecycle?.validationComment?'<tr><th>Commentaire de validation</th><td colspan="3">'+esc(r.lifecycle.validationComment)+'</td></tr>':''):'')+'<tr><th>Organisme</th><td>'+esc(r.organisme||'—')+'</td><th>Référence</th><td>'+esc(cm.ref||'—')+'</td></tr><tr><th>Date du rapport</th><td colspan="3">'+esc(reportDate(r))+'</td></tr><tr><th>Identifiant fiche</th><td colspan="3" class="crtTraceId">'+esc(r.id||'—')+'</td></tr><tr><th>Version applicative</th><td colspan="3">'+esc(r.appBuild||'non enregistrée (fiche antérieure à ce suivi)')+'</td></tr></table><p class="crtSmall">Cet identifiant permet de retrouver la fiche source dans l’application (onglet « Liste des fiches »).</p><div class="crtLegendBlock"><b>Référentiel graphique</b><br><span class="crtSmall">Les valeurs, niveaux, unités et codes appareils affichés dans ce CRT proviennent de la fiche terrain enregistrée. Aucune donnée n’est recalculée hormis la moyenne des trois mesures de turbidité lorsque celle-ci est disponible ; les valeurs numériques sont arrondies à deux décimales. Les codes SANDRE sont accompagnés de leur libellé.</span></div></section>';
+          (nonRealise||!window.compBio?'':window.compBio.crtPages(r,{esc,cell,kvTable,frDate,dt:fmtDT,page:(label,inner)=>'<section class="crtPage" data-report="'+esc(code)+' — '+esc(r.station)+'">'+header(code,r,label)+inner+'</section>'}))+
+          '<section class="crtPage" data-report="'+esc(code)+' — '+esc(r.station)+'">'+header(code,r,'OBSERVATIONS · VALIDATION')+(nonRealise?(String(r.comment||'').trim()?'<h2>📝 Commentaires</h2><div class="crtComment">'+esc(String(r.comment).trim())+'</div>':''):qualitySection(r)+obsSection(r)+'<h2>➕ Données complémentaires</h2><div>'+fmt(r.specific||{})+'</div>'+(window.compBio?'':fishTable(r.specific))+(r.network==='Chimie'?sedimentSection(sample,'chimie'):r.network==='RCO'?sedimentSection(sample,'rco'):''))+ncSection(r)+'<h2>✅ Conclusion / synthèse</h2><div class="crtComment">'+(cm.conclusion?esc(cm.conclusion):synthesis(r,ins,sample))+'</div><h2>🖊️ Validation</h2><table class="crtTable"><tr><th>Rédacteur</th><td>'+esc(cm.author||'—')+'</td><th>Statut</th><td>'+esc(r.lifecycle?.status||'—')+'</td></tr><tr class="crtSignRow"><th>Signataire de la fiche terrain</th><td>'+esc(r.signName||'—')+'</td><th>Signature</th><td>'+(r.signature?'<img class="crtSignature" src="'+esc(r.signature)+'" alt="Signature">':'<span class="crtSmall">Non signée</span>')+'</td></tr>'+((r.signName2||r.signature2)?'<tr class="crtSignRow"><th>Second signataire</th><td>'+esc(r.signName2||'—')+'</td><th>Signature</th><td>'+(r.signature2?'<img class="crtSignature" src="'+esc(r.signature2)+'" alt="Signature">':'<span class="crtSmall">Non signée</span>')+'</td></tr>':'')+((r.lifecycle?.validatedBy||r.lifecycle?.validatedAt)?'<tr><th>'+(r.lifecycle?.status==='Rejetée'?'Rejetée par':r.lifecycle?.status==='Validée'?'Validée par':'Validation antérieure (fiche modifiée depuis) par')+'</th><td>'+esc(r.lifecycle?.validatedBy||'—')+'</td><th>Le</th><td>'+esc(frDate(r.lifecycle?.validatedAt))+'</td></tr>'+(r.lifecycle?.validationComment?'<tr><th>Commentaire de validation</th><td colspan="3">'+esc(r.lifecycle.validationComment)+'</td></tr>':''):'')+'<tr><th>Organisme</th><td>'+esc(r.organisme||'—')+'</td><th>Référence</th><td>'+esc(cm.ref||'—')+'</td></tr><tr><th>Date du rapport</th><td colspan="3">'+esc(reportDate(r))+'</td></tr><tr><th>Identifiant fiche</th><td colspan="3" class="crtTraceId">'+esc(r.id||'—')+'</td></tr><tr><th>Version applicative</th><td colspan="3">'+esc(r.appBuild||'non enregistrée (fiche antérieure à ce suivi)')+'</td></tr></table><p class="crtSmall">Cet identifiant permet de retrouver la fiche source dans l’application (onglet « Liste des fiches »).</p><div class="crtLegendBlock"><b>Référentiel graphique</b><br><span class="crtSmall">Les valeurs, niveaux, unités et codes appareils affichés dans ce CRT proviennent de la fiche terrain enregistrée. Aucune donnée n’est recalculée hormis la moyenne des trois mesures de turbidité lorsque celle-ci est disponible ; les valeurs numériques sont arrondies à deux décimales. Les codes SANDRE sont accompagnés de leur libellé.</span></div></section>';
       }
       // Tuile de fond de carte indisponible (hors connexion, réseau coupé) : on remplace la carte par
       // la carte schématique de la Guyane plutôt que d'imprimer un cadre vide.
@@ -778,10 +784,80 @@
           setTimeout(()=>document.title=oldTitle,1500);
         });
       }
+      // ---- CRT modifiable par le prestataire ----
+      // Aperçu d'une fiche : « + » entre deux blocs pour insérer un paragraphe, une photo ou un tableau à cet
+      // endroit ; les commentaires sont modifiables. Le tout est mémorisé par fiche dans custom.crtMeta[id]
+      // (blocs : {clé du bloc précédent: [{t:'p',x} | {t:'img',src,leg} | {t:'tab',rows}]}, textes : {clé: texte}).
+      // CRT consolidé : blocs repris, sans outils. Impression : outils et blocs vides masqués.
+      function crtEdition(box,editable){
+        const groups={};box.querySelectorAll('.crtPage[data-rid]').forEach(p=>{(groups[p.dataset.rid]=groups[p.dataset.rid]||[]).push(p)});
+        Object.entries(groups).forEach(([rid,pages])=>{
+          const m=custom.crtMeta[rid]||{},blocs=m.blocs||{},textes=m.textes||{};
+          const persist=()=>{const cur=custom.crtMeta[rid]||{};cur.blocs=blocs;cur.textes=textes;['blocs','textes'].forEach(k=>{if(!Object.keys(cur[k]).length)delete cur[k]});if(Object.keys(cur).length)custom.crtMeta[rid]=cur;else delete custom.crtMeta[rid];
+            try{saveLS(LSC,custom)}catch(e){toast('Enregistrement impossible : '+e.message)}};
+          let timer=null;const later=()=>{clearTimeout(timer);timer=setTimeout(persist,400)};
+          pages.forEach(page=>{
+            const label=(page.querySelector('.crtPageHead span')?.textContent||(page.classList.contains('crtCover')?'COUVERTURE':'PAGE')).trim();
+            const items=[];let titre='^',k=0;
+            items.push({key:label+'|^|0',el:null,parent:page.querySelector('.crtComp')||page,first:true});
+            const walk=parent=>[...parent.children].forEach(ch=>{
+              if(ch.classList.contains('crtPageHead'))return;
+              if(ch.classList.contains('crtComp')){walk(ch);return}
+              if(/^H[23]$/.test(ch.tagName)){titre=ch.textContent.trim().slice(0,60);k=0}else k++;
+              items.push({key:label+'|'+titre+'|'+k,el:ch});
+            });
+            walk(page);
+            items.forEach(it=>{
+              if(it.el&&it.el.classList.contains('crtComment')&&!it.el.closest('.crtCover')&&!/Conclusion/.test(it.key)){
+                if(textes[it.key]!=null)it.el.textContent=textes[it.key];
+                if(editable){it.el.contentEditable='true';it.el.classList.add('crtEditable');it.el.oninput=()=>{textes[it.key]=it.el.innerText;later()}}
+              }
+              const list=blocs[it.key]||[];
+              const zone=document.createElement('div');zone.className='crtBlocs';
+              list.forEach((b,i)=>{const el=blocHtml(b,editable,()=>later(),()=>{list.splice(i,1);if(!list.length)delete blocs[it.key];persist();render()});if(el)zone.appendChild(el)});
+              if(editable){
+                const a=document.createElement('div');a.className='crtAjout';
+                a.innerHTML='<button type="button" class="crtPlus" aria-label="Insérer un bloc ici" title="Insérer ici">+</button><span class="crtAjoutChoix hide"><button type="button" data-t="p">Paragraphe</button><button type="button" data-t="img">Photo</button><button type="button" data-t="tab">Tableau</button></span>';
+                a.querySelector('.crtPlus').onclick=()=>a.querySelector('.crtAjoutChoix').classList.toggle('hide');
+                a.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{
+                  const nb=b.dataset.t==='p'?{t:'p',x:''}:b.dataset.t==='img'?{t:'img',src:'',leg:''}:{t:'tab',rows:[['','',''],['','',''],['','','']]};
+                  (blocs[it.key]=blocs[it.key]||[]).push(nb);persist();render();
+                });
+                zone.appendChild(a);
+              }
+              if(!zone.children.length)return;
+              if(it.first){const head=it.parent.querySelector(':scope > .crtPageHead');head?head.after(zone):it.parent.prepend(zone)}
+              else it.el.after(zone);
+            });
+          });
+        });
+      }
+      function blocHtml(b,editable,changed,remove){
+        const vide=b.t==='p'?!String(b.x||'').trim():b.t==='img'?!b.src:!(b.rows||[]).some(r=>r.some(c=>String(c||'').trim()));
+        if(vide&&!editable)return null;
+        const w=document.createElement('div');w.className='crtBloc'+(vide?' crtBlocVide':'');
+        const outils=editable?'<div class="crtBlocOutils"><button type="button" data-x="del" aria-label="Retirer ce bloc">Retirer</button></div>':'';
+        if(b.t==='p'){w.innerHTML='<div class="crtComment crtBlocP"></div>'+outils;const d=w.firstChild;d.textContent=b.x||'';
+          if(editable){d.contentEditable='true';d.dataset.ph='Saisissez le texte…';d.oninput=()=>{b.x=d.innerText;w.classList.toggle('crtBlocVide',!b.x.trim());changed()}}}
+        else if(b.t==='img'){w.innerHTML='<figure class="crtBlocImg">'+(b.src?'<img alt="">':'')+'<figcaption></figcaption></figure>'+(editable?'<label class="crtBlocFichier">'+(b.src?'Changer la photo':'Choisir une photo')+' <input type="file" accept="image/*"></label>':'')+outils;
+          const img=w.querySelector('img');if(img)img.src=b.src;const fc=w.querySelector('figcaption');fc.textContent=b.leg||'';
+          if(editable){fc.contentEditable='true';fc.dataset.ph='Légende…';fc.oninput=()=>{b.leg=fc.innerText;changed()};
+            w.querySelector('input[type=file]').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{
+              const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+              b.src=c.toDataURL('image/jpeg',0.75);changed();render()};im.src=rd.result};rd.readAsDataURL(f)}}}
+        else{const rows=b.rows=(b.rows&&b.rows.length)?b.rows:[['']];
+          w.innerHTML='<table class="crtTable crtBlocTab"><tbody>'+rows.map((r,i)=>'<tr>'+r.map((c,j)=>i===0?'<th data-i="'+i+'" data-j="'+j+'"></th>':'<td data-i="'+i+'" data-j="'+j+'"></td>').join('')+'</tr>').join('')+'</tbody></table>'+(editable?'<div class="crtBlocOutils"><button type="button" data-x="row">+ Ligne</button><button type="button" data-x="col">+ Colonne</button><button type="button" data-x="del" aria-label="Retirer ce bloc">Retirer</button></div>':'');
+          w.querySelectorAll('[data-i]').forEach(c=>{c.textContent=rows[+c.dataset.i][+c.dataset.j]||'';if(editable){c.contentEditable='true';c.oninput=()=>{rows[+c.dataset.i][+c.dataset.j]=c.innerText;w.classList.toggle('crtBlocVide',!rows.some(r=>r.some(x=>String(x||'').trim())));changed()}}});
+          if(editable){w.querySelector('[data-x=row]').onclick=()=>{rows.push(rows[0].map(()=>''));changed();render()};w.querySelector('[data-x=col]').onclick=()=>{rows.forEach(r=>r.push(''));changed();render()}}}
+        const del=w.querySelector('[data-x=del]');if(del)del.onclick=remove;
+        return w;
+      }
       function render(){
         const r=getR(),box=$('crtPreviewBox');if(!r){box.innerHTML='<div class="hint">Sélectionnez une fiche puis cliquez sur « Aperçu du CRT ».</div>';return}
         box.innerHTML='<div class="crtReport">'+buildFicheHtml(r)+'</div>';
+        crtEdition(box,true);
         cropSchemas(box);
+        const t=$('crtApercuTitle');if(t)t.textContent='Aperçu';
       }
       // ---- CRT consolidé : compile en un seul fichier tous les CRT d'un même réseau/session ----
       function batchMatches(){
@@ -812,14 +888,24 @@
       refreshBatchNetworks();refreshBatchSessions();
       $('crtBatchNetwork').onchange=()=>{refreshBatchSessions()};
       $('crtBatchSession').onchange=updateBatchCount;
+      // CRT consolidé dans le cadre « Aperçu » (vérification avant impression) ; false si aucune fiche
+      function renderBatch(){
+        const matches=batchMatches();
+        if(!matches.length){toast('Aucune fiche à compiler pour ce réseau/cette session.');return false}
+        const box=$('crtPreviewBox');
+        box.innerHTML='<div class="crtReport">'+matches.map(buildFicheHtml).join('')+'</div>';
+        crtEdition(box,false);
+        cropSchemas(box);
+        const t=$('crtApercuTitle');if(t)t.textContent='Aperçu — CRT consolidé '+val('crtBatchNetwork')+' · '+val('crtBatchSession')+' ('+matches.length+' fiche'+(matches.length>1?'s':'')+')';
+        return true;
+      }
+      $('crtBatchPreview').onclick=()=>{
+        try{if(renderBatch())$('crtPreviewCard')?.scrollIntoView({behavior:'smooth',block:'start'})}
+        catch(e){console.error(e);toast('Erreur CRT consolidé : '+e.message)}
+      };
       $('crtBatchGenerate').onclick=()=>{
-        try{
-          const matches=batchMatches();
-          if(!matches.length)return toast('Aucune fiche à compiler pour ce réseau/cette session.');
-          const box=$('crtPreviewBox');
-          box.innerHTML='<div class="crtReport">'+matches.map(buildFicheHtml).join('')+'</div>';
-          printWhenReady('CRT_consolide_'+val('crtBatchNetwork')+'_'+val('crtBatchSession'));
-        }catch(e){console.error(e);toast('Erreur CRT consolidé : '+e.message)}
+        try{if(renderBatch())printWhenReady('CRT_consolide_'+val('crtBatchNetwork')+'_'+val('crtBatchSession'))}
+        catch(e){console.error(e);toast('Erreur CRT consolidé : '+e.message)}
       };
       $('crtPreview').onclick=render;
       $('crtGenerate').onclick=()=>{try{if(!getR())return toast('Sélectionnez une fiche');render();const r=getR(),box=$('crtPreviewBox');if(!box?.querySelector('.crtReport'))return toast('Aperçu CRT impossible : vérifiez la fiche sélectionnée.');printWhenReady('CRT_'+(r.station||'station')+'_'+(val('crtRef')||r.date||'rapport'))}catch(e){console.error(e);toast('Erreur CRT : '+e.message)}};

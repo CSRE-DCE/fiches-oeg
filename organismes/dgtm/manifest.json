@@ -1,0 +1,24 @@
+{
+  "name": "Fiches terrain DGTM",
+  "short_name": "Fiches DGTM",
+  "description": "Fiches terrain — DGTM (application de l'Office de l'Eau de Guyane)",
+  "start_url": "../../index.html?org=dgtm",
+  "scope": "../../",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#E6ECF2",
+  "theme_color": "#F8FAFB",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "../../img/icone-app-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "../../img/icone-app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

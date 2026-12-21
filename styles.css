@@ -356,3 +356,26 @@ body.nonRealise .schemaBlock{display:none!important}
 /* Avancement d'une campagne */
 .campOk{color:#21643a;font-weight:800}.campNr{color:#a3261f;font-weight:800}.campTodo{color:#9a5a00;font-weight:800}
 #campTable tr.camp_aFaire td{background:#fff8ec}
+/* Compartiments biologiques (js/compartiments-bio.js) */
+#compBio .compPart{border-top:1px dashed var(--line);margin-top:10px;padding-top:2px}.compPair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.compQuad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.compPair>*,.compQuad>*,.compDuo>*{min-width:0}
+.compDuo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.compBloc{border:1px solid var(--line);border-radius:12px;padding:2px 10px 10px}.compBloc h3{margin-top:8px}
+.compCompact{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.compCompact .field label{min-height:2.6em}
+.compScroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.compScroll .table input{min-width:56px}.compPhy th{white-space:nowrap}
+.compNa{background:repeating-linear-gradient(135deg,#fff 0 6px,#eef2f4 6px 8px)}.compAuto{background:#eef6f4;color:#4f6470;font-size:11px;font-style:italic;text-align:center}
+.compDel{border:0;background:#eef2f4;border-radius:8px;width:32px;height:32px;font-weight:800;color:var(--brand);cursor:pointer}.compAdd{margin:6px 0 4px}
+.compEdit td input{min-width:70px}.compCenter{text-align:center!important}.compOblig{color:var(--red)}
+.compRk{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--brand);color:#fff;font-size:11px;margin-left:6px}
+.compChips .chip{display:inline-flex;align-items:center;gap:6px}.compPicChip{display:inline-flex}.compPicChip .pic{width:20px;height:20px}
+.compMailleAdd{display:inline-flex;gap:6px;align-items:center}.compMailleNew{width:80px!important;padding:7px 8px!important}
+input.compPasCent{background:#fdf1e6!important;border-color:#e3a568!important;color:#8a4b00}
+@media(max-width:759px){.compDuo{grid-template-columns:1fr}}@media(max-width:699px){.compQuad{grid-template-columns:1fr 1fr}}@media(max-width:419px){.compCompact{grid-template-columns:1fr}}
+/* CRT : blocs ajoutés par le prestataire */
+.crtAjout{display:flex;gap:6px;align-items:center;margin:2px 0;opacity:.55}.crtAjout:hover,.crtAjout:focus-within{opacity:1}
+.crtPlus{border:1px dashed #9fb3b8;background:#fff;color:var(--brand);border-radius:50%;width:24px;height:24px;line-height:20px;font-weight:900;cursor:pointer;padding:0}
+.crtAjoutChoix{display:inline-flex;gap:6px}.crtAjoutChoix button,.crtBlocOutils button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer;color:var(--brand)}
+.crtBloc{margin:6px 0}.crtBlocOutils{display:flex;gap:6px;margin-top:4px}.crtBlocFichier{display:inline-block;font-size:11px;font-weight:700;color:var(--brand);margin:4px 0}
+.crtBlocImg{margin:0;text-align:center}.crtBlocImg img{max-width:100%;max-height:120mm;border-radius:4px}.crtBlocImg figcaption{font-size:11px;color:#4f6470;min-height:1.2em}
+[contenteditable=true]{outline:1px dashed #b9cfd4;outline-offset:2px;min-height:1.2em}[contenteditable=true]:empty::before{content:attr(data-ph);color:#9aa8ad}
+.crtBlocVide{opacity:.7}.crtDuo{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.crtNa{background:#f1f4f5}
+@media print{.crtAjout,.crtBlocOutils,.crtBlocFichier,.crtBlocVide{display:none!important}[contenteditable=true]{outline:0}}
+#fishTable .compSp{min-width:150px}

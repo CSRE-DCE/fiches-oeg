@@ -137,6 +137,8 @@
       return {blocking,warnings,fields};
     }
     if(!val('xT')||!val('yT')){warnings.push('Coordonnées terrain (X / Y) — utilisez le bouton GPS si possible');fields.push('xT','yT')}
+    // Compartiments biologiques : « Autre » choisi dans une liste sans le préciser (js/compartiments-bio.js)
+    if(window.compBio)window.compBio.autresManquants().forEach(a=>{blocking.push(a.label+' : « Autre » à préciser');fields.push(a.id)});
     measureInputs().forEach(i=>{
       const r=checkValue(i.id,i.value);if(!r||r.level==='ok')return;
       const line=`${describe(i.id)} = ${i.value} : ${r.text.replace(/^[❌⚠] /,'')}`;
