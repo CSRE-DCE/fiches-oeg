@@ -518,6 +518,9 @@
     adn:'<path d="M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9M9 6.5h6M9 17.5h6"/>',
     carte:'<path d="M3.5 6.5 9 4l6 2.5 5.5-2.5v13L15 19.5 9 17l-5.5 2.5z"/><path d="M9 4v13M15 6.5v13"/>',
     usine:'<path d="M3 20.5V11l5 3v-3l5 3v-3l5 3V4h3v16.5z"/><path d="M7 17.5h2M12 17.5h2"/>',
+    inconnu:'<circle cx="12" cy="12" r="8.5"/><path d="M9.7 9.6a2.4 2.4 0 1 1 3.3 2.2c-.6.3-1 .8-1 1.5v.5M12 16.5v.1"/>',
+    sinueux:'<path d="M5 21c0-5 7-3.5 7-9s7-4 7-9"/>',recalibre:'<path d="M8 3v18M16 3v18M5 6h3M5 12h3M5 18h3M16 6h3M16 12h3M16 18h3"/>',rectiligne:'<path d="M8.5 3v18M15.5 3v18"/>',
+    meandres:'<path d="M3 17c2.5 0 2.5-9 5-9s2.5 9 5 9 2.5-9 5-9h3"/>',ile:'<path d="M4 4c4 3 4 13 0 16M20 4c-4 3-4 13 0 16"/><ellipse cx="12" cy="12" rx="2.3" ry="4.5"/>',
     microscope:'<path d="M9 3.5h4M10 3.5v8h2v-8M7 20.5h11M11 11.5V14M15.5 20.5a6 6 0 0 0-3-10.5M9 17.5h5"/>'
   };
   const CHOIX5={'Ponctuel':'goutte','Composite':'gouttes','Autre':'autre','Direct':'direct','Seau / intermédiaire':'seau','Oui':'oui','Non':'non',
@@ -526,9 +529,12 @@
     'Chlorophylle':'feuille','Métaux':'metaux','Déjà présent dans le flacon':'flacon','Glacière + blocs eutectiques':'glaciere',
     'Autre, préciser':'autre','Autre:':'autre','Intermédiaire (benne à sédiments, pelle…)':'pelle','Drague manuelle':'pelle',
     'Benne de type « Van Veen »':'benne','Benne de type « Ekman »':'benne','Carottier':'carotte','< 2 mm':'grains','< 0,63 mm':'grainsFins',
-    'RGFG 95 / UTM 22N':'globe','RGFG 95 / UTM 21N':'globe'};
+    'RGFG 95 / UTM 22N':'globe','RGFG 95 / UTM 21N':'globe',
+    'Inconnu':'inconnu','Sinueux':'sinueux','Recalibré':'recalibre','Rectiligne':'rectiligne','Méandres':'meandres','Île':'ile','Éthanol':'pipette','Formol':'pipette'};
   // Intitulé → pictogramme (le premier motif qui correspond l'emporte : du plus précis au plus général)
-  const TITRES5=[[/^Code station/i,'code'],[/^Code masse d.eau/i,'goutte'],[/^Bassin/i,'carte'],[/^Statut/i,'version'],[/^Pressions/i,'usine'],[/^Opérateur/i,'batiment'],[/^Type d.échantillonnage|^Méthode d.échantillonnage/i,'flacon'],[/^Mode de prélèvement/i,'seau'],[/^Échantillons filtrés|^Mode de filtration|^Filtre|^Pré-traitement/i,'entonnoir'],
+  const TITRES5=[[/^Ichtyofaune/i,'poisson'],[/^Marnage/i,'vagues'],[/^Tracé du lit/i,'carte'],[/^Dépôt sur le fond/i,'sediment'],[/^Vitesse du courant/i,'debit'],[/^Faciès/i,'vagues'],
+    [/^Code étude|^Code échantillon/i,'code'],[/^Saison/i,'calendrier'],[/^Double prélèvement/i,'duplicata'],[/^Type de cours d.eau/i,'vagues'],[/^Substrats artificiels|^PEZSML/i,'repere'],[/^Matériel$/i,'outil'],
+    [/^Code station/i,'code'],[/^Code masse d.eau/i,'goutte'],[/^Bassin/i,'carte'],[/^Statut/i,'version'],[/^Pressions/i,'usine'],[/^Opérateur/i,'batiment'],[/^Type d.échantillonnage|^Méthode d.échantillonnage/i,'flacon'],[/^Mode de prélèvement/i,'seau'],[/^Échantillons filtrés|^Mode de filtration|^Filtre|^Pré-traitement/i,'entonnoir'],
     [/^Date de filtration/i,'calendrier'],[/^Heure de filtration/i,'horloge'],[/^Volume|^Vf /i,'eprouvette'],
     [/^Agents de conservation|fixateur/i,'pipette'],[/^ID échantillon|^Identification|^Référence|^Traçabilité/i,'code'],
     [/^Température|^Suivi (de la )?température/i,'thermo'],[/^Transporteur|^Transport|envoi au laboratoire|arrivée au laboratoire/i,'camion'],

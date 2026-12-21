@@ -97,6 +97,8 @@
   }
   function facultatif(e){
     if(FACULTATIFS.has(e.id))return true;
+    if(e.closest('.compAutre'))return false; // « Autre » à préciser : obligatoire
+    if(e.closest('.compOpt')&&!e.closest('.compReq'))return true; // tableaux des compartiments : remplis selon les passages
     if(condition(e.id))return false; // affiché parce que la réponse le demande : à remplir
     if(e.id==='obs')return !nonRealise(); // motif obligatoire quand le prélèvement n'est pas réalisé
     if(e.tagName==='TEXTAREA')return true;

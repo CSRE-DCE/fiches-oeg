@@ -1600,6 +1600,63 @@ const rec=(id,upd,extra={})=>({id,network:'RCO',station:'ST'+id,date:'2026-10-01
     ok(ex.length===0,'aucune erreur JavaScript (application par organisme) '+JSON.stringify(ex));
     await cx.close();
   }
+  // --- AN : compartiments biologiques (Diatomées, IA, Ichtyofaune) ---
+  {
+    const cx=await browser.newContext({serviceWorkers:'block'});await cx.route('https://unpkg.com/**',r=>r.abort());await cx.route('https://*.tile.openstreetmap.org/**',r=>r.abort());
+    const p=await cx.newPage();const ex=[];p.on('pageerror',e=>ex.push(e.message));const dlg=[];p.on('dialog',d=>{dlg.push(d.message());d.accept()});
+    await p.goto('http://localhost:8765/');await p.evaluate(()=>window.OEGRecordsReady);
+    const ouvrir=async(net,poisson)=>{await p.click(`#networks .chip[data-n="${net}"]`);await p.waitForTimeout(300);return p.evaluate(({net,poisson})=>{
+      const sel=(id,v)=>{const e=$(id);e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))};
+      if(net==='RCO')sel('session',RCO_SESSION_IA);else{const s=$('session');if(s&&!s.value){const o=[...s.options].find(o=>o.value);if(o)sel('session',o.value)}}
+      sel('activity',net==='BIO'?BIO_EAU_ACTIVITY:RCO_COMBINED_ACTIVITY);if(net==='BIO')sel('bioOperation','PC+IA');
+      const fl=(DATA.BIO_FISH||[]).map(x=>x.nom),o=[...$('station').options].filter(o=>o.value).find(o=>poisson==null||fl.includes(o.value)===poisson);sel('station',o.value);return o.value},{net,poisson})};
+    const questions=()=>p.evaluate(()=>[...document.querySelectorAll('#compBio [data-q]')].filter(f=>!f.classList.contains('hide')).map(f=>f.dataset.q).join(','));
+    await ouvrir('BIO',false);
+    ok(await questions()==='diat,ia'&&await p.evaluate(()=>$('codeEtude').value)==='DCEbio973 '+new Date().getFullYear(),'BIO, station hors liste poissons : questions Diat et IA, code étude proposé');
+    await ouvrir('RCO',null);
+    ok(await questions()==='diat,ia'&&await p.evaluate(()=>$('codeEtude').value.startsWith('DCERCO973 ')&&!!$('rcoDiaRef')&&!!$('rcoInvRef')),'RCO S1 : Diat et IA, code étude DCERCO973, références RCO conservées');
+    const st=await ouvrir('BIO',true);
+    await p.fill('#date','2026-12-20');await p.dispatchEvent('#date','change');
+    await p.evaluate(()=>{const s=getStation();custom.programme=[{code:s.code||s.nom,annee:'2026',reseau:'BIO',diat:'x',ia:'',ichtyo:'non'}];buildSpecific()});
+    ok(await questions()==='diat','programme importé : seules les questions des compartiments prévus pour la station et l’année');
+    await p.evaluate(()=>{custom.programme=[];buildSpecific()});
+    ok(await questions()==='diat,ia,ichtyo'&&await p.evaluate(()=>compSite.classList.contains('hide')),'station de la liste poissons : question Ichtyofaune ; compléments du site masqués tant que rien n’est réalisé');
+    for(const n of ['bioDia','bioIa','bioIchtyo','diaSA','iaSml'])await p.check(`input[name="${n}"][value="Oui"]`);
+    await p.waitForTimeout(1800);
+    ok(await p.evaluate(()=>[...document.querySelectorAll('#compBio [data-part]')].every(x=>!x.classList.contains('hide'))&&!compSite.classList.contains('hide')&&!!$('diaMateriel')._choix),'« Oui » : parties ouvertes, compléments du site affichés, listes en boutons');
+    await p.click('#diaMateriel + .choixRapides button[data-v="Autre"]');await p.waitForTimeout(200);
+    await p.fill('#iv_temp','27.5');for(const n of [1,2,3])await p.fill('#iv_turb_'+n,'5');await p.fill('#start','09:00');
+    const n0=await p.evaluate(()=>records.length);
+    await p.click('#save');await p.waitForTimeout(800);
+    ok(await p.evaluate(()=>records.length)===n0&&dlg.some(m=>/Matériel : « Autre » à préciser/.test(m)),'« Autre » sans précision : enregistrement bloqué');
+    await p.fill('#diaMaterielAutre','Pince');await p.fill('#diaCode','DIA-1');
+    await p.fill('#diaSubTable input[data-k="0"]','Pierres');await p.click('[data-add="diaSubJson"]');await p.fill('#diaSubTable tbody tr:nth-child(2) input[data-k="0"]','Galets');
+    for(let i=1;i<=3;i++){await p.fill('#iaLpb'+i,'10');await p.fill('#iaLm'+i,'5')}
+    await p.fill('#ichPoseD','2026-12-20');await p.fill('#ichPoseH','17:30');await p.fill('#ichRelD','2026-12-21');await p.fill('#ichRelH','06:45');
+    await p.fill('#fishTable input[data-k="sp"]','Aimara');await p.fill('#fishTable input[data-k="t"][data-j="0"]','250');
+    await p.click('#compSite [data-for="cmpGranulo"] .chip[data-v="Sable"]');await p.click('#compSite [data-for="cmpGranulo"] .chip[data-v="Blocs"]');
+    const calc=await p.evaluate(()=>({long:$('iaLong').value,surf:$('iaSurf').value,duree:$('ichDuree').value}));
+    ok(calc.long==='120'&&calc.surf==='600'&&calc.duree==='13 h 15','calculs automatiques : longueur (Lpb × 12), surface au miroir, durée de pose '+JSON.stringify(calc));
+    await p.click('#save');await p.waitForTimeout(1500);
+    const id=await p.evaluate(n0=>records.length>n0?records[records.length-1].id:null,n0);
+    ok(!!id,'fiche enregistrée une fois « Autre » précisé');
+    await p.evaluate(id=>{loadRecord(id);showTab('new')},id);await p.waitForTimeout(800);
+    const re=await p.evaluate(()=>({sub:document.querySelectorAll('#diaSubTable tbody tr').length,sp:document.querySelector('#fishTable input[data-k="sp"]').value,rk:[...document.querySelectorAll('#compSite .compRk')].map(x=>x.parentNode.dataset.v+x.textContent).join(','),autre:$('diaMaterielAutre').value}));
+    ok(re.sub===2&&re.sp==='Aimara'&&re.rk==='Sable1,Blocs2'&&re.autre==='Pince','fiche rouverte : lignes ajoutées, espèces renommées, rangs et « Autre » restaurés '+JSON.stringify(re));
+    await p.click('.tab[data-tab="crt"]');await p.waitForTimeout(600);
+    await p.evaluate(id=>{const s=$('crtRecord');s.value=id;s.dispatchEvent(new Event('change'))},id);await p.waitForTimeout(600);
+    const c=await p.evaluate(()=>[...document.querySelectorAll('#crtPreviewBox .crtComp')].map(x=>x.dataset.comp).join(','));
+    ok(c==='diat,ia,ichtyo','CRT : une section par compartiment réalisé ('+c+')');
+    await p.evaluate(()=>{const a=document.querySelector('.crtComp[data-comp=diat] .crtAjout');a.querySelector('[data-t=p]').click()});await p.waitForTimeout(200);
+    await p.evaluate(()=>{const d=document.querySelector('.crtBlocP');d.textContent='Texte du prestataire';d.dispatchEvent(new Event('input'))});
+    await p.evaluate(()=>{document.querySelector('.crtComp[data-comp=ia] .crtAjout [data-t=tab]').click()});await p.waitForTimeout(700);
+    await p.emulateMedia({media:'print'});
+    const pr=await p.evaluate(id=>({vis:[...document.querySelectorAll('.crtAjout,.crtBlocVide')].filter(e=>e.getClientRects().length).length,txt:!!document.querySelector('.crtBlocP').getClientRects().length,meta:(custom.crtMeta[id]?.blocs?.['DIATOMÉES|^|0']||[])[0]?.x}),id);
+    await p.emulateMedia({media:'screen'});
+    ok(pr.vis===0&&pr.txt&&pr.meta==='Texte du prestataire','CRT modifiable : paragraphe inséré mémorisé et imprimé, « + » et tableau vide masqués à l’impression '+JSON.stringify(pr));
+    ok(ex.length===0,'aucune erreur JavaScript (compartiments biologiques) '+JSON.stringify(ex));
+    await cx.close();
+  }
   // --- E : service worker réel (version.js, cache hors-ligne) ---
   const ctx2=await browser.newContext();
   await ctx2.route('https://unpkg.com/**',r=>r.abort());

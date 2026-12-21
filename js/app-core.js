@@ -156,6 +156,7 @@ function clearFicheFields(){
     if(e.type==='radio'||e.type==='checkbox'){e.checked=false;return}
     e.value='';
   });
+  if(window.compBio)window.compBio.refresh(); // pastilles de la rubrique 7 et parties des compartiments
 }
 window.clearFicheFields=clearFicheFields;
 // Mémorise la valeur brute de TOUS les champs de la fiche (filet de sécurité enregistré avec la
@@ -349,10 +350,20 @@ function applyStationOverrides(){
 }
 applyStationOverrides();
 
-const MI_FIELD_LABELS={code:'Code station',nom:'Nom',x:'X',y:'Y',bv:'Bassin versant',pressions:'Pressions',statut:'Statut'};
+const MI_FIELD_LABELS={code:'Code station',nom:'Nom',x:'X',y:'Y',bv:'Bassin versant',pressions:'Pressions',statut:'Statut',
+  reseau:'Réseau',annee:'Année',prestataire:'Prestataire',diat:'Diatomées (Diat)',ia:'Invertébrés aquatiques (IA)',ichtyo:'Ichtyofaune',saDiat:'Substrats artificiels Diat',pezsml:'PEZSML (S.O.S.)'};
+// Programme de l'année (compartiments prévus par station) : gardé à part, toutes années confondues
+// (custom.programme, une ligne par station et par année) ; il décide des questions proposées sur la fiche.
+const MI_PROG_FIELDS=['reseau','annee','prestataire','diat','ia','ichtyo','saDiat','pezsml'];
 const MI_HEADER_HINTS={code:['code','cs station','identite'],nom:['nom','station'],x:['x'],y:['y'],bv:['bassin','bv'],pressions:['pression'],statut:['statut']};
 function miGuessField(header){
   const h=(header||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  // Colonnes du programme d'abord (« Ichtyo » contient un « y », « Diat » un « ia »…)
+  const t=h.trim();
+  if(/^(sa|substrats? artificiels?)\b.*diat/.test(t))return 'saDiat';
+  if(/pezsml|s\.?o\.?s\b/.test(t))return 'pezsml';
+  if(/^reseau/.test(t))return 'reseau';if(/^(annee|campagne)/.test(t))return 'annee';if(/^(prestataire|titulaire)/.test(t))return 'prestataire';
+  if(/^diat/.test(t))return 'diat';if(/^(ia|invertebr|pezada)\b/.test(t)||t==='ia')return 'ia';if(/^(ichtyo|poisson|ipg)/.test(t))return 'ichtyo';
   for(const [field,hints] of Object.entries(MI_HEADER_HINTS)) if(hints.some(hint=>h.includes(hint)))return field;
   return '';
 }
@@ -433,9 +444,16 @@ function setupMarketImport(){
     if(miMapping.code===undefined||miMapping.nom===undefined){toast('Il faut au moins faire correspondre Code et Nom');return}
     const current=DATA[group]||[];
     const currentByCode=Object.fromEntries(current.map(s=>[String(s[key]||s.code||s.nom),s]));
+    const progRows=[],defNet=/^RCO/.test(group)?'RCO':/^BIO/.test(group)?'BIO':group;
     const imported=(miParsedRows||[]).map(r=>{
       const o={};
       Object.entries(miMapping).forEach(([f,i])=>{if(i!==undefined){let v=r[i];if((f==='x'||f==='y')&&v!=='')v=Number(v);o[f]=v}});
+      if(MI_PROG_FIELDS.some(f=>o[f]!==undefined)){
+        const p={code:String(o.code??'').trim(),annee:String(o.annee??'').trim()||String(new Date().getFullYear()),reseau:String(o.reseau??'').trim()||defNet};
+        MI_PROG_FIELDS.slice(2).forEach(f=>{if(o[f]!==undefined)p[f]=String(o[f]??'').trim()});
+        if(p.code)progRows.push(p);
+      }
+      MI_PROG_FIELDS.forEach(f=>delete o[f]);
       if(group==='ESO'){o.code_bss=o.code;delete o.code}
       return o;
     }).filter(o=>o[key]);
@@ -452,13 +470,22 @@ function setupMarketImport(){
     const missing=current.filter(s=>!imported.some(o=>String(o[key])===String(s[key]||s.code||s.nom)));
     const missingHtml=missing.length?`<div class="banner warn">${icone('alerte')} ${missing.length} station(s) du référentiel actuel absente(s) du fichier importé — elles ne sont pas supprimées automatiquement : ${missing.map(s=>escapeHTML(s.nom)).join(', ')}</div>`:'';
     $('miDiff').innerHTML=(rowsHtml||'<div class="hint">Aucune différence détectée : le fichier correspond déjà au référentiel actuel.</div>')+missingHtml;
-    window.__miImportedRows=imported;window.__miGroupKey=key;
-    $('miApply').disabled=!rowsHtml;
+    window.__miImportedRows=imported;window.__miGroupKey=key;window.__miProgRows=progRows;
+    if(progRows.length){const ans=[...new Set(progRows.map(p=>p.annee))].sort().join(', ');
+      $('miDiff').insertAdjacentHTML('afterbegin',`<div class="banner info" id="miProgInfo">${icone('liste')} Programme : ${progRows.length} ligne(s) station × année (${escapeHTML(ans)}) — compartiments prévus (Diat, IA, Ichtyo, substrats artificiels), enregistrés à la validation. Les autres années déjà importées sont conservées.</div>`)}
+    $('miApply').disabled=!rowsHtml&&!progRows.length;
   }
   $('miApply').onclick=()=>{
     const group=val('miGroup');const key=window.__miGroupKey||(group==='ESO'?'code_bss':'code');
     const checked=new Set([...document.querySelectorAll('.miDiffCheck:checked')].map(c=>c.dataset.code));
     const toApply=(window.__miImportedRows||[]).filter(o=>checked.has(String(o[key])));
+    const prog=window.__miProgRows||[];
+    if(prog.length){
+      custom.programme=Array.isArray(custom.programme)?custom.programme:[];
+      prog.forEach(p=>{const i=custom.programme.findIndex(x=>String(x.code)===p.code&&String(x.annee)===p.annee&&String(x.reseau||'')===p.reseau);if(i>=0)custom.programme[i]=p;else custom.programme.push(p)});
+      window.__miProgRows=[];
+      if(!toApply.length){saveLS(LSC,custom);toast(prog.length+' ligne(s) de programme enregistrée(s) ✓');$('miDiff').innerHTML='';$('miApply').disabled=true;miParsedRows=null;$('miMapping').innerHTML='';$('miFile').value='';if(state.network&&typeof buildSpecific==='function'&&state.station)buildSpecific();return}
+    }
     if(!toApply.length){toast('Aucune ligne sélectionnée');return}
     custom.stationOverrides[group]=custom.stationOverrides[group]||[];
     toApply.forEach(o=>{
@@ -1180,7 +1207,9 @@ function bindSedimentPanel(prefix){
   });
 }
 
-function buildSpecific(){
+// Rubrique 7 « Compléments pour les compartiments réalisés » : affichée selon les réponses de la rubrique 6
+function buildSpecific(){buildSpecificCore();if(window.compBio)window.compBio.sync()}
+function buildSpecificCore(){
   const h=$('specific');h.innerHTML='';
   if(state.network==='EL'){
     const s=getStation(),mec=s?.type==='MEC';
@@ -1191,36 +1220,14 @@ function buildSpecific(){
   }
   if(state.network==='BIO'&&state.activity===BIO_EAU_ACTIVITY){
     const s=getStation();
-    const isFishStation=(DATA.BIO_FISH||[]).some(x=>(x.code||x.code_bss||x.nom)===(s?.code||s?.code_bss||s?.nom));
-    const species=['Chevaine','Barbeau fluviatile','Gardon','Brème commune','Perche','Truite (pour les lacs)'];
     const ceModule=`<div class="bioModuleTitle">${icone('vague')} Module Cours d’eau</div>
       <div class="banner info"><b>Fiche BIO par station.</b> Opération sélectionnée : <b>${escapeHTML(state.bioOperation||'—')}</b>.</div>
       <div class="grid2"><div class="field"><label>Référence opération Eau / Cours d’eau</label><input id="bioSemaine"></div><div class="field"><label>Lecture échelle / information hydrométrique (m)</label><input id="bioEchelle"></div>
       ${state.bioOperation==='PC+IA+ADNe'?'<div class="field"><label>Référence prélèvement ADNe</label><input id="adneRef"></div><div class="field"><label>Observation ADNe</label><input id="adneObs"></div>':''}
       ${state.bioOperation==='PC+IA+Phyto'?'<div class="field"><label>Référence prélèvement Phytoplancton</label><input id="phytoRef"></div><div class="field"><label>Observation Phytoplancton</label><input id="phytoObs"></div></div><div class="banner info">'+icone('loupe')+' <b>Consignes ONEMA — fixation et conservation du phytoplancton.</b> Fixation au Lugol alcalin : environ 0,5&nbsp;% dans l’échantillon (≈ 8 gouttes / 100 mL, teinte brun clair « whisky »). Conservation : 3 semaines maximum à l’obscurité à température ambiante, ou 12 mois si maintenu au froid et à l’obscurité (1 à 4&nbsp;°C). Pour une conservation plus longue (2 ans minimum requis), une double fixation au glutaraldéhyde (0,5&nbsp;%) ou au formol (5&nbsp;%) est indispensable. Filtration chlorophylle : privilégier un filtrat exempt de lumière, jusqu’au dosage (norme NF T90-117).</div><div class="grid2"><div class="field"><label>Fixateur utilisé</label><select id="phytoFixateur"><option value="">— sélectionner —</option><option>Lugol alcalin</option><option>Glutaraldéhyde</option><option>Formol</option><option>Lugol + double fixation</option></select></div><div class="field"><label>Volume de fixateur ajouté (mL)</label><input id="phytoFixateurVol" type="number" step="any"></div><div class="field"><label>Volume filtré pour la chlorophylle (mL)</label><input id="phytoChloroVol" type="number" step="any"></div><div class="field"><label>Transparence — disque de Secchi (m)</label><input id="phytoSecchi" type="number" step="any"></div>':''}</div>`;
-    const bioteModule=isFishStation?`<div class="bioModuleTitle">${icone('poisson')} Module Biote (poissons)</div>
-      <div class="banner info">Station rattachée au suivi biote (poissons) — opération de pêche, conditionnement et transport à compléter en plus du module Cours d’eau.</div>
-      <div class="grid2">
-        <div class="field"><label>Identification du lot (référence unique)</label><input id="fishLot"></div>
-        <div class="field"><label>Date / heure de l’opération</label><input id="fishDateOp" type="datetime-local"></div>
-        <div class="field"><label>Méthode de capture employée</label><input id="fishMethod"></div>
-        <div class="field"><label>Durée de l’opération</label><input id="fishDuration"></div>
-        <div class="field"><label>Conditions météorologiques</label><input id="fishWeather"></div>
-        <div class="field"><label>Conditions hydrologiques</label><input id="fishHydro"></div>
-        <div class="field"><label>Date / heure mise en enceinte réfrigérée</label><input id="fishCold" type="datetime-local"></div>
-        <div class="field"><label>Température de stockage (°C)</label><input id="fishTemp"></div>
-        <div class="field"><label>Durée de stockage dans l’enceinte</label><input id="fishStorage"></div>
-        <div class="field"><label>Date / heure mise en enceinte réfrigérée pour envoi au laboratoire</label><input id="fishColdSend" type="datetime-local"></div>
-        <div class="field"><label>Date / heure d’envoi au laboratoire</label><input id="fishSend" type="datetime-local"></div>
-        <div class="field"><label>Date / heure d’arrivée au laboratoire</label><input id="fishLab" type="datetime-local"></div>
-        <div class="field"><label>Poids frais total du lot (g)</label><input id="fishWeight"></div>
-        <div class="field"><label>Autres informations utiles</label><input id="fishOtherInfo"></div>
-      </div>
-      <h3>Échantillon composite monospécifique — individus (taille / poids)</h3>
-      <div class="hint">Poids total minimal du lot : 800 g (préférablement 1 kg).</div>
-      <table class="table"><thead><tr><th>Espèce</th>${[1,2,3,4,5,6,7,8,9,10].map(i=>`<th>Ind.${i}</th>`).join('')}</tr></thead><tbody>${species.map(sp=>`<tr><td><b>${sp}</b></td>${[1,2,3,4,5,6,7,8,9,10].map(i=>`<td><input id="f_${sp.replaceAll(' ','_')}_${i}_t" placeholder="mm"><input id="f_${sp.replaceAll(' ','_')}_${i}_p" placeholder="g"></td>`).join('')}</tr>`).join('')}</tbody></table>
-      <div class="field"><label>Remarques concernant les conditions de pêche</label><textarea id="fishObs" placeholder="Conditions météo/hydro défavorables, travaux sur berge, activités nautiques, présence d’animaux, rejets en amont…"></textarea></div>`:'';
-    h.innerHTML=ceModule+bioteModule;
+    // Compartiments Diatomées / IA / Ichtyofaune (module Biote poissons compris) : js/compartiments-bio.js
+    h.innerHTML=ceModule+(window.compBio?window.compBio.html({net:'BIO'}):'');
+    if(window.compBio)window.compBio.after();
     return;
   }
   if(state.network==='RCO'&&state.activity===RCO_COMBINED_ACTIVITY){
@@ -1228,12 +1235,12 @@ function buildSpecific(){
     h.innerHTML=`<div class="banner info">CCTP RCO : Eau + Sédiments + IA + Diatomées sont traités ensemble. Les stations supplémentaires IA/Diat sont disponibles uniquement en S1 — Octobre 2026.</div>
       <div class="grid2">
         <div class="field"><label>Eau prélevée ?</label>${yesNo('rcoEau')}</div>
-        ${s1 ? `<div class="field"><label>Invertébrés aquatiques réalisés ?</label>${yesNo('rcoInv')}</div><div class="field"><label>Diatomées réalisées ?</label>${yesNo('rcoDia')}</div>` : ''}
       </div>
       ${sedimentPanel('rco')}
-      ${s1 ? `<div class="grid2"><div class="field"><label>Référence prélèvement IA</label><input id="rcoInvRef"></div><div class="field"><label>Référence prélèvement Diatomées</label><input id="rcoDiaRef"></div></div>` : ''}
+      ${s1&&window.compBio ? window.compBio.html({net:'RCO'}) : ''}
       <div class="field"><label>Notes RCO</label><textarea id="rcoBioObs"></textarea></div>`;
     setTimeout(()=>bindSedimentPanel('rco'),0);
+    if(s1&&window.compBio)window.compBio.after();
     return;
   }
   if(state.network==='ESO'){
@@ -1365,7 +1372,7 @@ function collectConditions(){
   if(state.network==='EL'){
     return collectSimple(['meteo','hydro','irisations','mousse','boues','feuilles','aspect','ombre','typePrelSandre','teinte','elIntensite','elIncidence','siteObs','elMer','elMaree','elCoefMaree','elActivites','limpidite']);
   }
-  return collectSimple(['meteo','seuil','typePrelSandre','hydro','aspect','irisations','mousse','feuilles','boues','autresCorps','teinte','coloration','limpidite','odeur','ombre','berge','debitTendance','macro','largeur','profMoy','siteObs']);
+  return collectSimple(['meteo','seuil','typePrelSandre','hydro','aspect','irisations','mousse','feuilles','boues','autresCorps','teinte','coloration','limpidite','odeur','ombre','berge','debitTendance','macro','largeur','profMoy','siteObs',...(window.compBio?window.compBio.siteIds:[])]);
 }
 // Convertit un point terrain (saisi dans la projection choisie par l'agent) vers UTM 22N —
 // la projection de référence utilisée pour les coordonnées théoriques des stations — afin que
@@ -1687,6 +1694,7 @@ function loadRecord(id){
   }
   // Restore dynamically generated specific fields
   Object.entries(f.specific||{}).forEach(([k,v])=>{const e=$(k);if(e){if(e.type==='checkbox')e.checked=!!v;else if(e.type!=='radio')e.value=v||''}else if(v){const q=document.querySelector(`#specific input[type=radio][name="${CSS.escape(k)}"][value="${CSS.escape(String(v))}"]`);if(q){q.checked=true;q.dispatchEvent(new Event('change',{bubbles:true}))}}});
+  if(window.compBio){window.compBio.restore(f.specific||{});setTimeout(()=>window.compBio.refresh(),350)} // tableaux à lignes variables, pastilles de la rubrique 7
   // Signataire : la liste est reconstruite d'après l'organisme ; un signataire hors liste
   // (HYDRECO, DGTM, opérateur supprimé…) était effacé, puis perdu à l'enregistrement.
   {const sn=$('signName');if(sn&&f.signName){if(![...sn.options].some(o=>o.value===f.signName))sn.add(new Option(f.signName,f.signName));sn.value=f.signName}}
