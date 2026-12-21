@@ -721,7 +721,7 @@ const rec=(id,upd,extra={})=>({id,network:'RCO',station:'ST'+id,date:'2026-10-01
     t=await pick('PEL');
     ok(/Niveau de mesure \(m\)\s*0.5\s*2\s*4/.test(t)&&t.includes('Profondeur totale : 5 m')&&t.includes('29.13'),'CRT EL : niveaux de mesure et profondeur totale dans le tableau, valeurs arrondies');
     t=await pick('PBIO');
-    ok(/Date \/ heure d’arrivée au laboratoire\s*:\s*09\/10\/2026 09:15/.test(t)&&!t.includes('Laboratoire destinataire'),'CRT BIO : libellés du formulaire (arrivée au laboratoire) et dates lisibles');
+    ok(/Date \/ heure d’arrivée au laboratoire\s*:?\s*09\/10\/2026 09:15/.test(t)&&!t.includes('Laboratoire destinataire'),'CRT BIO : libellés du formulaire (arrivée au laboratoire) et dates lisibles (section Ichtyofaune)');
     ok(/Chevaine\s*1\s*210\s*120/.test(t)&&!t.includes('f_Chevaine'),'CRT BIO : individus de pêche en tableau (et non clés brutes)');
     ok(e12.length===0,'aucune erreur JavaScript (contenu du CRT) '+JSON.stringify(e12));
     await c12.close();

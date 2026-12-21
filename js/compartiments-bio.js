@@ -334,10 +334,8 @@
       const rows={};Object.entries(spec).forEach(([k,v])=>{const m=k.match(/^f_(.+)_(\d+)_([tp])$/);if(!m||v===''||v==null)return;const n=m[1].replace(/_/g,' ');(rows[n]=rows[n]||{t:[],p:[]})[m[3]][+m[2]-1]=String(v)});
       if(Object.keys(rows).length){const names=[...ESPECES.filter(s=>rows[s]),...Object.keys(rows).filter(s=>!ESPECES.includes(s))];setJson('fishJson',[...names.map(sp=>({sp,t:rows[sp].t,p:rows[sp].p})),...ESPECES.filter(s=>!rows[s]).map(sp=>({sp,t:[],p:[]}))])}
     }
-    // Ancienne fiche BIO à module Biote : la question Ichtyofaune est déduite des données de pêche
-    if(ctx?.net==='BIO'&&!spec.bioIchtyo&&Object.entries(spec).some(([k,v])=>/^(fish|f_)/.test(k)&&String(v??'').trim()&&k!=='fishMethod')){
-      const r=document.querySelector('input[name="bioIchtyo"][value="Oui"]');if(r)r.checked=true;
-    }
+    // Ancienne fiche BIO à module Biote (sans question Ichtyofaune) : rien n'est coché d'office, la fiche
+    // reste telle qu'enregistrée ; le CRT reprend ses données de pêche dans la section Ichtyofaune.
     after();
     Object.entries(spec).forEach(([k,v])=>{const e=$(k);if(e&&e.type!=='radio'&&e.type!=='hidden'&&e.value===''&&v)e.value=v});
     calcIa();calcDuree();
@@ -460,7 +458,7 @@
         '<h3>Filets maillants</h3>'+kv([['Nombre de batteries',sp.ichNbBat],['Durée de pose',sp.ichDuree],['Mailles (mm)',ms.join(' · ')]])+
         (profRows.length?'<table class="crtTable"><thead><tr><th>Maille</th>'+Array.from({length:nb},(_,b)=>'<th>Batterie '+(b+1)+' (déb. / mil. / fin, m)</th>').join('')+'</tr></thead><tbody>'+profRows.map(m=>'<tr><td>'+h.esc(m)+' mm</td>'+Array.from({length:nb},(_,b)=>'<td>'+((prof[m+'|'+(b+1)]||[]).some(c=>!blank(c))?prof[m+'|'+(b+1)].map(c=>blank(c)?'—':h.esc(c)).join(' / '):'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'')+
         (pts.length?'<h3>Courant et profondeur en 5 points</h3><table class="crtTable"><thead><tr><th></th>'+POINTS.map(p=>'<th>'+p+'</th>').join('')+'</tr></thead><tbody>'+pts.map(([l,k])=>'<tr><th>'+l+'</th>'+POINTS.map((_,i)=>'<td>'+h.cell(sp[k+(i+1)])+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'')+
-        '<h3>Biote (poissons) — lot</h3>'+kv([['Identification du lot',sp.fishLot],['Méthode de capture',sp.fishMethod],['Mise en enceinte réfrigérée',h.dt(sp.fishCold)],['Température de stockage (°C)',sp.fishTemp],['Durée de stockage',sp.fishStorage],['Enceinte pour envoi',h.dt(sp.fishColdSend)],['Envoi au laboratoire',h.dt(sp.fishSend)],['Arrivée au laboratoire',h.dt(sp.fishLab)],['Poids frais total (g)',sp.fishWeight],['Autres informations',sp.fishOtherInfo],
+        '<h3>Biote (poissons) — lot</h3>'+kv([['Identification du lot (référence unique)',sp.fishLot],['Méthode de capture employée',sp.fishMethod],['Date / heure mise en enceinte réfrigérée',h.dt(sp.fishCold)],['Température de stockage (°C)',sp.fishTemp],['Durée de stockage dans l’enceinte',sp.fishStorage],['Date / heure mise en enceinte réfrigérée pour envoi au laboratoire',h.dt(sp.fishColdSend)],['Date / heure d’envoi au laboratoire',h.dt(sp.fishSend)],['Date / heure d’arrivée au laboratoire',h.dt(sp.fishLab)],['Poids frais total du lot (g)',sp.fishWeight],['Autres informations utiles',sp.fishOtherInfo],
           ['Date / heure de l’opération',h.dt(sp.fishDateOp)],['Durée de l’opération',sp.fishDuration],['Conditions météorologiques',sp.fishWeather],['Conditions hydrologiques',sp.fishHydro]])+
         (ind.length?'<h3>Individus mesurés (taille / poids)</h3><table class="crtTable"><thead><tr><th>Espèce</th><th>Individu</th><th>Taille (mm)</th><th>Poids (g)</th></tr></thead><tbody>'+ind.map(x=>'<tr><td>'+h.cell(x[0])+'</td><td>'+x[1]+'</td><td>'+h.cell(x[2])+'</td><td>'+h.cell(x[3])+'</td></tr>').join('')+'</tbody></table>':'')+
         (blank(sp.fishObs)?'':'<h3>Remarques concernant les conditions de pêche</h3><div class="crtComment">'+h.esc(sp.fishObs)+'</div>')+
