@@ -782,6 +782,7 @@
         const r=getR(),box=$('crtPreviewBox');if(!r){box.innerHTML='<div class="hint">Sélectionnez une fiche puis cliquez sur « Aperçu du CRT ».</div>';return}
         box.innerHTML='<div class="crtReport">'+buildFicheHtml(r)+'</div>';
         cropSchemas(box);
+        const t=$('crtApercuTitle');if(t)t.textContent='Aperçu';
       }
       // ---- CRT consolidé : compile en un seul fichier tous les CRT d'un même réseau/session ----
       function batchMatches(){
@@ -812,14 +813,23 @@
       refreshBatchNetworks();refreshBatchSessions();
       $('crtBatchNetwork').onchange=()=>{refreshBatchSessions()};
       $('crtBatchSession').onchange=updateBatchCount;
+      // CRT consolidé dans le cadre « Aperçu » (vérification avant impression) ; false si aucune fiche
+      function renderBatch(){
+        const matches=batchMatches();
+        if(!matches.length){toast('Aucune fiche à compiler pour ce réseau/cette session.');return false}
+        const box=$('crtPreviewBox');
+        box.innerHTML='<div class="crtReport">'+matches.map(buildFicheHtml).join('')+'</div>';
+        cropSchemas(box);
+        const t=$('crtApercuTitle');if(t)t.textContent='Aperçu — CRT consolidé '+val('crtBatchNetwork')+' · '+val('crtBatchSession')+' ('+matches.length+' fiche'+(matches.length>1?'s':'')+')';
+        return true;
+      }
+      $('crtBatchPreview').onclick=()=>{
+        try{if(renderBatch())$('crtPreviewCard')?.scrollIntoView({behavior:'smooth',block:'start'})}
+        catch(e){console.error(e);toast('Erreur CRT consolidé : '+e.message)}
+      };
       $('crtBatchGenerate').onclick=()=>{
-        try{
-          const matches=batchMatches();
-          if(!matches.length)return toast('Aucune fiche à compiler pour ce réseau/cette session.');
-          const box=$('crtPreviewBox');
-          box.innerHTML='<div class="crtReport">'+matches.map(buildFicheHtml).join('')+'</div>';
-          printWhenReady('CRT_consolide_'+val('crtBatchNetwork')+'_'+val('crtBatchSession'));
-        }catch(e){console.error(e);toast('Erreur CRT consolidé : '+e.message)}
+        try{if(renderBatch())printWhenReady('CRT_consolide_'+val('crtBatchNetwork')+'_'+val('crtBatchSession'))}
+        catch(e){console.error(e);toast('Erreur CRT consolidé : '+e.message)}
       };
       $('crtPreview').onclick=render;
       $('crtGenerate').onclick=()=>{try{if(!getR())return toast('Sélectionnez une fiche');render();const r=getR(),box=$('crtPreviewBox');if(!box?.querySelector('.crtReport'))return toast('Aperçu CRT impossible : vérifiez la fiche sélectionnée.');printWhenReady('CRT_'+(r.station||'station')+'_'+(val('crtRef')||r.date||'rapport'))}catch(e){console.error(e);toast('Erreur CRT : '+e.message)}};

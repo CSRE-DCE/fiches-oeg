@@ -1563,6 +1563,23 @@ const rec=(id,upd,extra={})=>({id,network:'RCO',station:'ST'+id,date:'2026-10-01
     ok(ex.length===0,'aucune erreur JavaScript (chaîne du froid EL, conductivité) '+JSON.stringify(ex));
     await cx.close();
   }
+  // --- AL : aperçu du CRT consolidé avant impression ---
+  {
+    const cx=await browser.newContext({serviceWorkers:'block'});await cx.route('https://unpkg.com/**',r=>r.abort());await cx.route('https://*.tile.openstreetmap.org/**',r=>r.abort());
+    const p=await cx.newPage();const ex=[];p.on('pageerror',e=>ex.push(e.message));p.on('dialog',d=>d.accept());
+    await p.addInitScript(()=>{window.print=()=>{window.__printed=(window.__printed||0)+1}});
+    await p.goto('http://localhost:8765/');await p.evaluate(()=>window.OEGRecordsReady);
+    await p.evaluate(()=>{const ses='S2 - Déc.26';state.session=ses;const prog=stationsFor('Chimie');state.session=null;
+      const m=(id,st)=>({id,network:'Chimie',session:ses,station:st.nom,stationInfo:st,date:'2026-12-02',savedAt:'2026-12-02T08:00:00Z',lifecycle:{status:'À contrôler',version:1},auditRefs:[],photos:[]});
+      records.push(m('B1',prog[0]),m('B2',prog[1]));saveLS(LS,records)});
+    await p.click('.tab[data-tab="crt"]');await p.waitForTimeout(500);
+    const r=await p.evaluate(async()=>{const n=$('crtBatchNetwork');n.innerHTML+='';n.value='Chimie';n.dispatchEvent(new Event('change'));const s=$('crtBatchSession');s.value='S2 - Déc.26';s.dispatchEvent(new Event('change'));
+      $('crtBatchPreview').click();await new Promise(res=>setTimeout(res,600));
+      return {covers:document.querySelectorAll('#crtPreviewBox .crtCover').length,title:$('crtApercuTitle').textContent,printed:window.__printed||0}});
+    ok(r.covers===2&&/CRT consolidé Chimie · S2 - Déc\.26 \(2 fiches\)/.test(r.title)&&r.printed===0,'CRT consolidé : aperçu de toutes les fiches avant impression, sans lancer l’impression '+JSON.stringify(r));
+    ok(ex.length===0,'aucune erreur JavaScript (aperçu du CRT consolidé) '+JSON.stringify(ex));
+    await cx.close();
+  }
   // --- E : service worker réel (version.js, cache hors-ligne) ---
   const ctx2=await browser.newContext();
   await ctx2.route('https://unpkg.com/**',r=>r.abort());
